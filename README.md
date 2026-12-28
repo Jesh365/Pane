@@ -16,7 +16,9 @@ Frosted glass for the Steam desktop client, coloured by the game you're playing.
 
 - **Library:** the last game you played at the top of Home, friends docked on the right, and both side columns fold away to icons
 - **Game pages:** tall artwork, size on disk, and links to Nexus Mods and PCGamingWiki. Every stat, link and section has its own switch, and you can drag the sections into the order you want
-- **Chats** open beside your friends instead of in another window
+- **Chats**, with friends and with groups, open beside your friends instead of in another window
+- **Find and add people** from the top of your friends list: by name, friend code or profile link
+- **Prefer no friends list?** Hide it, and a friends button appears at the top instead
 - **Store, community and wishlist** in the same glass. A game's store page is laid out like its library page, and wishlist trailers melt into their row
 - **Everything else too:** menus, Settings, dialogs, notifications, Big Picture and sign-in
 
@@ -54,6 +56,8 @@ A game's store page is laid out like the one in your library: artwork first, the
 | Night Drive | A slow pulse under wide chords | Passing headlights |
 | Deep Space | Long, drifting, nothing in a hurry | Stars |
 | Rainy Window | Piano, and the weather | Rain |
+
+Turn on **Auto change** in the same menu and it moves to a different track every few minutes. Leave it off and it keeps playing the one you picked.
 
 The effects can stay around the button, run along the whole bar at the top, or be turned off. The music fades down while a trailer plays with sound, stops when you start a game, and comes back afterwards.
 
@@ -93,6 +97,7 @@ Themes that use scripts can do a lot, so you should know what these do. They are
 - They load artwork and game details from Steam's own servers, and nothing from anywhere else
 - Nothing about you is collected or sent anywhere. The Nexus Mods and PCGamingWiki links only open when you click them
 - Chats go through Steam's own chat code
+- When you search all of Steam for someone, the name goes to Steam's own search. Friend requests are only sent when you press **Add**
 - No script runs at checkout. That page only gets colours
 
 ## If something looks wrong

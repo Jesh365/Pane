@@ -148,7 +148,7 @@
     };
     if (url) ready(url).then(put).catch(() => put(null)); else put(null);
   }
-  const again = () => { const url = lastAsked; artWanted = null; if (url !== undefined) ask(url); root.style.setProperty('--pane-base-now', attempt(() => steam.__paneColour.plain().base, '#101015')); };
+  const redraw = () => { const url = lastAsked; artWanted = null; if (url !== undefined) ask(url); root.style.setProperty('--pane-base-now', attempt(() => steam.__paneColour.plain().base, '#101015')); };
   let lastAsked;
   const ask = (url) => { lastAsked = url; showArt(url); };
   const changed = () => { again(); attempt(drawFriends); };
@@ -340,7 +340,7 @@
     showColumns();
     window.dispatchEvent(new Event('resize')); // Steam lays covers out again to fill the space
   }
-  const tuckFriends = round('tuck', 'M9 5l7 7-7 7', () => minimise('friends', !root.dataset.paneFriends));
+  const tuckFriends = round('tuck', 'M9 5l7 7-7 7', () => { if (!finder.hidden) openSearch(false); minimise('friends', !root.dataset.paneFriends); });
   const tuckGames = round('tuck', 'M15 5l-7 7 7 7', () => minimise('games', !root.dataset.paneGames));
   const findGame = round('find', 'M17.500 11a6.500 6.500 0 11-13 0 6.500 6.500 0 0113 0zM16 16l4.500 4.500', () => {
     minimise('games', false);
@@ -383,9 +383,19 @@
   const friendsOut = round('out', 'M14 4h6v6M20 4l-9 9M18 14v4a2 2 0 01-2 2H6a2 2 0 01-2-2V8a2 2 0 012-2h4', () => steamDo('steam://open/friends'));
   friendsOut.title = 'Open friends in their own window';
   friendsOut.setAttribute('aria-label', friendsOut.title);
-  head.append(el('span', '', 'Friends'), friendsOut, tuckFriends);
+  const seek = round('seek', 'M17.500 11a6.500 6.500 0 11-13 0 6.500 6.500 0 0113 0zM16 16l4.500 4.500', () => openSearch(finder.hidden));
+  seek.title = 'Search your friends, or add someone';
+  seek.setAttribute('aria-label', seek.title);
+  head.append(el('span', '', 'Friends'), seek, friendsOut, tuckFriends);
+  const finder = el('div', 'pane-finder-row');
+  finder.hidden = true;
+  const query = el('input');
+  Object.assign(query, { type: 'text', placeholder: 'Name, friend code or link', maxLength: 200, spellcheck: false, autocomplete: 'off' });
+  query.dataset.panePlain = '';
+  query.setAttribute('aria-label', 'Search your friends, or find someone to add by name, friend code or profile link');
+  finder.append(query);
   const people = el('div', 'pane-people');
-  dock.append(head, people);
+  dock.append(head, finder, people);
   let drawn = '';
 
   function openChat(friend) {
@@ -451,8 +461,14 @@
     })).sort((a, b) => b.unread - a.unread || a.name.localeCompare(b.name));
     return { locked: false, lists, offline, chats, total };
   }
-  function openGroup(id) {
-    attempt(() => { const app = steam.g_FriendsUIApp; (app.UIStore.ShowChatRoomGroupDialog ?? app.ShowChatRoomGroupDialog).call(app.UIStore.ShowChatRoomGroupDialog ? app.UIStore : app, app.GetDefaultBrowserContext(), id); });
+  function openGroup({ chat, id }) { // the way Steam's friends list opens one, which js/chat.js steps in for
+    const app = steam.g_FriendsUIApp, where = attempt(() => app.GetDefaultBrowserContext()), group = attempt(() => app.ChatStore.GetChatRoomGroup(id)) ?? chat;
+    const ways = [[app.UIStore, 'ShowAndOrActivateChatRoomGroup', group, true], [app.UIStore, 'ShowChatRoomGroupDialog', id], [app.m_DesktopApp, 'ShowChatRoomGroupDialog', id], [app, 'ShowChatRoomGroupDialog', id]];
+    for (const [owner, name, ...rest] of ways) {
+      if (typeof owner?.[name] !== 'function') continue;
+      try { owner[name](where, ...rest); return; } catch (error) { console.warn('[Pane]', name, error); }
+    }
+    steamDo('steam://open/friends');
   }
   // a picture, or a drawn one if there isn't one or it won't load
   const PERSON = 'M12 12.200a4.300 4.300 0 100-8.600 4.300 4.300 0 000 8.600zM3.800 20.400c0-4 3.700-6.400 8.200-6.400s8.200 2.400 8.200 6.400z';
@@ -470,13 +486,14 @@
     const button = el('button', 'pane-group');
     button.type = 'button';
     button.dataset.who = `g${g.id}`;
+    if (root.dataset.paneChat === `g${g.id}`) button.setAttribute('aria-current', 'true');
     button.title = `${g.name}, group chat`;
     const face = el('span', 'pane-face');
     portrait(face, g.face, GROUP);
     const who = el('span', 'pane-who'); who.append(el('span', '', g.name));
     button.append(face, who);
     if (g.unread) { const count = el('span', 'pane-count pane-dot'); count.setAttribute('aria-label', g.unread > 1 ? 'You were mentioned' : 'New messages'); button.append(count); }
-    button.addEventListener('click', () => openGroup(g.id));
+    button.addEventListener('click', () => openGroup(g));
     return button;
   }
   function heading(id, title, count) {
@@ -513,11 +530,151 @@
     return button;
   }
 
+  // ---------- Searching, and adding people (js/find.js) ----------
+
+  const finding = () => !finder.hidden;
+  let outside = { key: '', state: '', list: [] }; // people who aren't in your list
+  const sent = new Map(); // what became of each request
+  function openSearch(on) {
+    if (on && root.dataset.paneFriends) minimise('friends', false);
+    finder.hidden = !on;
+    seek.setAttribute('aria-pressed', String(on));
+    seek.classList.toggle('on', on);
+    if (on) query.focus({ preventScroll: true });
+    else { query.value = ''; outside = { key: '', state: '', list: [] }; sent.clear(); }
+    drawn = '';
+    safely(drawFriends)();
+  }
+  const repaint = () => { drawn = ''; safely(drawFriends)(); };
+  async function lookFor(what, key) {
+    outside = { key, state: 'looking', list: [] };
+    repaint();
+    let next;
+    try {
+      const list = await (what.id ? window.__paneFind.details([what.id]) : window.__paneFind.search(what));
+      next = { key, state: list.length ? 'found' : 'none', list };
+    } catch (error) { console.warn('[Pane]', error); next = { key, state: 'failed', list: [] }; }
+    if (outside.key !== key) return; // you've typed something else since
+    outside = next;
+    repaint();
+  }
+  let pause = 0;
+  query.addEventListener('input', () => {
+    clearTimeout(pause);
+    const typed = query.value, what = attempt(() => window.__paneFind.read(typed), {});
+    if (outside.key !== typed) outside = { key: '', state: '', list: [] };
+    repaint();
+    if (what.id || what.address) pause = setTimeout(() => lookFor(what.id ? { id: what.id } : what, typed), 450); // a code or a link is only ever one person
+  });
+  query.addEventListener('keydown', (event) => {
+    event.stopPropagation(); // typing here shouldn't trigger Steam's shortcuts
+    if (event.key === 'Escape') { event.preventDefault(); openSearch(false); seek.focus({ preventScroll: true }); }
+    if (event.key === 'ArrowDown') { event.preventDefault(); people.querySelector('button')?.focus(); }
+    if (event.key !== 'Enter' || !query.value.trim()) return;
+    event.preventDefault();
+    clearTimeout(pause);
+    const what = attempt(() => window.__paneFind.read(query.value), { text: query.value.trim() });
+    if (outside.key === query.value && outside.state !== 'failed') return;
+    if (what.id || what.address || what.text.length > 1) lookFor(what.id ? { id: what.id } : what, query.value);
+  });
+
+  const inGroup = (group, id) => attempt(() => steam.g_FriendsUIApp.FriendStore.FriendGroupStore[group].member_list.some((one) => one.accountid === id), false);
+  const PROBLEM = { 15: 'They aren’t taking friend requests', 24: 'Steam lets new accounts add friends after a first purchase', 25: 'Your friends list is full, or theirs is', 40: 'One of you has blocked the other', 11: 'They aren’t taking friend requests', 84: 'Too many requests. Try again later' };
+  async function addFriend(person) {
+    sent.set(person.id, { state: 'busy' }); repaint();
+    try {
+      const { eResult, eFriendRelationship } = await steam.g_FriendsUIApp.FriendStore.SendFriendInviteBySteamID(window.__paneFind.steamID(person.id));
+      sent.set(person.id, eFriendRelationship === 4 ? { state: 'sent' } : eFriendRelationship === 3 ? { state: 'friends' } : { state: 'failed', why: PROBLEM[eResult] ?? 'Steam didn’t send it. Try from their profile' });
+    } catch (error) { console.warn('[Pane]', error); sent.set(person.id, { state: 'failed', why: 'Steam didn’t send it. Try again' }); }
+    repaint();
+  }
+  async function takeBack(person) {
+    sent.set(person.id, { state: 'busy' }); repaint();
+    try { await steam.g_FriendsUIApp.FriendStore.RemoveFriendBySteamID(window.__paneFind.steamID(person.id)); sent.delete(person.id); }
+    catch (error) { console.warn('[Pane]', error); sent.set(person.id, { state: 'sent' }); }
+    repaint();
+  }
+  const showPage = (address) => attempt(() => steam.g_FriendsUIApp.OpenURLInBrowser(address, steam.g_FriendsUIApp.GetDefaultBrowserContext()));
+  function personRow(p, me) {
+    const row = el('div', 'pane-person'), open = el('button', 'pane-person-open');
+    open.type = 'button'; open.dataset.key = `p${p.id}`;
+    const face = el('span', 'pane-face'), who = el('span', 'pane-who');
+    portrait(face, p.face, PERSON);
+    const friend = attempt(() => steam.g_FriendsUIApp.FriendStore.all_friends.some((f) => f.accountid === p.id), false), request = sent.get(p.id);
+    const waiting = request?.state === 'sent' || (!request && inGroup('outgoing_invites_group', p.id)), asking = !friend && inGroup('incoming_invites_group', p.id);
+    const line = p.id === me ? 'This is you' : friend || request?.state === 'friends' ? 'On your friends list' : request?.state === 'failed' ? request.why : waiting ? 'Request sent' : asking ? 'Wants to be your friend'
+      : p.shared ? `${p.shared} shared ${p.shared === 1 ? 'friend' : 'friends'}` : p.real || (p.address ? `/id/${p.address}` : '');
+    who.append(el('span', '', p.name));
+    if (line) who.append(el('span', '', line));
+    open.append(face, who);
+    open.title = `See ${p.name}’s profile${p.real ? ` (${p.real})` : ''}`;
+    open.addEventListener('click', () => showPage(window.__paneFind.profile(p.id)));
+    row.append(open);
+    if (p.id === me) return row;
+    const act = el('button', 'pane-add', friend || request?.state === 'friends' ? 'Chat' : request?.state === 'busy' ? '…' : waiting ? 'Undo' : asking ? 'Accept' : 'Add');
+    act.type = 'button'; act.dataset.key = `a${p.id}`; act.disabled = request?.state === 'busy';
+    act.setAttribute('aria-label', `${act.textContent}: ${p.name}`);
+    if (waiting || friend) act.classList.add('quiet');
+    act.addEventListener('click', () => (friend || request?.state === 'friends' ? openChat({ accountid: p.id }) : waiting ? takeBack(p) : addFriend(p)));
+    row.append(act);
+    return row;
+  }
+  function myCode(me) {
+    const box = el('div', 'pane-code'), words = el('span', 'pane-who'), copy = el('button', 'pane-add', 'Copy');
+    words.append(el('span', '', String(me)), el('span', '', 'Your friend code'));
+    copy.type = 'button'; copy.dataset.key = 'code';
+    copy.addEventListener('click', async () => {
+      let done = false;
+      try { await navigator.clipboard.writeText(String(me)); done = true; } catch { const spare = el('textarea'); spare.value = String(me); document.body.append(spare); spare.select(); done = attempt(() => document.execCommand('copy'), false); spare.remove(); }
+      copy.textContent = done ? 'Copied' : 'Not copied';
+      setTimeout(() => { copy.textContent = 'Copy'; }, 1600);
+    });
+    box.append(words, copy);
+    return box;
+  }
+  function drawSearch(g) {
+    const typed = query.value, word = typed.trim().toLowerCase(), what = attempt(() => window.__paneFind.read(typed), {}), me = attempt(() => steam.g_FriendsUIApp.FriendStore.self.accountid, 0);
+    const everyone = [...g.lists.flatMap((l) => l.list), ...g.offline];
+    const known = (f) => [f.name, attempt(() => f.friend.persona.m_strPlayerName, '')].some((one) => one.toLowerCase().includes(word));
+    const friends = word ? everyone.filter((f) => known(f) || f.friend.accountid === what.id) : [], groups = word ? g.chats.filter((c) => c.name.toLowerCase().includes(word)) : [];
+    const state = JSON.stringify(['search', typed, friends.map((f) => [f.friend.accountid, f.name, f.face, f.state, f.line, f.unread]), groups.map((c) => [c.id, c.name, c.unread]), outside, [...sent], outside.list.map((p) => [inGroup('outgoing_invites_group', p.id), inGroup('incoming_invites_group', p.id)]), everyone.length, root.dataset.paneChat]);
+    if (state === drawn) return;
+    drawn = state;
+    const parts = [], title = (text) => parts.push(el('h2', '', text)), note = (text) => parts.push(el('p', 'pane-note', text));
+    if (!word) {
+      note('Find a friend, or add someone new. A friend code, profile link or custom profile name works too.');
+      if (me) parts.push(myCode(me));
+    } else {
+      if (friends.length) { title(friends.length === 1 ? '1 friend' : `${friends.length} friends`); parts.push(...friends.map(friendRow)); }
+      if (groups.length) { title('Group chats'); parts.push(...groups.map(groupRow)); }
+      const { state: how, list } = outside, here = outside.key === typed;
+      if (here && how === 'found') {
+        const others = list.filter((p) => !friends.some((f) => f.friend.accountid === p.id));
+        if (others.length) { title(what.id || what.address ? 'Found' : 'On Steam'); parts.push(...others.map((p) => personRow(p, me))); }
+      }
+      if (here && how === 'looking') note('Looking');
+      if (here && how === 'none') note(what.id ? 'Nobody has that code.' : what.address ? 'Nobody has that profile address.' : 'Nobody on Steam goes by that name.');
+      if (here && how === 'failed') note('Steam didn’t answer.');
+      const ask = (label, press) => { const button = el('button', 'pane-ask'); button.type = 'button'; button.dataset.key = 'ask'; button.append(icon('M17.500 11a6.500 6.500 0 11-13 0 6.500 6.500 0 0113 0zM16 16l4.500 4.500'), el('span', '', label)); button.addEventListener('click', press); parts.push(button); };
+      if (here && how === 'failed') { ask('Try again', () => lookFor(what.id ? { id: what.id } : what, typed)); ask('Search on Steam’s own page', () => showPage(window.__paneFind.link(typed.trim()))); }
+      else if (!what.address && what.text?.length > 1 && !(here && how && (!what.id || how === 'looking'))) ask(`Search all of Steam for “${what.text}”`, () => lookFor({ text: what.text }, typed));
+      else if (here && how === 'found' && !what.id && !what.address && list.length >= 20) ask('More on Steam’s own page', () => showPage(window.__paneFind.link(typed.trim())));
+      else if (!friends.length && !groups.length && !parts.length) note('No friends by that name.');
+    }
+    const held = document.activeElement?.closest?.('.pane-people') && document.activeElement.dataset.key, scroll = people.scrollTop;
+    people.replaceChildren(...parts);
+    people.scrollTop = scroll;
+    if (held) people.querySelector(`[data-key="${held}"]`)?.focus({ preventScroll: true });
+  }
+
   function drawFriends() {
     const frame = document.querySelector('.sVA9AvgOey4-');
     if (!frame) return;
     if (dock.parentElement !== frame) frame.append(dock);
     const g = readFriends();
+    seek.hidden = g.locked;
+    if (g.locked && finding()) finder.hidden = true;
+    if (finding()) { drawSearch(g); return; }
     const state = JSON.stringify([g.locked, setting('Group chats'), setting('Offline friends'), folds, root.dataset.paneChat ?? '', g.lists.map((l) => [l.id, l.title, l.list.map((f) => [f.friend.accountid, f.name, f.face, f.state, f.line, f.unread])]),
       folds.offline ? g.offline.length : g.offline.map((f) => [f.friend.accountid, f.name, f.face, f.line]), g.chats?.map((c) => [c.id, c.name, c.face, c.unread])]);
     if (state === drawn) return; // nothing changed, so leave the list alone

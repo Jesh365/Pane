@@ -56,6 +56,7 @@
       h('div', { className: 'pv-tabs' }, h('b', { 'data-at': 'Slide between pages' }, svg(I.back, 9), svg(I.on, 9)), ['Store', 'Library', 'Community'].map((name) => h(Tab, { key: name, name })),
         h(Part, { at: 'Settings at the top', on: names !== 'Off', as: 'div', className: 'pv-extra' }, names === 'Icons' ? [h(Tab, { key: 1, icon: I.gear }), h(Tab, { key: 2, icon: I.mod })] : [h(Tab, { key: 1, name: 'Settings' }), h(Tab, { key: 2, name: 'Millennium' })])),
       h('div', { className: 'pv-right' }, music,
+        v('Friends list') === 'Hidden' && h('span', { className: 'pv-round', 'data-at': 'Friends list' }, svg(I.people, 10)),
         [['Announcements button', I.horn], ['Notifications button', I.bell], ['Big Picture button', I.screen]].map(([at, icon]) => h(Part, { key: at, at, as: 'span', className: 'pv-round', on: v(at) === 'yes' }, svg(icon, 10))),
         h('div', { className: `pv-window ${{ Circles: 'round', 'Coloured circles': 'colour', 'Windows 11': 'flat' }[v('Window buttons')] ?? 'round'}`, 'data-at': 'Window buttons' }, h('i'), h('i'), h('i'))));
   }

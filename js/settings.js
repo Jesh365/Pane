@@ -38,6 +38,7 @@
     set('paneStill', now['Animations'] === 'no');
     set('paneAccent', now['Colour from the artwork'] === 'yes');
     set('paneClock', now['Clock'] && now['Clock'] !== 'Large', (now['Clock'] ?? '').toLowerCase());
+    set('paneNofriends', now['Friends list'] === 'Hidden');
     set('paneTiles', now['Dock icons'] === 'Plain', 'plain');
     const off = { arrows: 'Pop-out arrows', announcements: 'Announcements button', notifications: 'Notifications button', bigpicture: 'Big Picture button', bottom: 'Bottom bar', lastonline: 'Last online' };
     const gone = Object.keys(off).filter((key) => now[off[key]] === 'no');

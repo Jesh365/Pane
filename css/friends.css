@@ -199,3 +199,5 @@ html.friendsui-container {
 :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .friendlistListContainer::-webkit-scrollbar, :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomListContainer::-webkit-scrollbar { width: 12px; }
 :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .friendlistListContainer::-webkit-scrollbar-track, :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomListContainer::-webkit-scrollbar-track { margin-block: 14px; }
 :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .friendlistListContainer::-webkit-scrollbar-thumb, :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomListContainer::-webkit-scrollbar-thumb { border: 4px solid transparent !important; background-clip: padding-box !important; }
+/* Steam's dark bands over and under a chat's messages */
+.chatDialogs :is(.doqBDS-zTtg-, .DHv28C3kLqY-) { display: none !important; }

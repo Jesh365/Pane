@@ -45,10 +45,10 @@
   // ---------- Ambient music ----------
 
   const kept = attempt(() => JSON.parse(localStorage.getItem('pane-music')), {});
-  const state = { on: false, track: Math.min(TRACKS.length - 1, kept.track ?? 0), volume: kept.volume ?? .5, held: false, loading: false };
+  const state = { on: false, track: Math.min(TRACKS.length - 1, kept.track ?? 0), volume: kept.volume ?? .5, held: false, loading: false, auto: !!kept.auto };
   let now = null, asked = 0; // what's sounding
   const listeners = new Set();
-  function tell() { attempt(() => localStorage.setItem('pane-music', JSON.stringify({ on: state.on, track: state.track, volume: state.volume }))); for (const one of listeners) attempt(one); }
+  function tell() { attempt(() => localStorage.setItem('pane-music', JSON.stringify({ on: state.on, track: state.track, volume: state.volume, auto: state.auto }))); for (const one of listeners) attempt(one); }
   let ear = null, heard = null; // how loud it is just now, for js/effects.js
   function level() {
     if (!ear || !now) return 0;
@@ -65,6 +65,20 @@
     one.level.gain.linearRampToValueAtTime(0, at + time);
     one.source.stop(at + time + .1);
   }
+  // changing by itself: a different track every three to six minutes, never one of the last two
+  let changing = 0, before = -1;
+  function later(wait = (180 + Math.random() * 180) * 1000) {
+    clearTimeout(changing);
+    if (!state.auto || !state.on) return;
+    changing = setTimeout(() => {
+      if (!now || state.held || state.loading || ducked) { later(20000); return; } // in a game or under a trailer: not now
+      const others = TRACKS.map((_, i) => i).filter((i) => i !== state.track && i !== before);
+      before = state.track;
+      state.track = others[Math.floor(Math.random() * others.length)];
+      begin(7);
+    }, wait);
+  }
+  function setAuto(on) { state.auto = on; later(); tell(); }
   async function begin(time = 1.6) {
     const mine = ++asked, { id } = TRACKS[state.track];
     state.loading = true; tell();
@@ -84,10 +98,11 @@
     source.connect(volume).connect(audio().destination);
     source.start(0, .5);
     now = { id, source, level: volume };
+    later();
     for (const { id: other } of TRACKS) if (other !== id) files.delete(other); // one at a time in memory
     tell();
   }
-  function hush(time = .9) { asked++; state.loading = false; if (now) { fadeOut(now, time); now = null; } }
+  function hush(time = .9) { asked++; clearTimeout(changing); state.loading = false; if (now) { fadeOut(now, time); now = null; } }
   function play(track = state.track) { const change = track !== state.track || !now; state.track = track; state.on = true; state.held = false; if (change) begin(); else tell(); }
   function pause() { state.on = false; hush(); tell(); }
   const toggle = () => (state.on ? pause() : play());
@@ -137,7 +152,7 @@
   }
 
   window.__paneMusic = {
-    TRACKS, state, sound, play, pause, toggle, setVolume, level, duck, get ducked() { return ducked; },
+    TRACKS, state, sound, play, pause, toggle, setVolume, setAuto, level, duck, get ducked() { return ducked; },
     listen: (one) => { listeners.add(one); return () => listeners.delete(one); },
     stop() { hush(.1); attempt(() => games.unregister()); listeners.clear(); },
   };

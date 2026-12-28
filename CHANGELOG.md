@@ -1,5 +1,23 @@
 # Changelog
 
+## 2.4.0
+
+- Search at the top of your friends list: find a friend or a group chat as you type
+- Add people from the same box. Type a friend code, a Steam ID, a profile link or an invite link, or search all of Steam by name, then press Add
+- Your own friend code is there too, ready to copy
+
+## 2.3.3
+
+- Group chats open beside your friends, like friend chats do. You can see who's writing, switch channels, see who's in the chat, and type @ to mention someone
+- Voice still opens in Steam's own window, and the arrow at the top moves any group chat there
+
+## 2.3.2
+
+- Group chats open again when you click one in the friends list
+- "Hidden" for the friends list now hides it, and puts a friends button at the top, beside the music
+- Auto change in the music menu: a different track every few minutes, or leave it off to keep the same one
+- Steam's dark bands above and below a chat's messages are gone
+
 ## 2.3.1
 
 - Fixed: in smaller windows, a sale's banner in the store had a hard edge on its left

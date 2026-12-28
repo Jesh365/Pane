@@ -2,7 +2,7 @@
   "name": "Pane",
   "description": "Frosted glass for Steam, coloured by the game you're playing. Its artwork is the backdrop, friends stay docked on the right, and everything else gets out of the way.",
   "author": "Jesh365",
-  "version": "2.3.1",
+  "version": "2.4.0",
   "github": {
     "owner": "Jesh365",
     "repo_name": "Pane"
@@ -24,6 +24,7 @@
       "TargetJs": [
         "js/welcome.js",
         "js/start.js",
+        "js/find.js",
         "js/pane.js",
         "js/living.js",
         "js/game.js",
@@ -52,6 +53,10 @@
     {
       "MatchRegexString": "https://store\\.steampowered\\.com/app/.*",
       "TargetCss": "css/shop.css"
+    },
+    {
+      "MatchRegexString": "https://steamcommunity\\.com/search/users/.*",
+      "TargetJs": "js/people.js"
     },
     {
       "MatchRegexString": "https://steamcommunity\\.com/.*",
@@ -834,7 +839,7 @@
     "Friends list": {
       "tab": "Friends and chat",
       "section": "The column",
-      "description": "How the friends list on the right starts. The arrow at the top of it switches between names and avatars any time.",
+      "description": "How the friends list on the right starts. The arrow at the top of it switches between names and avatars any time. Hidden takes it away and puts a friends button at the top instead.",
       "default": "Names",
       "values": {
         "Names": {},
@@ -846,14 +851,7 @@
             "src": "css/options/friends-slim.css"
           }
         },
-        "Hidden": {
-          "TargetCss": {
-            "affects": [
-              "^Steam$"
-            ],
-            "src": "css/options/friends-hidden.css"
-          }
-        }
+        "Hidden": {}
       }
     },
     "Friends list width": {
@@ -902,7 +900,7 @@
     "Chats": {
       "tab": "Friends and chat",
       "section": "With a friend",
-      "description": "Where a friend's chat opens. Group chats, voice and in-game chats always use Steam's own window.",
+      "description": "Where chats with friends and groups open. Voice and in-game chats always use Steam's own window.",
       "default": "Beside friends",
       "values": {
         "Beside friends": {},
@@ -975,7 +973,7 @@
     "Music button": {
       "tab": "Music",
       "section": "Ambient music",
-      "description": "Beside the announcements at the top. Click it to play or stop, point at it for the four tracks and the volume.",
+      "description": "Beside the announcements at the top. Click it to play or stop, point at it for the four tracks, the volume, and Auto change, which moves to another track every few minutes.",
       "default": "yes",
       "values": {
         "yes": {},

@@ -1,7 +1,7 @@
-// Pane — opens friend chats beside the friends list, inside Steam's main window.
+// Pane — opens friend and group chats beside the friends list, inside Steam's main window.
 // It shows and sends messages through Steam's own chat code, the same code Steam's chat windows use.
 // Nothing is stored and nothing goes anywhere else.
-// Steam's own chat window still opens for: group chats, voice, people who aren't your friends,
+// Steam's own chat window still opens for: voice, people who aren't your friends,
 // anyone Steam has warned you about, the in-game overlay, and whenever the main window is hidden.
 (() => {
   window.__paneChat?.stop();
@@ -26,7 +26,7 @@
   const ui = () => steam.g_FriendsUIApp;
   const context = () => ui().GetDefaultBrowserContext();
 
-  let current = null; // the open chat: { chat, view }
+  let current = null; // the open chat: { chat, view, tab, group }. With a group, the chat is one of its channels and Steam's tab holds them all
   const drafts = new Map(); // text you typed but didn't send, by friend
 
   // Steam asks a chat's "tab set" whether you can see it. That decides pop-ups and what counts as read.
@@ -36,7 +36,7 @@
     get is_popup_active() { return !!current; },
     get is_popup_visible() { return !!current && !document.hidden; },
     get is_popup_focused() { return !!current && document.hasFocus(); },
-    BHasTab: (tab) => tab === current?.view,
+    BHasTab: (tab) => !!tab && tab === current?.tab,
     FocusTextInput: () => entry.focus({ preventScroll: true }),
     Focus() {},
   };
@@ -46,7 +46,7 @@
 
   const KNOWN = new Set(['url', 'youtube', 'filteredurl', 'emoticon', 'img', 'video', 'og', 'tweet', 'inviteurl', 'publishedfile',
     'tradeofferlink', 'econitem', 'steamstore', 'broadcast', 'oembed', 'spoiler', 'plusone', 'flip', 'random', 'quote', 'pre', 'code',
-    'roomeffect', 'sticker', 'invite', 'gameinvite', 'lobbyinvite', 'tradeoffer', 'broadcastinvite', 'broadcastviewrequest', 'playtestinvite']);
+    'roomeffect', 'sticker', 'invite', 'gameinvite', 'lobbyinvite', 'tradeoffer', 'broadcastinvite', 'broadcastviewrequest', 'playtestinvite', 'mention']);
 
   function readArguments(text) {
     const found = {};
@@ -163,6 +163,7 @@
           box.append(...inside());
           return box;
         }
+        case 'mention': return el('span', `pane-mention${/^(online|all|here)$/.test(args['']) || Number(args['']) === attempt(() => current.chat.self.accountid) ? ' me' : ''}`, filter(text));
         case 'plusone': return '+1';
         case 'flip': return `Flipped a coin: ${args.result ?? text}`;
         case 'random': return `Rolled ${args.result ?? text} (${args.min ?? 1} to ${args.max ?? 100})`;
@@ -183,6 +184,51 @@
   const LARGE = new Set(['emoticon', 'sticker', 'og', 'oembed', 'gameinvite', 'lobbyinvite', 'invite', 'inviteurl', 'tradeoffer', 'broadcastinvite', 'broadcastviewrequest', 'playtestinvite']);
   const PROBLEMS = { 2: 'Not sent. You need to be friends to message them.', 4: 'Not sent. You’re sending messages too quickly.' };
 
+  // ---------- Groups: who's talking, and what happened ----------
+
+  const player = (id) => { const one = attempt(() => ui().FriendStore.GetPlayer(id)); if (one && one.is_ready === false) attempt(() => one.LoadIfNecessary()); return one; };
+  const called = (id) => attempt(() => player(id).display_name) || 'Someone';
+  const PERSON = 'M12 12.200a4.300 4.300 0 100-8.600 4.300 4.300 0 000 8.600zM3.800 20.400c0-4 3.700-6.400 8.200-6.400s8.200 2.400 8.200 6.400z';
+  const PEOPLE = 'M8.700 11.700a3.700 3.700 0 100-7.400 3.700 3.700 0 000 7.400zM1.700 19.500c0-3.500 3.100-5.700 7-5.700s7 2.200 7 5.700zM16.300 11.400a3.100 3.100 0 100-6.200c-.5 0-1 .1-1.400.3a5.600 5.600 0 010 5.600c.4.200.9.300 1.400.300zM17.500 19.500h4.900c0-3-2.500-5-5.700-5-.5 0-1 .1-1.400.2 1.400 1.200 2.200 2.900 2.200 4.800z';
+  function drawn(d) { // stands in for a missing picture
+    const blank = el('span', 'pane-blank'), svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    svg.setAttribute('viewBox', '0 0 24 24'); path.setAttribute('d', d); svg.append(path); blank.append(svg);
+    return blank;
+  }
+  function avatar(id) {
+    const src = attempt(() => player(id).persona.avatar_url_medium, '');
+    if (!src) return drawn(PERSON);
+    const image = el('img'); image.alt = ''; image.onerror = () => image.replaceWith(drawn(PERSON)); image.src = src;
+    return image;
+  }
+  function drawSender(id) {
+    const from = el('span', 'pane-from', called(id)), picture = el('span', 'pane-sender');
+    picture.append(avatar(id));
+    return [picture, from];
+  }
+  function doubtful(id) {
+    if (attempt(() => player(id).is_blocked)) return el('i', '', 'Message from someone you’ve blocked');
+    return attempt(() => current.chat.BIsSenderSuspicious(id)) ? inChatWindow('Steam isn’t sure about this sender') : null; // Steam's window explains, and asks you
+  }
+  function news(message) { // someone joined, left, changed the name
+    const by = called(message.unAccountID), about = called(message.unServerMsgParamAccountID), what = message.strServerMsgParam ?? '';
+    const people = (did) => (what === '1' ? `Someone ${did}` : `${what} people ${did}`);
+    switch (message.eServerMsgType) {
+      case 1: return `${by} renamed the chat to ${what}`;
+      case 2: return `${about} joined`;
+      case 3: return `${about} left`;
+      case 4: return `${by} removed ${about}`;
+      case 5: return `${by} invited ${about}`;
+      case 9: return what ? `${by} changed the tagline to ${what}` : `${by} removed the tagline`;
+      case 10: return `${by} changed the picture`;
+      case 11: return message.strServerMsgAppCustomLocalized || '';
+      case 12: return people('joined');
+      case 13: return people('left');
+      case 14: return people(what === '1' ? 'was invited' : 'were invited');
+      default: return '';
+    }
+  }
+
   function drawMessage(message, mine) {
     const row = el('div', `pane-message${mine ? ' mine' : ''}`);
     const time = new Date(message.rtTimestamp * 1000);
@@ -192,8 +238,11 @@
     const bare = real.length > 0 && real.length <= 6 && real.every((node) => LARGE.has(node.tag) || (node.tag === 'img' && fromSteam(webAddress(node.args.thumbnail_src ?? node.args.src))));
     const key = message.UniqueKey();
     const bubble = el('div', bare ? 'pane-bare' : 'pane-bubble');
+    const doubt = !mine && current.group && doubtful(message.unAccountID);
     if (message.eDeleteState === 2) bubble.append(el('i', '', 'Message deleted'));
+    else if (doubt) bubble.append(doubt);
     else bubble.append(...drawNodes(bare ? real : nodes, message, bare));
+    if (!mine && current.group) row.append(...drawSender(message.unAccountID));
     row.append(bubble);
     const reactions = (message.reactions ?? []).filter((r) => r.cReactors > 0);
     if (reactions.length) {
@@ -206,7 +255,7 @@
       }
       row.append(strip);
     }
-    if (message.eDeleteState !== 2 && !message.eErrorSending) {
+    if (message.eDeleteState !== 2 && !message.eErrorSending && !doubt) {
       const add = button('pane-react', undefined, 'React', () => togglePicker(key, add));
       row.append(add);
     }
@@ -229,11 +278,16 @@
   const name = el('span');
   const status = el('span');
   who.append(name, status);
-  const voice = button('pane-icon pane-voice', undefined, 'Start a voice chat. It opens in its own window', () => attempt(() => current.chat.ToggleVoiceChat()));
+  const voice = button('pane-icon pane-voice', undefined, 'Start a voice chat. It opens in its own window', () => attempt(() => (current.group && !current.chat.GetVoiceAllowed() ? popOut() : current.chat.ToggleVoiceChat()))); // a group's voice channels are in Steam's window
+  const crowd = button('pane-icon pane-crowd', undefined, 'Who’s in this chat', () => { members.hidden = !members.hidden; crowd.setAttribute('aria-expanded', String(!members.hidden)); membersShown = ''; drawMembers(); });
+  crowd.hidden = true;
   const out = button('pane-icon pane-out', undefined, 'Open in its own window', popOut);
   const shut = button('pane-icon pane-shut', undefined, 'Close chat', () => close());
   const head = el('header');
-  head.append(face, who, voice, out, shut);
+  head.append(face, who, crowd, voice, out, shut);
+  const channels = el('nav', 'pane-channels');
+  channels.setAttribute('aria-label', 'Channels'); channels.hidden = true;
+  const members = el('div', 'pane-members'); members.hidden = true;
 
   const list = el('div', 'pane-messages');
   list.setAttribute('role', 'log');
@@ -258,7 +312,7 @@
   suggest.hidden = true;
   const picker = el('div', 'pane-picker');
   picker.hidden = true;
-  panel.append(head, scroller, typing, upload, suggest, compose, picker);
+  panel.append(head, channels, members, scroller, typing, upload, suggest, compose, picker);
 
   // ---------- Emoticons, stickers and reactions ----------
 
@@ -357,21 +411,29 @@
     const before = entry.value.slice(0, entry.selectionStart ?? 0);
     const word = /(?:^|[\s:]):([a-z0-9_-]{2,})$/i.exec(before)?.[1];
     offers = word ? attempt(() => shelf().SearchEmoticons(word, 6, false), []) : [];
+    const person = current?.group && /(?:^|\s)@([^\s@]*)$/.exec(before)?.[1].toLowerCase();
+    if (typeof person === 'string') {
+      const me = attempt(() => current.chat.self.accountid), all = everyone(), same = (name) => all.filter((one) => one.display_name === name).length > 1;
+      const known = (one) => attempt(() => one.persona.m_strPlayerName) || one.display_name; // Steam matches the name they chose, not your nickname for them
+      offers = all.filter((one) => one.accountid !== me && [one.display_name, known(one)].some((name) => name?.toLowerCase().includes(person))).slice(0, 6)
+        .map((one) => ({ name: one.display_name, person: one.accountid, write: `@${known(one)}${same(one.display_name) ? `#${one.accountid.toString(36)}` : ''} ` }));
+    }
     offered = 0;
     drawOffers();
   }
   function drawOffers() {
     suggest.hidden = !offers.length;
-    suggest.replaceChildren(...offers.map(({ name: item }, i) => {
-      const one = button(i === offered ? 'on' : '', undefined, '', () => take(item));
-      one.append(emoticonImage(item, false), el('span', '', item));
+    suggest.replaceChildren(...offers.map((offer, i) => {
+      const { name: item, person } = offer;
+      const one = button(i === offered ? 'on' : '', undefined, '', () => take(offer));
+      one.append(person ? avatar(person) : emoticonImage(item, false), el('span', '', item));
       return one;
     }));
   }
-  function take(item) {
-    const at = entry.selectionStart, start = entry.value.lastIndexOf(':', at - 1);
+  function take({ name: item, write }) {
+    const at = entry.selectionStart, start = entry.value.lastIndexOf(write ? '@' : ':', at - 1);
     entry.setSelectionRange(start, at);
-    insert(`:${item}: `);
+    insert(write ?? `:${item}: `);
     offers = []; drawOffers();
   }
 
@@ -458,7 +520,8 @@
     const { chat } = current;
     const messages = attempt(() => Array.from(chat.chat_messages), []);
     const me = attempt(() => chat.self.accountid);
-    const signature = messages.map((m) => [m.UniqueKey(), m.strMessage, m.eErrorSending, m.eDeleteState, ...(m.reactions ?? []).map((r) => `${r.strReaction}${r.cReactors}${r.bUserReacted}`)].join('\u0001'));
+    const people = new Map(), sender = (id) => { if (!people.has(id)) people.set(id, `${called(id)}\u0002${attempt(() => player(id).persona.avatar_url_medium, '')}\u0002${!!attempt(() => player(id).is_blocked)}${!!attempt(() => chat.BIsSenderSuspicious(id))}`); return people.get(id); };
+    const signature = messages.map((m) => [m.UniqueKey(), m.strMessage, ...(current.group ? [m.BIsServerMessage?.() ? news(m) : m.unAccountID === me ? '' : sender(m.unAccountID)] : []), m.eErrorSending, m.eDeleteState, ...(m.reactions ?? []).map((r) => `${r.strReaction}${r.cReactors}${r.bUserReacted}`)].join('\u0001'));
     const all = JSON.stringify([signature, new Date().toDateString()]);
     if (all === seen) return;
     seen = all;
@@ -471,6 +534,11 @@
       const gap = before ? message.rtTimestamp - before.rtTimestamp : Infinity;
       if (gap > 1200) parts.push(el('time', '', dayAndTime(message.rtTimestamp)));
       const key = `${message.UniqueKey()}|${message.unAccountID}`;
+      if (current.group && message.BIsServerMessage?.()) { // a line of its own, and whoever speaks next is named again
+        const text = news(message);
+        if (text) { parts.push(el('div', 'pane-news', text)); before = { rtTimestamp: message.rtTimestamp, unAccountID: -1 }; }
+        return;
+      }
       let row = rows.get(key);
       if (!row) fresh.push(key);
       if (!row || row.signature !== signature[i]) row = { signature: signature[i], node: drawMessage(message, message.unAccountID === me) };
@@ -505,14 +573,80 @@
     if (loadFailed) { text = 'Couldn’t load your messages.'; retry = true; }
     else if (!attempt(() => chat.m_bChatLogsLoaded, true)) text = 'You’re offline. Messages will load when Steam reconnects.';
     else if (!any && !attempt(() => chat.m_bReceivedChatLogs, true)) text = 'Loading messages';
-    else if (!any) text = `No messages with ${name.textContent} yet.`;
+    else if (!any) text = current.group ? 'No messages yet.' : `No messages with ${name.textContent} yet.`;
     if (notice.dataset.text === text) return;
     notice.dataset.text = text;
     notice.replaceChildren(text);
     if (retry) notice.append(' ', button('', 'Try again', '', () => load(true)));
   }
 
+  const everyone = () => attempt(() => Array.from(current.group.memberList.member_list_unsorted).filter(Boolean), []);
+  let headShown = '', channelsShown = '', membersShown = '';
+  function drawGroupHead() {
+    const { chat, group } = current;
+    const label = attempt(() => group.name, '') || 'Group chat', total = attempt(() => group.memberCountTotal, 0), online = attempt(() => group.memberCountOnline, 0);
+    const line = total ? `${total} ${total === 1 ? 'member' : 'members'}${attempt(() => group.readyToRender) && !attempt(() => group.BIsMemberListVirtualized()) ? `, ${online} online` : ''}` : 'Group chat';
+    const src = attempt(() => group.avatar_url_medium, '').replace(/^.*\/_\w+\.jpg$/, ''); // no picture of its own
+    const silent = attempt(() => group.readyToRender) && attempt(() => group.BCanChat()) === false;
+    const now = JSON.stringify([label, src, silent]);
+    if (now !== headShown) {
+      headShown = now;
+      name.textContent = label;
+      panel.setAttribute('aria-label', `Group chat: ${label}`);
+      entry.placeholder = silent ? 'You can’t write in this chat' : 'Message';
+      entry.setAttribute('aria-label', `Message ${label}`);
+      entry.disabled = silent;
+      attach.hidden = smile.hidden = silent;
+      face.replaceChildren(src ? faceImage : drawn(PEOPLE));
+      if (src) faceImage.src = src;
+    }
+    if (status.textContent !== line) status.textContent = line;
+    panel.dataset.state = 'group';
+    crowd.hidden = false;
+    voice.hidden = !attempt(() => chat.GetVoiceAllowed() || group.hasVoiceRoom);
+    typing.textContent = '';
+    drawChannels();
+    drawMembers();
+  }
+  function drawChannels() {
+    const { chat, group, tab } = current;
+    const rooms = attempt(() => Array.from(group.textRoomList), []);
+    const now = JSON.stringify(rooms.map((room) => [room.GetRoomID(), room.name, room === chat, room !== chat && !!attempt(() => room.has_unread_messages)]));
+    if (now === channelsShown) return;
+    channelsShown = now;
+    channels.hidden = rooms.length < 2;
+    channels.replaceChildren(...rooms.map((room) => {
+      const one = button(`${room === chat ? 'on' : ''}${room !== chat && attempt(() => room.has_unread_messages) ? ' new' : ''}`, room.name, '', () => { attempt(() => tab.SelectChat(room.GetRoomID())); follow(); });
+      if (room === chat) one.setAttribute('aria-current', 'true');
+      return one;
+    }));
+    channels.querySelector('.on')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  function drawMembers() {
+    if (members.hidden || !current?.group) return;
+    const RANK = { playing: 0, online: 1, away: 2, offline: 3 }, me = attempt(() => current.chat.self.accountid);
+    const all = everyone().map((one) => {
+      const p = one.persona, game = attempt(() => p.is_ingame) ? attempt(() => p.GetCurrentGameName(), '') : '';
+      const state = !attempt(() => p.is_online) ? 'offline' : attempt(() => p.is_awayOrSnooze) ? 'away' : game ? 'playing' : 'online';
+      return { id: one.accountid, name: one.display_name ?? '', friend: one.is_friend && one.accountid !== me, state, line: one.accountid === me ? 'You' : game || { offline: 'Offline', away: 'Away', online: 'Online' }[state], face: attempt(() => p.avatar_url_medium, '') };
+    }).sort((a, b) => RANK[a.state] - RANK[b.state] || a.name.localeCompare(b.name)).slice(0, 200);
+    const now = JSON.stringify(all);
+    if (now === membersShown) return;
+    membersShown = now;
+    members.replaceChildren(...all.map((one) => {
+      const open = () => attempt(() => ui().ShowFriendChatDialog(context(), one.id, true));
+      const row = one.friend ? button('pane-member', undefined, `Message ${one.name}`, open) : el('div', 'pane-member');
+      row.dataset.state = one.state;
+      const mark = el('span', 'pane-face'), words = el('span', 'pane-who');
+      mark.append(avatar(one.id)); words.append(el('span', '', one.name), el('span', '', one.line));
+      row.append(mark, words);
+      return row;
+    }));
+    if (!all.length) members.append(el('p', '', attempt(() => current.group.BIsMemberListVirtualized()) ? 'This group is too big to list here. Open it in its own window to see everyone.' : 'Loading'));
+  }
+
   function drawHead() {
+    if (current.group) { drawGroupHead(); return; }
     const friend = current.chat.chat_partner;
     const p = friend.persona;
     const label = attempt(() => friend.display_name, '');
@@ -552,6 +686,7 @@
   }
 
   const friendsOff = () => attempt(() => ui().ParentalStore.BIsFriendsBlocked()) || attempt(() => ui().SettingsStore.IsSteamInTournamentMode());
+  const groupNeedsWindow = (group) => !attempt(() => group.BIsCurrentUserAMember()) || !attempt(() => group.BIsValid()) || attempt(() => ui().ChatStore.VoiceChat.GetActiveChatRoomGroupID()) === group.GetGroupID();
   const needsSteamWindow = (chat) => !attempt(() => chat.chat_partner.is_friend) || attempt(() => chat.is_blocked_friend)
     || attempt(() => chat.GetShowNonFriendWarning()) || attempt(() => chat.BIsSenderSuspicious(chat.accountid_partner))
     || attempt(() => chat.BVoiceActive()) || attempt(() => chat.VoiceChatStore.BPartnerHasRequestedAndIsInOneOnOneChat(chat.accountid_partner));
@@ -559,7 +694,8 @@
   function update() {
     if (!current || document.hidden) return;
     if (friendsOff()) { close(); return; }
-    if (needsSteamWindow(current.chat)) { popOut(); return; }
+    if (current.group ? groupNeedsWindow(current.group) || attempt(() => current.tab.GetPopoverChatView()) : needsSteamWindow(current.chat)) { popOut(); return; }
+    if (current.group) follow();
     const frame = document.querySelector('.sVA9AvgOey4-');
     if (frame && panel.parentElement !== frame) { frame.append(panel); stayAtBottom(); }
     drawHead();
@@ -578,50 +714,72 @@
 
   // ---------- Opening and closing ----------
 
-  function open(chat) {
-    if (current?.chat === chat) { entry.focus({ preventScroll: true }); return current.view; }
+  function open(chat, group = null) { // for a group, the channel is whichever one Steam picks
+    if (current && (group ? current.group === group : current.chat === chat)) { entry.focus({ preventScroll: true }); return current.tab; }
     const store = ui().UIStore;
-    const id = chat.unique_id;
+    const id = (group ?? chat).unique_id;
     // if Steam already has this chat in a window, move it here, with anything half-typed
     const inWindow = attempt(() => store.GetTabSetByUniqueID(store.GetPerContextChatData(context()), id));
-    const view = ui().CreateNewTabFromUniqueID(tabset, id, false, true);
-    if (!view) return null;
+    const tab = ui().CreateNewTabFromUniqueID(tabset, id, false, true);
+    if (!tab) return null;
+    if (group && !attempt(() => tab.GetActiveChatView())) { attempt(() => tab.OnTabClosed()); return null; }
     close(false);
     if (inWindow) {
-      const typed = attempt(() => inWindow.tab.text_entry, '');
-      if (typed) drafts.set(id, typed);
+      const old = attempt(() => inWindow.tab.GetChatView()) ?? inWindow.tab;
+      const typed = attempt(() => old.text_entry, '');
+      if (group) attempt(() => tab.SelectChat(old.chat.GetRoomID())); // the channel you were in
+      if (typed) drafts.set(attempt(() => old.chat.unique_id) ?? id, typed);
       attempt(() => store.CloseTabByID(id, context()));
     }
-    closePicker(); offers = []; drawOffers(); uploadShown = ''; secret = false;
-    current = { chat, view };
-    tabset.activeTab = view;
-    atBottom = true; loadFailed = false; loadingOlder = false; seen = ''; oldest = null; rows = new Map();
+    const view = group ? tab.GetActiveChatView() : tab;
+    current = { chat: view.chat, view, tab, group };
+    tabset.activeTab = tab;
+    headShown = channelsShown = membersShown = '';
+    face.replaceChildren(faceImage); entry.disabled = false; attach.hidden = smile.hidden = false;
+    crowd.hidden = channels.hidden = members.hidden = true; crowd.setAttribute('aria-expanded', 'false');
     name.textContent = '';
+    root.dataset.paneChat = group ? `g${group.GetGroupID()}` : id;
+    show();
+    return tab;
+  }
+  function show() { // a chat, or another channel of it
+    const { chat, view, tab } = current;
+    closePicker(); offers = []; drawOffers(); uploadShown = ''; secret = false;
+    atBottom = true; loadFailed = false; loadingOlder = false; seen = ''; oldest = null; rows = new Map();
     delete notice.dataset.text;
     list.replaceChildren();
-    entry.value = drafts.get(id) ?? '';
+    entry.value = drafts.get(chat.unique_id) ?? '';
     view.text_entry = entry.value;
-    root.dataset.paneChat = id;
-    attempt(() => view.OnTabActivate()); // marks it read
+    attempt(() => tab.OnTabActivate()); // marks it read
     window.__pane?.drawFriends?.();
     load(false);
     update();
     sizeEntry();
     toBottom();
     entry.focus({ preventScroll: true });
-    return view;
+  }
+  function keepDraft() {
+    if (entry.value.trim()) drafts.set(current.chat.unique_id, entry.value);
+    else drafts.delete(current.chat.unique_id);
+  }
+  // Steam changed the channel, or you did
+  function follow() {
+    const view = attempt(() => current.tab.GetSelectedChatView());
+    if (!view || view === current.view) return;
+    keepDraft();
+    Object.assign(current, { view, chat: view.chat });
+    show();
   }
 
   function close(removePanel = true) {
     if (!current) return;
     closePicker();
-    const { chat, view } = current;
-    if (entry.value.trim()) drafts.set(chat.unique_id, entry.value);
-    else drafts.delete(chat.unique_id);
+    const { tab } = current;
+    keepDraft();
     current = null;
     tabset.activeTab = undefined;
-    attempt(() => view.OnTabDeactivate());
-    attempt(() => view.OnTabClosed());
+    attempt(() => tab.OnTabDeactivate());
+    attempt(() => tab.OnTabClosed());
     if (removePanel) {
       panel.remove();
       delete root.dataset.paneChat;
@@ -631,25 +789,26 @@
 
   function popOut() {
     if (!current) return;
-    const { chat } = current;
+    const { chat, group } = current;
     const typed = entry.value;
     entry.value = '';
     close();
-    const view = attempt(() => original.call(hooked, context(), chat, true));
-    if (typed) attempt(() => view.AddPendingText(typed));
+    const tab = attempt(() => (group ? originalGroup.call(hooked, context(), group, true) : original.call(hooked, context(), chat, true)));
+    if (group) attempt(() => tab.SelectChat(chat.GetRoomID()));
+    if (typed) attempt(() => (group ? tab.GetChatView() : tab).AddPendingText(typed));
   }
 
   // ---------- Stepping in when Steam is about to open a chat ----------
 
-  let hooked = null, original = null;
+  let hooked = null, original = null, originalGroup = null, aside = false;
 
-  function dockable(where, chat) {
-    if (document.hidden || !document.querySelector('.sVA9AvgOey4-')) return false;
-    if (!/^f\d+$/.test(chat?.unique_id ?? '')) return false; // friends only, not group chats
+  function dockable(where, chat, group) {
+    if (aside || document.hidden || !document.querySelector('.sVA9AvgOey4-')) return false;
+    if (!(group ? /^cg\d+$/ : /^f\d+$/).test(chat?.unique_id ?? '')) return false; // friends and groups, not broadcasts. A group's channels come here as their group
     if (getComputedStyle(root).getPropertyValue('--pane-chat-mode').trim() === 'window') return false; // the theme's Chats setting
     const main = context();
     if (where.m_nBrowserID !== main.m_nBrowserID || where.m_unPID !== main.m_unPID || where.m_eUIMode === 4) return false; // in-game overlay, Big Picture
-    return !friendsOff() && !needsSteamWindow(chat);
+    return !friendsOff() && !(group ? groupNeedsWindow(chat) : needsSteamWindow(chat));
   }
 
   function takeOver(where, chat, activate) {
@@ -668,6 +827,14 @@
     return { view: undefined }; // the friends list shows it as unread, and Steam still shows its pop-up
   }
 
+  function takeGroup(where, group, activate) {
+    if (!dockable(where, group, true)) return null;
+    if (!activate) return current?.group === group ? current.tab : null;
+    const tab = open(null, group);
+    if (tab && !document.hasFocus()) attempt(() => SteamClient.Window.BringToFront());
+    return tab;
+  }
+
   function hook() {
     const store = attempt(() => ui().UIStore);
     if (!store || hooked === store) return;
@@ -679,12 +846,22 @@
       const taken = attempt(() => takeOver(where, chat, activate));
       return taken ? taken.view : steamsOwn.call(this, where, chat, activate);
     };
+    const steamsGroup = Object.getPrototypeOf(store).ShowAndOrActivateChatRoomGroup;
+    if (typeof steamsGroup === 'function') {
+      originalGroup = steamsGroup;
+      store.ShowAndOrActivateChatRoomGroup = function (where, group, activate) {
+        return attempt(() => takeGroup(where, group, activate)) ?? steamsGroup.call(this, where, group, activate);
+      };
+    }
+    // a friend's chat that turns into a group does it in Steam's window
+    const swap = Object.getPrototypeOf(store).ReplaceFriendChatWithGroup;
+    if (typeof swap === 'function') store.ReplaceFriendChatWithGroup = function (...rest) { aside = true; try { return swap.apply(this, rest); } finally { aside = false; } };
     // Steam flashes a chat's window in the taskbar for new messages. With no window to flash, flash this one.
     const flash = Object.getPrototypeOf(store).FlashChatWindow;
     if (typeof flash !== 'function') return;
     store.FlashChatWindow = function (chat, on) {
       flash.call(this, chat, on);
-      attempt(() => { if (/^f\d+$/.test(chat.unique_id) && !this.GetAppContainerForChat(chat) && !(on && document.hasFocus())) SteamClient.Window.SetWindowFlashing(on); });
+      attempt(() => { if ((/^f\d+$/.test(chat.unique_id) || chat === current?.chat) && !this.GetAppContainerForChat(chat) && !(on && document.hasFocus())) SteamClient.Window.SetWindowFlashing(on); });
     };
   }
 
@@ -722,7 +899,7 @@
     if (offers.length) {
       const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];
       if (step) { event.preventDefault(); offered = (offered + step + offers.length) % offers.length; drawOffers(); return; }
-      if (event.key === 'Tab' || (event.key === 'Enter' && !event.shiftKey)) { event.preventDefault(); take(offers[offered].name); return; }
+      if (event.key === 'Tab' || (event.key === 'Enter' && !event.shiftKey)) { event.preventDefault(); take(offers[offered]); return; }
       if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); offers = []; drawOffers(); return; }
     }
     if (event.key !== 'Enter' || event.shiftKey) return;
@@ -742,7 +919,7 @@
     else { closePicker(); entry.focus({ preventScroll: true }); }
   });
 
-  const onFocus = () => { if (current) attempt(() => current.view.OnTabFocus()); };
+  const onFocus = () => { if (current) attempt(() => current.tab.OnTabFocus()); };
   window.addEventListener('focus', onFocus);
 
   const safely = (fn) => () => { try { fn(); } catch (error) { console.warn('[Pane]', error); } };
@@ -758,7 +935,7 @@
     window.removeEventListener('focus', onFocus);
     window.removeEventListener('pagehide', stop);
     close();
-    if (hooked) attempt(() => { delete hooked.ShowAndOrActivateChat; delete hooked.FlashChatWindow; });
+    if (hooked) attempt(() => { for (const one of ['ShowAndOrActivateChat', 'ShowAndOrActivateChatRoomGroup', 'ReplaceFriendChatWithGroup', 'FlashChatWindow']) delete hooked[one]; });
     hooked = null;
   }
   window.addEventListener('pagehide', stop); // hand chats back to Steam if this window goes away

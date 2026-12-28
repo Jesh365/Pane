@@ -123,13 +123,14 @@
   function MusicMenu() {
     const m = useMusic();
     if (!m) return null;
-    const { on, track, volume, held, loading } = m.state;
+    const { on, track, volume, held, loading, auto } = m.state;
     const level = (event) => m.setVolume(Number(event.target.value) / 100);
     return h('div', { className: 'pane-music' },
       h('div', { className: 'pane-music-now' },
         h('button', { type: 'button', className: 'pane-music-play', title: on ? 'Stop' : 'Play', 'aria-label': on ? 'Stop the music' : 'Play music', onClick: () => m.toggle() }, icon(on ? 'M8.500 6v12M15.500 6v12' : 'M8 5.500v13l10.500-6.500z')),
         h('div', null, h('b', null, m.TRACKS[track].name), h('span', null, held ? 'Waiting for your game to finish' : loading ? 'Loading' : on && m.ducked ? 'Down for the trailer' : on ? 'Playing' : 'Off'))),
       m.TRACKS.map((one, i) => h('button', { key: one.id, type: 'button', className: `pane-music-track${on && i === track ? ' on' : ''}`, 'aria-pressed': on && i === track, onClick: () => m.play(i) }, h('div', null, h('b', null, one.name), h('span', null, one.about)), on && i === track ? bars : null)),
+      h('button', { type: 'button', className: `pane-music-auto${auto ? ' on' : ''}`, role: 'switch', 'aria-checked': !!auto, onClick: () => m.setAuto(!auto) }, h('div', null, h('b', null, 'Auto change'), h('span', null, auto ? 'Changes every few minutes' : 'Keeps playing the same one')), h('i', { 'aria-hidden': true })),
       h('label', { className: 'pane-music-level' }, icon('M5 9.500v5h3l4 3.500v-12L8 9.500zM15.500 9.500a3.500 3.500 0 010 5M17.800 7a7 7 0 010 10'),
         h('input', { type: 'range', min: 0, max: 100, step: 1, value: Math.round(volume * 100), 'aria-label': 'Volume', style: { '--at': `${Math.round(volume * 100)}%` }, onChange: level, onInput: level })));
   }
@@ -161,6 +162,39 @@
     const name = on ? 'Music is on. Click to stop' : 'Music is off. Click to play';
     return window.SP_REACTDOM.createPortal(h(parts.Menu, { title: 'Music', className: 'pane-music-tab', popupClass: 'pane-music-popup', bSuperNavBehavior: true, menuItems: [], menuContent: h(MusicMenu), menuOptions: { bGrowToElementWidth: false, bOverlapHorizontal: true }, onClick: () => m.toggle() },
       h('span', { ref: pill, className: `pane-music-button${on ? ' on' : ''}${held ? ' held' : ''}`, role: 'button', 'aria-pressed': on, 'aria-label': name }, on && !held ? bars : h('svg', { viewBox: '0 0 24 24', 'aria-hidden': true }, h('path', { d: NOTE }), h('path', { className: 'pane-slash', d: 'M4 4l16 16' })))), spot);
+  }
+  // ---------- Friends button, for when the friends list is hidden ----------
+
+  const PEOPLE = ['M9 11.500a3.500 3.500 0 100-7 3.500 3.500 0 000 7zM2.500 19.500c0-3.300 2.900-5.500 6.500-5.500s6.500 2.200 6.500 5.500', 'M15.500 4.800a3.500 3.500 0 010 6.400M18 14.400c2.100.8 3.500 2.600 3.500 5.100'];
+  function waitingMessages() {
+    const app = window.g_FriendsUIApp;
+    const friends = attempt(() => app.FriendStore.all_friends.reduce((sum, f) => sum + attempt(() => app.ChatStore.GetFriendChat(f.accountid, false).unread_message_count, 0), 0), 0);
+    return friends + attempt(() => [...app.ChatStore.currentChatRoomGroups].filter((one) => attempt(() => one.HasUnreadMention)).length, 0);
+  }
+  function FriendsButton() {
+    const [spot, setSpot] = React.useState(null), [count, setCount] = React.useState(0), [, again] = React.useState(0);
+    React.useEffect(() => { const changed = () => again((n) => n + 1); window.addEventListener('pane-settings', changed); return () => window.removeEventListener('pane-settings', changed); }, []);
+    const wanted = settings()?.get('Friends list', 'Names') === 'Hidden';
+    React.useEffect(() => {
+      if (!wanted) { setSpot(null); return undefined; }
+      const place = () => {
+        const row = mainDocument()?.querySelector('.vhl-71y9Fbg-');
+        if (!row) return;
+        let mine = row.querySelector(':scope > .pane-friends-spot');
+        if (!mine) { mine = row.ownerDocument.createElement('div'); mine.className = 'pane-friends-spot'; }
+        const beside = row.querySelector(':scope > .pane-music-spot'); // straight after the music button, or first without one
+        if (beside ? beside.nextElementSibling !== mine : row.firstElementChild !== mine) { if (beside) beside.after(mine); else row.prepend(mine); }
+        setSpot((old) => (old === mine ? old : mine));
+        setCount(waitingMessages());
+      };
+      place();
+      const timer = setInterval(place, 1500);
+      return () => clearInterval(timer);
+    }, [wanted]);
+    if (!spot || !window.SP_REACTDOM?.createPortal) return null;
+    const name = count ? `Friends, ${count} new ${count === 1 ? 'message' : 'messages'}` : 'Friends';
+    return window.SP_REACTDOM.createPortal(h('button', { type: 'button', className: 'pane-friends-button', title: name, 'aria-label': name, onClick: () => window.SteamClient.URL.ExecuteSteamURL('steam://open/friends') },
+      h('svg', { viewBox: '0 0 24 24', 'aria-hidden': true }, PEOPLE.map((d) => h('path', { key: d, d }))), count > 0 && h('b', null, count > 99 ? '99+' : count)), spot);
   }
   // ---------- Windows of their own ----------
 
@@ -262,7 +296,7 @@
   const useTabs = !missing.some((name) => ['Settings', 'usePages', 'Tab', 'TabRow'].includes(name));
   function Row(props) {
     const row = parts.TabRow(props);
-    const extra = [h('i', { key: 'line', className: 'pane-tab-line' }), h(Careful, { key: 'settings' }, h(SettingsTab)), h(Careful, { key: 'mods' }, h(ModsTab)), h(Careful, { key: 'music' }, h(MusicButton))];
+    const extra = [h('i', { key: 'line', className: 'pane-tab-line' }), h(Careful, { key: 'settings' }, h(SettingsTab)), h(Careful, { key: 'mods' }, h(ModsTab)), h(Careful, { key: 'music' }, h(MusicButton)), h(Careful, { key: 'friends' }, h(FriendsButton))];
     return React.cloneElement(row, { className: `${row.props.className} pane-tabs` }, ...React.Children.toArray(row.props.children), ...extra);
   }
   // Millennium's lists: a button for each theme's or plugin's settings, and the same from its menu

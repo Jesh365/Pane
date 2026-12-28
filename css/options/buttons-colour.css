@@ -1,0 +1,4 @@
+/* Circles that keep their colours all the time. */
+.oLRWSnXHl10- ._4YWFTMJvaL0- .windowControlButton { --pane-button: var(--pane-lit); --pane-button-ink: #17161f; }
+.oLRWSnXHl10- ._4YWFTMJvaL0- .windowControlButton:hover { filter: brightness(1.12); }
+.PopupFullWindow:not(.rfZwTCnSRyg-) .windowControlButton, :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .windowControlButton { --pane-button: var(--pane-lit); --pane-button-ink: #17161f; }

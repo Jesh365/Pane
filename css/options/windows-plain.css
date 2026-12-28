@@ -1,0 +1,2 @@
+/* Everything outside the main window goes back to Steam's own look. js/start.js looks for this file. */
+:root:root { --pane-windows: plain; }

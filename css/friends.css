@@ -1,0 +1,201 @@
+/* Pane — Steam's own friends list, and the window that friend and group chats open in.
+   Matched to the friends list and chats docked in the main window. js/everywhere.js puts the artwork behind. */
+
+html.friendsui-container {
+  --pane-ink: #f6f6fb;
+  --pane-soft: #cecfd9;
+  --pane-base: var(--pane-solid, #1b1a1f);
+  --pane-sheet: rgba(255, 255, 255, .072);
+  --pane-pill: rgba(255, 255, 255, .135);
+  --pane-pill-over: rgba(255, 255, 255, .24);
+  --pane-line: rgba(255, 255, 255, .09);
+  --pane-edge: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .08);
+  --pane-art: none;
+}
+
+
+
+/* ---------- The window ---------- */
+
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) { position: relative; isolation: isolate; overflow: hidden; background: var(--pane-base) !important; color: var(--pane-ink); }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame)::before {
+  content: ""; position: absolute; inset: -140px; z-index: -1; pointer-events: none;
+  background: var(--pane-soft-art, none) 60% 30% / 130% auto no-repeat; background-size: max(130%, 130vh * 3) auto;
+}
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) :is(.friendlist, .friendListHeaderContainer, .friendListFooter, .FriendsListContent, .ChatTabs, .chatWindow, .chatHeader, .chatHeaderGradient, .chatEntry, .chatRoomGroupNavColumn, .chatRoomGroupNavFooter, .chatRoomMembers, .friendGroup) { background: none !important; border-color: transparent !important; box-shadow: none !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) :is(.title-area-highlight, .singleWindowFocusBar, .statusHeaderGlow, .activeVoiceControls::before) { display: none !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .singleWindowDivider { width: 6px; border: 0; background: none; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) ::-webkit-scrollbar { width: 6px; background: none; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) ::-webkit-scrollbar-track { background: none; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) ::-webkit-scrollbar-thumb { border: 0; border-radius: 999px; background: rgba(255, 255, 255, .22) !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) :is(button, a, input, textarea, .Focusable):focus-visible { outline: 2px solid rgba(255, 255, 255, .7); outline-offset: 1px; }
+
+/* round window buttons */
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatTitleBar { height: 44px; bottom: auto; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatTitleBar .title-bar-actions { height: 44px; max-height: none !important; align-items: center; gap: 8px; padding-right: 14px; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .windowControlButton { position: relative; display: flex; align-items: center; justify-content: center; width: 24px !important; height: 24px !important; margin: 0 !important; border-radius: 50% !important; background: var(--pane-button, var(--pane-pill)) !important; color: var(--pane-button-ink, var(--pane-ink)); cursor: default; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .windowControlButton::after { content: ""; position: absolute; inset: -10px -4px; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .windowControlButton svg { display: none !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .windowControlButton .title-area-icon-inner { flex: none; width: 10px !important; height: 10px !important; background: currentColor !important; -webkit-mask: var(--pane-glyph) center / 10px 10px no-repeat; mask: var(--pane-glyph) center / 10px 10px no-repeat; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .windowControlButton:hover { background: var(--pane-lit) !important; color: #17161f; }
+
+/* ---------- People ---------- */
+
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .avatarHolder .avatar, :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .ChatRoomGroupAvatar, :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .ChatRoomGroupAvatar img { border: 0 !important; border-radius: 50% !important; object-fit: cover; box-shadow: none !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .avatarHolder::before, :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .avatarHolder::after { border-radius: 50% !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .avatarHolder { box-shadow: none !important; filter: none !important; }
+/* status: a dot on the picture instead of a bar beside it */
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .avatarHolder .avatarStatus { display: block !important; top: auto !important; right: -1px !important; bottom: -1px !important; left: auto !important; z-index: 2; width: 9px !important; min-width: 0 !important; height: 9px !important; margin: 0 !important; border-radius: 50%; background: #8d8ea6 !important; box-shadow: 0 0 0 2px #35343f; opacity: 1 !important; transform: none !important; -webkit-mask: none !important; mask: none !important; position: absolute !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) :is(.online, .away) .avatarHolder .avatarStatus { background: #8fc7ff !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .awayOrSnooze .avatarHolder .avatarStatus { background: #f4cb7c !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) :is(.ingame, .watchingbroadcast) .avatarHolder .avatarStatus { background: #6fe3a5 !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .offline .avatarHolder .avatarStatus { background: #8d8ea6 !important; }
+/* names in white, what they're doing underneath */
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .labelHolder .DiM-YEuAiRQ- { color: var(--pane-ink) !important; font-weight: 600; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .labelHolder .KzNkmPbkAaI- { color: var(--pane-soft) !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .labelHolder.offline { opacity: .78; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .awayOrSnooze :is(.labelHolder, .JT7Tc3-HVD8-, ._9lhfreYH7b4-, .DiM-YEuAiRQ-, .KzNkmPbkAaI-) { opacity: 1 !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .friend.offline .avatarHolder { opacity: .7; }
+
+/* ---------- Friends list ---------- */
+
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .friendListHeaderContainer { min-height: 78px; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .currentUserContainer { border: 0; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .AvatarAndUser { padding: 14px 0 12px 16px; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .currentUserAvatar, :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .currentUserAvatar .avatarHolder.Medium { width: 42px; height: 42px; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .currentUserAvatar:hover { filter: none; transform: none; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .currentUserAvatar .avatarStatus { width: 11px !important; height: 11px !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .currentUserContainer .JT7Tc3-HVD8- { margin-bottom: 0; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .friendSettingsButton svg { fill: var(--pane-soft); }
+/* Friends, and its search */
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .socialListTab.activeTab, :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .friendsListSectionTitle { box-sizing: border-box; margin: 0 10px 8px; border: 0 !important; border-radius: 999px; background: rgba(255, 255, 255, .13) !important; box-shadow: none !important; color: var(--pane-ink) !important; text-transform: none !important; letter-spacing: 0 !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .friendsListSectionTitle { margin: 8px 10px 6px; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .tabLabel, :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .groupChatSectionTitle { color: var(--pane-ink) !important; font-size: 13px !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .friendSearchInput { border: 0 !important; background: none !important; box-shadow: none !important; color: var(--pane-ink) !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .friendsListSectionTitle .SVGIcon_NewChatGroup { fill: var(--pane-soft); }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .friendsListSectionTitle .SVGIcon_NewChatGroup line { stroke: #464551; }
+/* the list itself: one glass panel */
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .friendlistListContainer { margin: 0 10px; border-radius: calc(22px * var(--pane-round, 1)); background: var(--pane-sheet) !important; box-shadow: var(--pane-edge) !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .friendGroup { margin: 0 !important; border-top: 0 !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .friendGroup .groupName { padding: 8px 10px 4px 1px !important; margin: 0 !important; color: var(--pane-soft) !important; font-size: 12px !important; font-weight: 600; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .friendGroup .groupCount { color: var(--pane-soft) !important; opacity: .75; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .friendlistListContainer .friend, :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomMembers .friend { width: auto !important; margin-left: 6px !important; margin-right: 6px !important; padding-left: 8px !important; border-radius: calc(13px * var(--pane-round, 1)); background: none !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .friendlistListContainer .friend:hover, :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomMembers .friend:hover { background: rgba(255, 255, 255, .11) !important; box-shadow: none !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .friend .SteamPlayerGroupLines { border-color: rgba(255, 255, 255, .25) !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomListContainer { margin: 0 10px; border-radius: calc(18px * var(--pane-round, 1)); background: var(--pane-sheet) !important; box-shadow: var(--pane-edge) !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .ChatRoomListGroupItem, :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .ChatRoomListGroupItem .ChatRoomListGroupItem_header { border-radius: calc(14px * var(--pane-round, 1)); background: none !important; box-shadow: none !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .ChatRoomListGroupItem:hover .ChatRoomListGroupItem_header { background: rgba(255, 255, 255, .11) !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .ChatRoomListGroupItem .chatRoomName { color: var(--pane-ink) !important; font-size: 14px; font-weight: 600; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .friendListFooter { min-height: 10px; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .friendlist.collapsed, :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatTabOpenFriendsList { background: none !important; box-shadow: none !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .unreadFriend { width: 100%; box-sizing: border-box; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .unreadFriend .labelHolder { padding-inline-end: 40px; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) :is(.FriendMessageCount, .chatTabUnreadBadge) { border-radius: 999px !important; background: var(--pane-ink) !important; box-shadow: none !important; color: #17161f !important; }
+
+/* ---------- Chat window ---------- */
+
+/* tabs are pills */
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .ChatTabs { min-height: 46px; padding: 0 0 0 10px; border: 0 !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatTabSetContainer { align-items: center; height: 46px; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatTabSetContainer.inclient { padding-inline-end: 112px; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatTabList { margin: 0 !important; padding: 0 !important; align-items: center; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .CKeTo7GUttw- { height: 36px; margin-right: 4px; padding: 0 12px 0 5px; border-radius: 999px !important; background: none; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .CKeTo7GUttw-::before, :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .CKeTo7GUttw-::after { display: none !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .CKeTo7GUttw-:hover:not(.vkipGY2XbEk-) { background: rgba(255, 255, 255, .1); }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .CKeTo7GUttw-.vkipGY2XbEk- { background: rgba(255, 255, 255, .18) !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .CKeTo7GUttw- .avatarHolder { width: 26px; height: 26px; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .CKeTo7GUttw- .labelHolder { margin-left: 9px; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatTabSelector { border-radius: 999px; background: var(--pane-pill) !important; box-shadow: none !important; }
+/* the chat: one glass panel */
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatDialogs { margin: 0 10px 10px; border-radius: calc(22px * var(--pane-round, 1)); overflow: hidden; background: var(--pane-sheet) !important; box-shadow: var(--pane-edge) !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .SingleUserChat .chatHeader { display: none; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomGroupHeader { padding: 14px 14px 10px 18px !important; border: 0 !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomGroupHeaderName { color: var(--pane-ink) !important; font-size: 19px !important; font-weight: 700 !important; line-height: 24px; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomGroupHeaderTagline { color: var(--pane-soft) !important; font-style: normal !important; font-size: 13px !important; letter-spacing: 0 !important; font-weight: 400 !important; margin-top: 3px; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomGroupHeader .ChatRoomGroupAvatar { width: 40px !important; height: 40px !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomGroupHeader .ChatRoomGroupAvatar img { width: 40px !important; height: 40px !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomButton { --friends-chat-button-icon-fill: var(--pane-soft); --friends-chat-button-icon-stroke: var(--pane-soft); border-radius: 50%; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomButton:hover { --friends-chat-button-icon-fill: #fff; --friends-chat-button-icon-stroke: #fff; background: rgba(255, 255, 255, .13); }
+
+/* channels on the left */
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomGroupNavColumn:not(.defaultChatOnly, .chatRoomGroupNavCollapsed) { padding: 0 0 10px 10px; box-sizing: border-box; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomChannelsLabel, :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomTextChannelsGroup, :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomVoiceChannelsGroup { color: var(--pane-soft); font-size: 12px; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomTextChannel, :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomVoiceChannel { border: 0 !important; border-radius: calc(13px * var(--pane-round, 1)) !important; background: none; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomTextChannel:hover, :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomVoiceChannel:hover { background: rgba(255, 255, 255, .09); }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomTextChannel.ActiveTextChannel { background: rgba(255, 255, 255, .17) !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomTextChannelName, :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomVoiceChannelName { color: var(--pane-ink) !important; font-size: 13px; font-weight: 500; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .activeVoiceControls, :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomVoiceChannel.ActiveVoiceChannel { border: 0 !important; border-radius: calc(16px * var(--pane-round, 1)) !important; background: rgba(111, 227, 165, .2) !important; box-shadow: none !important; }
+
+/* ---------- Messages ---------- */
+
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatHistoryScroll { padding: 10px 14px 6px; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatHistory { margin: 0; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .msg.timeDivision { justify-content: center; height: auto; margin: 14px 0 4px; color: var(--pane-soft); font-size: 12px; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .msg.timeDivision :is(.preHorizDivider, .horizDivider) { display: none; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .msg.timeDivision.new_messages { color: #f4cb7c; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .ChatRoomSpeaker { margin-top: 10px; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .ChatRoomSpeaker .speaker { align-items: center; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .ChatRoomSpeaker .speaker .speakerAvatar, :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .ChatRoomSpeaker .speaker .avatarHolder { width: 28px; height: 28px; margin-right: 9px; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .speaker .speakerStatus { display: none !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .ChatRoomSpeaker .speaker .speakerName { margin: 0; color: var(--pane-ink) !important; font-size: 13px; font-weight: 600; line-height: 28px; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .speaker .playerNickname { color: var(--pane-soft) !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .speakerTimeStamp { align-self: center; color: var(--pane-soft); font-size: 12px; line-height: 28px; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .FriendChatTimeStamp { width: auto !important; padding: 0 !important; margin: 0 !important; border: 0 !important; background: none !important; color: var(--pane-soft) !important; font-size: 11px; }
+/* bubbles */
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .ChatMessageBlock > .msg:not(.serverMsg, .timeDivision, .ChatMsgSlashEmote) { display: flex; flex-direction: column; align-items: flex-start; box-sizing: border-box; margin: 0 0 3px !important; padding: 0 60px 0 37px !important; background: none !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .ChatMessageBlock > .msg > .msgText { max-width: 100%; box-sizing: border-box; padding: 8px 13px; border-radius: calc(17px * var(--pane-round, 1)); background: rgba(255, 255, 255, .15); margin: 0 !important; color: var(--pane-ink); font-size: 14px; line-height: 20px; overflow-wrap: anywhere; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .ChatMessageBlock > .msg > .msgText:is(.EmoticonOnly, .MsgNoUserContent) { padding: 0; border-radius: 0; background: none !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .SingleUserChat .ChatMessageBlock > .msg > .FriendChatTimeStamp { position: absolute; top: 9px; left: auto; right: 14px; }
+/* yours: white, on the right */
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .ChatSpeaker.isCurrentUser .speaker { justify-content: flex-end; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .ChatSpeaker.isCurrentUser :is(.avatarHolder, .speakerName) { display: none !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .ChatMessageBlock > .msg.isCurrentUser:not(.ChatMsgSlashEmote) { align-items: flex-end; padding: 0 0 0 80px !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .ChatMessageBlock > .msg.isCurrentUser > .msgText:not(.EmoticonOnly, .MsgNoUserContent) { background: var(--pane-ink); color: #17161f; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .ChatMessageBlock > .msg.isCurrentUser > .msgText:not(.EmoticonOnly, .MsgNoUserContent) a { color: #2f3f9c; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .SingleUserChat .ChatMessageBlock > .msg.isCurrentUser > .FriendChatTimeStamp { right: auto; left: 14px; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .msg.serverMsg .msgText { color: var(--pane-soft); text-align: center; }
+/* link previews, invites, pictures */
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) :is(.ChatMessageOpenGraph, .SteamPublishedFile, .ChatMessageInvite, .chatRoomInviteInline) { border: 0 !important; border-radius: calc(16px * var(--pane-round, 1)) !important; background: rgba(28, 26, 54, .55) !important; box-shadow: none !important; color: var(--pane-ink); }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .msg :is(.chatImageContainer, .chatImageContainer img, .chatVideoContainer video) { border-radius: calc(14px * var(--pane-round, 1)); }
+/* a picture fills its message, with no bubble round it. (Steam sizes it from the message's width, so the message needs one) */
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .ChatMessageBlock > .msg > .msgText:has(.chatImageContainer, .chatVideoContainer) { width: min(360px, 100%); padding: 0 !important; background: none !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .ChatMessageBlock > .msg > .msgText:has(.chatImageContainer, .chatVideoContainer) .BBCodeImageWrapper { border-radius: calc(14px * var(--pane-round, 1)); }
+/* the round button over the messages, and the way back down: solid, so words don't show through */
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .inviteAnotherFriendButton { background: #3a3945; box-shadow: 0 4px 14px rgba(8, 8, 14, .4); --friends-chat-button-icon-fill: #f6f6fb; --friends-chat-button-icon-stroke: #f6f6fb; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .inviteAnotherFriendButton:hover { background: #4b4a58; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .ScrollToBottomButton { color: #f6f6fb; padding-bottom: 8px; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .ScrollToBottomButton > span { padding: 5px 14px; background: #3a3945 !important; color: #f6f6fb !important; border-radius: 999px !important; box-shadow: 0 4px 14px rgba(8, 8, 14, .4); }
+/* the little bar of actions when you point at a message */
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .BSurIEbLTEY- .annOJrdexyI- { border-radius: 999px; background: #464551 !important; box-shadow: 0 4px 14px rgba(8, 8, 14, .4); }
+
+/* where you type */
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatWindow .chatEntry { gap: 8px; padding: 8px 12px 4px !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .pvP8JT4e7EA- { border-radius: calc(21px * var(--pane-round, 1)); background: rgba(255, 255, 255, .13) !important; box-shadow: none !important; overflow: hidden; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .pvP8JT4e7EA-:focus-within { background: rgba(255, 255, 255, .2) !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .FcUxYTJ41iw- { align-self: center; height: 22px; min-height: 22px; padding: 11px 6px 9px 17px !important; background: none !important; box-shadow: none !important; color: var(--pane-ink) !important; line-height: 20px; outline: none !important; }
+/* one line tall until you type more */
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatEntry:not(.compactView) .FcUxYTJ41iw- { field-sizing: content; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .-OdMBhmRPrM- { align-self: center; gap: 4px; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .CVH0kQ-5qJ4- { gap: 4px; margin: 0; padding: 0; background: none !important; box-shadow: none !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .kzKCSSWaRZ4- { flex: none; min-width: 36px !important; width: 36px; max-width: 36px !important; height: 36px; max-height: 36px !important; margin: 3px 0 0 !important; padding: 0; border: 0 !important; border-radius: 50%; background-color: rgba(255, 255, 255, .13) !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .-OdMBhmRPrM- .kzKCSSWaRZ4- { margin: 0 !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .kzKCSSWaRZ4-:hover { background-color: rgba(255, 255, 255, .24) !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .kzKCSSWaRZ4- svg { width: 20px !important; height: 20px !important; color: var(--pane-soft) !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .pvP8JT4e7EA- .kzKCSSWaRZ4- { margin-right: 3px !important; background-color: var(--pane-ink) !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .pvP8JT4e7EA- .kzKCSSWaRZ4- .SVGIcon_Submit { margin-top: 5px; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .pvP8JT4e7EA- .kzKCSSWaRZ4- .SVGIcon_Submit path { fill: #17161f !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .pvP8JT4e7EA- .kzKCSSWaRZ4-._4X5-n9MaD8g- { background-color: transparent !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .pvP8JT4e7EA- .kzKCSSWaRZ4-._4X5-n9MaD8g- .SVGIcon_Submit path { fill: rgba(246, 246, 251, .5) !important; }
+
+/* voice */
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .ChatMessageEntryVoice { min-width: 36px; margin: 0 !important; border: 0 !important; outline: 0 !important; border-radius: 999px; background: none !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .ChatMessageEntryVoice.Disabled { opacity: .4; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .VoiceToggle { width: 36px; min-width: 36px; height: 36px; border: 0 !important; border-radius: 50% !important; background: var(--pane-pill) !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .VoiceToggle:not(.Disabled):hover { background: var(--pane-pill-over) !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .VoiceToggle.Active { background: rgba(111, 227, 165, .3) !important; }
+/* the friends pinned at the top */
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .quickAccessFriends { padding-inline: 12px !important; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .friendlistListContainer { scrollbar-gutter: auto; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .friendlistListContainer::-webkit-scrollbar, :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomListContainer::-webkit-scrollbar { width: 12px; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .friendlistListContainer::-webkit-scrollbar-track, :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomListContainer::-webkit-scrollbar-track { margin-block: 14px; }
+:is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .friendlistListContainer::-webkit-scrollbar-thumb, :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .chatRoomListContainer::-webkit-scrollbar-thumb { border: 4px solid transparent !important; background-clip: padding-box !important; }

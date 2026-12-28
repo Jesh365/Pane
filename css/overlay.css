@@ -1,0 +1,149 @@
+/* Pane — the in-game overlay: everything Steam draws over a game when you press Shift + Tab.
+   It's meant to feel different from the rest: near-black windows lit by the game's own colour, a bar with the game's
+   artwork at the top, and a dock of coloured icons. js/everywhere.js says which game is running. */
+
+html[data-pane-overlay] { --lit: var(--pane-game-accent, #aeb6ff); --night: #0f0f14; --spring: cubic-bezier(.25, 1.4, .4, 1); }
+
+/* ---------- The game behind it ---------- */
+
+/* Steam puts a heavy black ring round the game. This only dims it, a little more at the edges: "Dim the game" */
+._8ZdEUsSJfZk-:not(._9mqe3k-6agA-, .q-LWNpQCaSA-) {
+  --dim: calc(var(--pane-dim, 55) / 100);
+  background: linear-gradient(rgba(6, 6, 10, calc(var(--dim) * .5)), transparent 24%, transparent 74%, rgba(6, 6, 10, calc(var(--dim) * .7))), rgba(10, 10, 15, var(--dim)) !important;
+  box-shadow: none !important; animation: pane-in .26s ease both;
+}
+
+/* ---------- The bar at the top ---------- */
+
+._5WeQYVbKKuQ- {
+  position: relative; isolation: isolate; box-sizing: border-box; display: flex; align-items: center; gap: 22px; width: min(1240px, 100% - 48px) !important; max-width: none !important; min-height: 84px;
+  margin: 22px auto 0 !important; padding: 12px 16px 12px 28px !important; border-radius: calc(42px * var(--pane-round, 1)); color: #f6f6fb;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, .5), 0 0 60px -18px var(--lit); animation: pane-island .62s var(--spring) both; transform-origin: 50% 0;
+}
+@keyframes pane-island { from { opacity: 0; translate: 0 -70px; scale: .72 .8; } 40% { opacity: 1; } }
+._5WeQYVbKKuQ-::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(90deg, rgba(12, 12, 17, .96) 12%, rgba(12, 12, 17, .7) 46%, rgba(12, 12, 17, .74) 62%, rgba(12, 12, 17, .96) 92%), var(--pane-game-art, none) 50% 28% / cover no-repeat, var(--night); }
+._5WeQYVbKKuQ-::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .26), inset 0 0 0 1px color-mix(in srgb, var(--lit) 34%, rgba(255, 255, 255, .06)); }
+/* left: the time, then the date and how long you've played, then the way out of the game */
+._5WeQYVbKKuQ- .E7SNe9vaRLw- { flex: none; display: grid !important; grid-auto-flow: column; grid-template-rows: auto auto; align-items: center; column-gap: 18px; width: auto !important; }
+._5WeQYVbKKuQ- .E7SNe9vaRLw- > * { grid-row: 2; }
+._5WeQYVbKKuQ- .E7SNe9vaRLw- > :is(.Lxepm7q0WEM-, .I0kTq1zQvcc-) { grid-area: 1 / 1 / 3 / 2; align-items: center; }
+._5WeQYVbKKuQ- .E7SNe9vaRLw- .I0kTq1zQvcc- { font-size: 46px !important; font-weight: 700 !important; line-height: 50px !important; letter-spacing: -1.500px !important; font-variant-numeric: tabular-nums; color: #fff !important; }
+html[data-pane-clock="small"] ._5WeQYVbKKuQ- .E7SNe9vaRLw- .I0kTq1zQvcc- { font-size: 24px !important; line-height: 30px !important; letter-spacing: 0 !important; }
+html[data-pane-clock="off"] ._5WeQYVbKKuQ- .E7SNe9vaRLw- .I0kTq1zQvcc- { display: none; }
+._5WeQYVbKKuQ- .E7SNe9vaRLw- .mcf8X3mriMI- { grid-area: 1 / 2; align-self: end; margin: 0 !important; color: #f6f6fb !important; font-size: 14px !important; font-weight: 600 !important; line-height: 19px !important; }
+._5WeQYVbKKuQ- .E7SNe9vaRLw- .mcf8X3mriMI- + .Or3T-oV-fWY- { grid-area: 2 / 2; align-self: start; }
+._5WeQYVbKKuQ- .E7SNe9vaRLw- .Or3T-oV-fWY- { margin: 0; color: #cfd0da !important; font-size: 13px !important; line-height: 18px !important; }
+._5WeQYVbKKuQ- .uWrnFHQrZ1I- { grid-row: 1 / 3 !important; height: 38px; margin: 0 !important; padding: 0 20px !important; border-radius: 999px !important; background: rgba(255, 255, 255, .13) !important; color: #f6f6fb !important; font-size: 13px !important; font-weight: 600 !important; text-transform: none !important; letter-spacing: 0 !important; filter: none !important; box-shadow: none !important; transition: background-color .2s ease, scale .2s ease !important; }
+._5WeQYVbKKuQ- .uWrnFHQrZ1I-:hover { background: #d9484a !important; scale: 1.04; }
+/* middle: the game's logo, or its recording */
+._5WeQYVbKKuQ- .uFoIjcHrZTU- { display: grid; place-items: center; flex: 1 1 0; min-width: 0; max-width: none !important; padding: 0 !important; }
+._5WeQYVbKKuQ- .uFoIjcHrZTU-.HAU7bQn3Z9c- img { width: auto; max-width: 260px; height: auto; max-height: 56px; object-fit: contain; filter: drop-shadow(0 0 1px rgba(255, 255, 255, .75)) drop-shadow(0 0 10px rgba(255, 255, 255, .28)); } /* a light rim, for logos drawn in black */
+/* right: back to the game */
+._5WeQYVbKKuQ- .fdFBCWalE5A- { flex: none; width: auto !important; }
+._5WeQYVbKKuQ- .fdFBCWalE5A- .ukusNg84-5c- { align-items: center; }
+._5WeQYVbKKuQ- .fdFBCWalE5A- .Q-Wa59T1iao- { max-width: 260px; font-size: 14px !important; font-weight: 600 !important; line-height: 19px !important; }
+._5WeQYVbKKuQ- .fdFBCWalE5A- ._02s34cKbqgg- { color: #cfd0da !important; font-size: 13px !important; line-height: 18px !important; text-transform: capitalize !important; }
+._5WeQYVbKKuQ- .fdFBCWalE5A- .ukusNg84-5c- .Fll5d6VIcjQ- { width: 54px !important; height: 54px !important; min-width: 0; margin-inline-start: 14px !important; padding: 0; border-radius: 50% !important; background: var(--lit) !important; color: #121218 !important; transition: scale .24s var(--spring), rotate .3s ease !important; }
+._5WeQYVbKKuQ- .fdFBCWalE5A- .ukusNg84-5c- .Fll5d6VIcjQ-:hover { scale: 1.08; rotate: 90deg; }
+._5WeQYVbKKuQ- .fdFBCWalE5A- .ukusNg84-5c- .Fll5d6VIcjQ- > svg { height: 18px !important; margin: 0 !important; }
+
+/* ---------- The dock ---------- */
+
+.l0j46SFqDDI-.KS0a1PaPYJs- { bottom: 54px !important; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- { zoom: calc(var(--pane-dock, 100) / 100); box-sizing: border-box; align-items: flex-end; gap: 8px; height: 72px; padding: 11px 13px 13px; border-radius: calc(24px * var(--pane-round, 1)); background: rgba(15, 15, 20, .93);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(255, 255, 255, .08), 0 18px 50px rgba(0, 0, 0, .5), 0 0 70px -20px var(--lit); animation: pane-dock .55s var(--spring) .06s both; }
+@keyframes pane-dock { from { opacity: 0; translate: 0 90px; } }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- > * { animation: pane-tile .5s var(--spring) both; }
+@keyframes pane-tile { from { opacity: 0; translate: 0 26px; scale: .5; } }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- > :nth-child(1) { animation-delay: 0.122s; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- > :nth-child(2) { animation-delay: 0.144s; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- > :nth-child(3) { animation-delay: 0.166s; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- > :nth-child(4) { animation-delay: 0.188s; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- > :nth-child(5) { animation-delay: 0.210s; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- > :nth-child(6) { animation-delay: 0.232s; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- > :nth-child(7) { animation-delay: 0.254s; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- > :nth-child(8) { animation-delay: 0.276s; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- > :nth-child(9) { animation-delay: 0.298s; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- > :nth-child(10) { animation-delay: 0.320s; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- > :nth-child(11) { animation-delay: 0.342s; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- > :nth-child(12) { animation-delay: 0.364s; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- > :nth-child(13) { animation-delay: 0.386s; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- > :nth-child(14) { animation-delay: 0.408s; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- > :nth-child(15) { animation-delay: 0.430s; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- > :nth-child(16) { animation-delay: 0.452s; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- > :nth-child(17) { animation-delay: 0.474s; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- > :nth-child(18) { animation-delay: 0.496s; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8- {
+  --a: #8c93a3; --b: #474d5a; position: relative; width: 48px; height: 48px; min-width: 0; margin: 0 !important; padding: 0; border-radius: calc(13px * var(--pane-round, 1)) !important; color: #fff !important; transform-origin: 50% 100%;
+  background: linear-gradient(160deg, var(--a), var(--b)) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 0 0 .5px rgba(255, 255, 255, .18), 0 4px 10px rgba(0, 0, 0, .35) !important;
+  transition: scale .2s var(--spring), translate .2s var(--spring), filter .2s ease !important;
+}
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8-.GameOverview { --a: #5aa9ff; --b: #2563eb; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8-.Achievements { --a: #ffd166; --b: #e8890c; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8-.Notes { --a: #ffe27a; --b: #d9a514; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8-.Timer { --a: #ff9f6b; --b: #e4512b; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8-.Guides { --a: #7be08d; --b: #1f9d55; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8-.Discussions { --a: #6fe3d6; --b: #0f8f8a; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8-.DLC { --a: #c79bff; --b: #7c3aed; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8-.Workshop { --a: #9aa7ff; --b: #4650d8; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8-.Screenshots { --a: #ff9ccb; --b: #d6337c; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8-.FriendsList { --a: #74d4ff; --b: #0d84c9; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8-.RemotePlayTogether { --a: #b8a1ff; --b: #5b4bd6; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8-.Browser { --a: #7cc7ff; --b: #1f6fd1; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8-.Controller { --a: #b9c0cc; --b: #646d7c; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8-.SoundtrackPlayer { --a: #ff8f9d; --b: #d92b45; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8-.MultiplayerSessionLinkShare { --a: #8fe6b0; --b: #178a63; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8-.GameServers { --a: #93b4c8; --b: #3d6580; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8-.Timeline { --a: #ff8a80; --b: #cf2f2f; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8-.AIContentReport { --a: #d5b48c; --b: #8f6237; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8- > svg { width: 26px !important; height: 26px !important; margin: 0 !important; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .35)); }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8-.Achievements > svg { width: 30px !important; height: 30px !important; }
+/* they grow towards the mouse */
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8-:hover { scale: 1.34; translate: 0 -5px; z-index: 2; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- > :nth-child(n):hover + * .-FZZ36f15k8-, .l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- > :has(+ :nth-child(n):hover) .-FZZ36f15k8- { scale: 1.16; translate: 0 -2px; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- > :nth-child(n):hover + * + * .-FZZ36f15k8-, .l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- > :has(+ * + :nth-child(n):hover) .-FZZ36f15k8- { scale: 1.06; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8-:active { filter: brightness(.8); }
+/* an open window has a dot, and its icon hops once */
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8-.KbOXXb3oaVo- { animation: pane-hop .5s ease; }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8-.KbOXXb3oaVo-::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 5px; height: 5px; margin-left: -2.500px; border-radius: 50%; background: var(--lit); box-shadow: 0 0 8px var(--lit); }
+@keyframes pane-hop { 35% { translate: 0 -13px; } 65% { translate: 0 0; } 82% { translate: 0 -4px; } }
+.l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8-:is(:disabled, .Disabled) { filter: grayscale(1) brightness(.55); opacity: .55 !important; } /* Achievements in a game that has none */
+/* "Dock icons" set to Plain */
+html[data-pane-tiles="plain"] .l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8- { background: none !important; box-shadow: none !important; }
+html[data-pane-tiles="plain"] .l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8-:hover, html[data-pane-tiles="plain"] .l0j46SFqDDI-:not(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8-.KbOXXb3oaVo- { background: rgba(255, 255, 255, .17) !important; }
+/* the name under an icon */
+html[data-pane-overlay] .ieKsb-LvDgw- { padding: 6px 13px; border-radius: 999px; background: var(--night); font-size: 13px; font-weight: 600; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14), 0 8px 20px rgba(0, 0, 0, .4); }
+.ObVX0lPurkw- .ieKsb-LvDgw- { padding: 6px 2px; background: none; box-shadow: none; }
+
+/* or as a list down the side */
+.l0j46SFqDDI-:is(.bPbxUFU9HyU-, ._1Hz6TnY7fak-) .ObVX0lPurkw- .-FZZ36f15k8- { border-radius: calc(14px * var(--pane-round, 1)) !important; }
+._5WeQYVbKKuQ- .uWrnFHQrZ1I-:hover { background: #c8484a !important; } /* leave the game */
+/* the frames around it that sit straight on the game */
+._5azSXHDuFlg- .F0xCq-AQyNM- { border-radius: 0 0 calc(18px * var(--pane-round, 1)) calc(18px * var(--pane-round, 1)) !important; background: color-mix(in srgb, var(--pane-solid, #1b1a1f) 90%, transparent) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08), 0 8px 26px rgba(0, 0, 0, .4) !important; }
+:is(.nM5rtdQDuIU-, .sCcf9svgzVo-, .-Y-SLVxUA9s-) { border-radius: calc(14px * var(--pane-round, 1)); background-color: color-mix(in srgb, var(--pane-solid, #1b1a1f) 80%, #fff 9%) !important; filter: none !important; }
+:is(.nM5rtdQDuIU-, .sCcf9svgzVo-, .-Y-SLVxUA9s-):hover { background-color: color-mix(in srgb, var(--pane-solid, #1b1a1f) 74%, #fff 18%) !important; }
+.oZ5w0upxDTM- :is(.T1MyykVzIpg-, .GwC8PZ02Mdw-) { background-color: var(--pane-solid, #1b1a1f) !important; }
+._2Yu5V-q6G-I-, .bJe5vGhEE30- .odVrw6MEuR0- { border-color: rgba(255, 255, 255, .07) !important; }
+
+
+/* ---------- Its windows ----------
+   Rounded, near-black so they read over any game, with the game's artwork glowing along the top. */
+
+html[data-pane-overlay]:has(.a924d-UhvAk-, .chat_main, .ChatPopup, .PopupFullWindow), html[data-pane-overlay]:has(.a924d-UhvAk-, .chat_main, .ChatPopup, .PopupFullWindow) body { background: transparent !important; }
+html[data-pane-overlay] :is(.a924d-UhvAk-:not(.rfZwTCnSRyg-), .chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) {
+  position: relative; isolation: isolate; overflow: hidden; border-radius: calc(20px * var(--pane-round, 1)) !important; color: #f6f6fb;
+  background: linear-gradient(168deg, color-mix(in srgb, var(--lit) 17%, var(--night)), var(--night) 46%) !important; animation: pane-window .36s var(--spring) both; }
+@keyframes pane-window { from { opacity: 0; scale: .9; translate: 0 18px; } }
+html[data-pane-overlay] :is(.a924d-UhvAk-:not(.rfZwTCnSRyg-), .chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame)::before { content: ""; position: absolute; inset: 0 0 auto !important; height: 150px; z-index: -1; pointer-events: none; opacity: .6;
+  background: var(--pane-game-art, none) 50% 28% / cover no-repeat !important; filter: blur(20px) saturate(1.5) brightness(.5) !important; -webkit-mask-image: linear-gradient(#000, transparent); mask-image: linear-gradient(#000, transparent); }
+/* the edge goes over everything inside, web pages excepted */
+html[data-pane-overlay] :is(.a924d-UhvAk-:not(.rfZwTCnSRyg-), .chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame)::after { content: ""; position: absolute; inset: 0; z-index: 50; border-radius: inherit; pointer-events: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), inset 0 0 0 1px color-mix(in srgb, var(--lit) 30%, rgba(255, 255, 255, .07)); }
+html[data-pane-overlay] .a924d-UhvAk- .title-area-children { color: #f6f6fb !important; font-size: 14px !important; font-weight: 600; padding-inline-start: 22px !important; }
+/* the controller page brings its own dark strips: let the window show instead */
+html[data-pane-overlay] .a924d-UhvAk- :is(._96dWxanYPNc-, .BasicUI, #GamepadUI_Full_Root) { background: none !important; }
+/* lit in the game's colour: the switch that's on, the chosen page, the main button */
+html[data-pane-overlay] :is(.a924d-UhvAk-:not(.rfZwTCnSRyg-), .chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame) .rB0bL-tvRQQ-.mSrabfQ3MsQ- { color: #fff !important; }
+html[data-pane-overlay] .dJXaNmBy-Ag-::before { background: color-mix(in srgb, var(--lit) 34%, transparent) !important; }
+html[data-pane-overlay] .PopupFullWindow button.DialogButton.Primary { background: var(--lit) !important; color: #121218 !important; }
+html[data-pane-overlay] .kYWJ-fTvdPQ- .mF7P-GaWW84- { background: var(--lit) !important; }

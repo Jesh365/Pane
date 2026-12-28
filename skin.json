@@ -1,0 +1,1238 @@
+{
+  "name": "Pane",
+  "description": "Frosted glass for Steam, coloured by the game you're playing. Its artwork is the backdrop, friends stay docked on the right, and everything else gets out of the way.",
+  "author": "Jesh365",
+  "version": "2.3.1",
+  "github": {
+    "owner": "Jesh365",
+    "repo_name": "Pane"
+  },
+  "header_image": "https://raw.githubusercontent.com/Jesh365/Pane/main/preview/cover.jpg",
+  "splash_image": "https://raw.githubusercontent.com/Jesh365/Pane/main/preview/cover.jpg",
+  "tags": [
+    "Dark",
+    "Glass",
+    "Blur",
+    "Rounded",
+    "Minimal"
+  ],
+  "UseDefaultPatches": false,
+  "Patches": [
+    {
+      "MatchRegexString": "^Steam$",
+      "TargetCss": "css/main.css",
+      "TargetJs": [
+        "js/welcome.js",
+        "js/start.js",
+        "js/pane.js",
+        "js/living.js",
+        "js/game.js",
+        "js/chat.js"
+      ]
+    },
+    {
+      "MatchRegexString": ".-HhHG-lwjG4-",
+      "TargetJs": "js/start.js"
+    },
+    {
+      "MatchRegexString": "https://((store|help|login|partner|support)\\.steampowered\\.com|steamcommunity\\.com|(www\\.)?steampowered\\.com)/.*",
+      "TargetCss": "css/pages.css",
+      "TargetJs": [
+        "js/open.js",
+        "js/glass.js",
+        "js/pages.js",
+        "js/search.js"
+      ]
+    },
+    {
+      "MatchRegexString": "https://store\\.steampowered\\.com/.*",
+      "TargetCss": "css/store.css",
+      "TargetJs": "js/web.js"
+    },
+    {
+      "MatchRegexString": "https://store\\.steampowered\\.com/app/.*",
+      "TargetCss": "css/shop.css"
+    },
+    {
+      "MatchRegexString": "https://steamcommunity\\.com/.*",
+      "TargetCss": "css/community.css",
+      "TargetJs": "js/web.js"
+    }
+  ],
+  "Conditions": {
+    "Colour theme": {
+      "tab": "Colours",
+      "section": "Theme",
+      "description": "The colour of the glass in every window. \"From your games\" follows the artwork. For \"Your own colour\", pick it further down.",
+      "default": "From your games",
+      "values": {
+        "From your games": {},
+        "Graphite": {},
+        "Midnight": {},
+        "Ocean": {},
+        "Forest": {},
+        "Plum": {},
+        "Rose": {},
+        "Ember": {},
+        "Gold": {},
+        "Your own colour": {}
+      }
+    },
+    "Colour strength": {
+      "tab": "Colours",
+      "section": "Theme",
+      "description": "How much of the colour there is. At 0 it's all artwork.",
+      "default": "70",
+      "slider": {
+        "min": 0,
+        "max": 100,
+        "step": 5,
+        "unit": "%",
+        "cssVariable": "--pane-colour-strength"
+      }
+    },
+    "Colour from the artwork": {
+      "tab": "Colours",
+      "section": "Theme",
+      "description": "The Play button and progress bars take the strongest colour in the game's artwork.",
+      "default": "no",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Backdrop": {
+      "tab": "Colours",
+      "section": "Backdrop",
+      "description": "What shows behind the glass. To use your own picture, replace images/picture.jpg in the theme folder.",
+      "default": "Last played",
+      "values": {
+        "Last played": {},
+        "A picture": {},
+        "Plain": {}
+      }
+    },
+    "Backdrop brightness": {
+      "tab": "Colours",
+      "section": "Backdrop",
+      "description": "Darker or lighter behind the glass.",
+      "default": "100",
+      "slider": {
+        "min": 40,
+        "max": 170,
+        "step": 5,
+        "unit": "%",
+        "cssVariable": "--pane-backdrop-brightness"
+      }
+    },
+    "Glass": {
+      "tab": "Colours",
+      "section": "Backdrop",
+      "description": "How frosted the panels are. Solid is the lightest on your graphics card.",
+      "default": "Frosted",
+      "values": {
+        "Clear": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "css/options/glass-clear.css"
+          }
+        },
+        "Frosted": {},
+        "Solid": {
+          "TargetCss": {
+            "affects": [
+              ".-HhHG-lwjG4-"
+            ],
+            "src": "css/options/glass-solid.css"
+          }
+        }
+      }
+    },
+    "Corner roundness": {
+      "tab": "Look",
+      "section": "Shapes",
+      "description": "0 is square, 100 is how Pane comes.",
+      "default": "100",
+      "slider": {
+        "min": 0,
+        "max": 150,
+        "step": 10,
+        "unit": "",
+        "cssVariable": "--pane-round-percent"
+      }
+    },
+    "Window buttons": {
+      "tab": "Look",
+      "section": "Shapes",
+      "description": "Minimise, maximise and close.",
+      "default": "Circles",
+      "values": {
+        "Circles": {},
+        "Coloured circles": {
+          "TargetCss": {
+            "affects": [
+              ".-HhHG-lwjG4-"
+            ],
+            "src": "css/options/buttons-colour.css"
+          }
+        },
+        "Windows 11": {
+          "TargetCss": {
+            "affects": [
+              ".-HhHG-lwjG4-"
+            ],
+            "src": "css/options/buttons-windows.css"
+          }
+        }
+      }
+    },
+    "Covers": {
+      "tab": "Look",
+      "section": "Library",
+      "description": "Dim covers until you point at them, or keep them bright.",
+      "default": "Dim until hovered",
+      "values": {
+        "Dim until hovered": {},
+        "Always bright": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "css/options/covers-bright.css"
+          }
+        }
+      }
+    },
+    "Last played game on Home": {
+      "tab": "Look",
+      "section": "Library",
+      "description": "The game you last played and its Play button, above your covers.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "What's New": {
+      "tab": "Look",
+      "section": "Library",
+      "description": "Steam's own shelf of news and events, at the top of your library.",
+      "default": "no",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Bottom bar": {
+      "tab": "Look",
+      "section": "Library",
+      "description": "Add a Game and Manage Downloads.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Search boxes fold away": {
+      "tab": "Look",
+      "section": "Library",
+      "description": "They're a round button until you point at them.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$",
+              "https://((store|help|login|partner|support)\\.steampowered\\.com|steamcommunity\\.com)/.*"
+            ],
+            "src": "css/options/search-open.css"
+          }
+        }
+      }
+    },
+    "Settings at the top": {
+      "tab": "Look",
+      "section": "Top bar",
+      "description": "Steam's settings and Millennium's, beside Store and Library.",
+      "default": "Names",
+      "values": {
+        "Names": {},
+        "Icons": {},
+        "Off": {}
+      }
+    },
+    "Pop-out arrows": {
+      "tab": "Look",
+      "section": "Top bar",
+      "description": "The small arrow on each tab that opens it in a window of its own.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Announcements button": {
+      "tab": "Look",
+      "section": "Top bar",
+      "description": "The megaphone.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Notifications button": {
+      "tab": "Look",
+      "section": "Top bar",
+      "description": "The bell.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Big Picture button": {
+      "tab": "Look",
+      "section": "Top bar",
+      "description": "Beside the window buttons.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Address bar": {
+      "tab": "Look",
+      "section": "Top bar",
+      "description": "The address above store and community pages. It always shows on other websites.",
+      "default": "no",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Animations": {
+      "tab": "Motion",
+      "section": "Everything",
+      "description": "Everything that moves: pages, menus, artwork, friends, pop-ups and the overlay. This also stops with \"Animation effects\" off in Windows.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {
+          "TargetCss": {
+            "affects": [
+              "https://store\\.steampowered\\.com/.*"
+            ],
+            "src": "css/options/games-plain.css"
+          }
+        }
+      }
+    },
+    "Games open out": {
+      "tab": "Motion",
+      "section": "Moving around",
+      "description": "The artwork and page glide from one game to the next, and a game in the store opens out of its picture.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {
+          "TargetCss": {
+            "affects": [
+              "https://store\\.steampowered\\.com/.*"
+            ],
+            "src": "css/options/games-plain.css"
+          }
+        }
+      }
+    },
+    "Slide between pages": {
+      "tab": "Motion",
+      "section": "Moving around",
+      "description": "The back and forward arrows slide the page over.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {
+          "TargetCss": {
+            "affects": [
+              "https://((store|help|login|partner|support)\\.steampowered\\.com|steamcommunity\\.com)/.*"
+            ],
+            "src": "css/options/slide-off.css"
+          }
+        }
+      }
+    },
+    "Living artwork": {
+      "tab": "Motion",
+      "section": "Living artwork",
+      "description": "Game artwork moves: it drifts, skies and smoke flow, and lights glow. It rests when Steam isn't in front and while you play.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Artwork movement": {
+      "tab": "Motion",
+      "section": "Living artwork",
+      "description": "How much the artwork itself moves.",
+      "default": "100",
+      "slider": {
+        "min": 0,
+        "max": 200,
+        "step": 10,
+        "unit": "%",
+        "cssVariable": "--pane-living-move"
+      }
+    },
+    "Follow the mouse": {
+      "tab": "Motion",
+      "section": "Living artwork",
+      "description": "The artwork has some depth, and shifts a little as you move the mouse.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "In the air": {
+      "tab": "Motion",
+      "section": "Living artwork",
+      "description": "What floats past, in the game's own colours. Suits the game picks embers for warm, dark artwork and dust for the rest.",
+      "default": "Suits the game",
+      "values": {
+        "Suits the game": {},
+        "Embers": {},
+        "Dust": {},
+        "Snow": {},
+        "Rain": {},
+        "Nothing": {}
+      }
+    },
+    "How much in the air": {
+      "tab": "Motion",
+      "section": "Living artwork",
+      "description": "How bright whatever floats past is.",
+      "default": "100",
+      "slider": {
+        "min": 0,
+        "max": 200,
+        "step": 10,
+        "unit": "%",
+        "cssVariable": "--pane-living-air"
+      }
+    },
+    "Your Steam backgrounds": {
+      "tab": "Motion",
+      "section": "Living artwork",
+      "description": "If you own a game's animated profile background from the Points Shop, it plays behind that game instead.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Welcome": {
+      "tab": "Motion",
+      "section": "Starting and closing",
+      "description": "Steam's logo turns into your picture and a greeting, then the view opens out onto your library. A click skips it.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Goodbye": {
+      "tab": "Motion",
+      "section": "Starting and closing",
+      "description": "The same in reverse when you close or restart Steam, down to a circle behind the logo. It adds about three seconds.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Skip the first window": {
+      "tab": "Motion",
+      "section": "Starting and closing",
+      "description": "Steam draws the first window itself, before themes load. If your shortcut starts Steam with -silent, it doesn't, and this opens Steam's window when it's ready. It also opens when Steam starts with Windows.",
+      "default": "no",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Play the welcome now": {
+      "tab": "Motion",
+      "section": "Starting and closing",
+      "description": "Flip this to see it.",
+      "default": "no",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Artwork height": {
+      "tab": "Game page",
+      "section": "Artwork",
+      "description": "How much of the window's height the artwork fills, out of 100.",
+      "default": "54",
+      "slider": {
+        "min": 20,
+        "max": 80,
+        "step": 1,
+        "unit": "",
+        "cssVariable": "--pane-art-height"
+      }
+    },
+    "Logo size": {
+      "tab": "Game page",
+      "section": "Artwork",
+      "description": "The game's logo on the artwork.",
+      "default": "65",
+      "slider": {
+        "min": 40,
+        "max": 140,
+        "step": 5,
+        "unit": "%",
+        "cssVariable": "--pane-logo-size"
+      }
+    },
+    "Cloud status": {
+      "tab": "Game page",
+      "section": "Beside the Play button",
+      "description": "Whether your saves are up to date.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Last played": {
+      "tab": "Game page",
+      "section": "Beside the Play button",
+      "description": "The day you last played.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Play time": {
+      "tab": "Game page",
+      "section": "Beside the Play button",
+      "description": "How long you have played.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Achievement progress": {
+      "tab": "Game page",
+      "section": "Beside the Play button",
+      "description": "How many you have, with a small bar.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Size on disk": {
+      "tab": "Game page",
+      "section": "Beside the Play button",
+      "description": "How much space the game takes. Click it for the game's files.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Players online": {
+      "tab": "Game page",
+      "section": "Beside the Play button",
+      "description": "How many people are playing. Needs the Player Count plugin.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "How long to beat": {
+      "tab": "Game page",
+      "section": "Beside the Play button",
+      "description": "The box on the artwork. Needs the HLTB plugin.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Nexus Mods": {
+      "tab": "Game page",
+      "section": "Links under the Play button",
+      "description": "Mods for the game.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "PCGamingWiki": {
+      "tab": "Game page",
+      "section": "Links under the Play button",
+      "description": "Fixes, settings and save locations for the game.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Open these in": {
+      "tab": "Game page",
+      "section": "Links under the Play button",
+      "description": "Where Nexus Mods and PCGamingWiki open.",
+      "default": "Your browser",
+      "values": {
+        "Your browser": {},
+        "Steam": {}
+      }
+    },
+    "Store page": {
+      "tab": "Game page",
+      "section": "Links under the Play button",
+      "description": "The game in the store.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "DLC link": {
+      "tab": "Game page",
+      "section": "Links under the Play button",
+      "description": "DLC for the game in the store.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Community hub": {
+      "tab": "Game page",
+      "section": "Links under the Play button",
+      "description": "The game's community page.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Points shop": {
+      "tab": "Game page",
+      "section": "Links under the Play button",
+      "description": "Backgrounds and emoticons from the game.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Discussions": {
+      "tab": "Game page",
+      "section": "Links under the Play button",
+      "description": "The game's forum.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Guides": {
+      "tab": "Game page",
+      "section": "Links under the Play button",
+      "description": "Guides written by players.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Workshop link": {
+      "tab": "Game page",
+      "section": "Links under the Play button",
+      "description": "Only on games with a Workshop.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Market": {
+      "tab": "Game page",
+      "section": "Links under the Play button",
+      "description": "Only on games with items to trade.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Support": {
+      "tab": "Game page",
+      "section": "Links under the Play button",
+      "description": "Steam Support for the game.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Post-game summary": {
+      "tab": "Game page",
+      "section": "Further down the page",
+      "description": "What you unlocked last time.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Featured news": {
+      "tab": "Game page",
+      "section": "Further down the page",
+      "description": "The large news card at the top.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Activity": {
+      "tab": "Game page",
+      "section": "Further down the page",
+      "description": "News, and what you and your friends did in the game.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Community content": {
+      "tab": "Game page",
+      "section": "Further down the page",
+      "description": "Screenshots, guides and videos from other players.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Friends who play": {
+      "tab": "Game page",
+      "section": "Further down the page",
+      "description": "Friends who have the game.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Achievements": {
+      "tab": "Game page",
+      "section": "Further down the page",
+      "description": "The full achievements card.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Notes": {
+      "tab": "Game page",
+      "section": "Further down the page",
+      "description": "Your notes for the game.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Trading cards": {
+      "tab": "Game page",
+      "section": "Further down the page",
+      "description": "Cards you have and still need.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "DLC": {
+      "tab": "Game page",
+      "section": "Further down the page",
+      "description": "DLC you own.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Workshop": {
+      "tab": "Game page",
+      "section": "Further down the page",
+      "description": "Items from the Workshop.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Screenshots": {
+      "tab": "Game page",
+      "section": "Further down the page",
+      "description": "Your screenshots and recordings.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Your review": {
+      "tab": "Game page",
+      "section": "Further down the page",
+      "description": "Your review, or a place to write one.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Controller": {
+      "tab": "Game page",
+      "section": "Further down the page",
+      "description": "Only when a controller is connected.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Extras": {
+      "tab": "Game page",
+      "section": "Further down the page",
+      "description": "Soundtracks, manuals and bundles.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Friends list": {
+      "tab": "Friends and chat",
+      "section": "The column",
+      "description": "How the friends list on the right starts. The arrow at the top of it switches between names and avatars any time.",
+      "default": "Names",
+      "values": {
+        "Names": {},
+        "Avatars only": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "css/options/friends-slim.css"
+          }
+        },
+        "Hidden": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "css/options/friends-hidden.css"
+          }
+        }
+      }
+    },
+    "Friends list width": {
+      "tab": "Friends and chat",
+      "section": "The column",
+      "description": "How wide it is with names showing.",
+      "default": "224",
+      "slider": {
+        "min": 190,
+        "max": 360,
+        "step": 2,
+        "unit": "px",
+        "cssVariable": "--pane-friends-width"
+      }
+    },
+    "Group chats": {
+      "tab": "Friends and chat",
+      "section": "The column",
+      "description": "Your group chats, under your friends.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Offline friends": {
+      "tab": "Friends and chat",
+      "section": "The column",
+      "description": "The list of friends who are offline.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Last online": {
+      "tab": "Friends and chat",
+      "section": "The column",
+      "description": "How long ago a friend was here, under their name.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Chats": {
+      "tab": "Friends and chat",
+      "section": "With a friend",
+      "description": "Where a friend's chat opens. Group chats, voice and in-game chats always use Steam's own window.",
+      "default": "Beside friends",
+      "values": {
+        "Beside friends": {},
+        "In its own window": {
+          "TargetCss": {
+            "affects": [
+              "^Steam$"
+            ],
+            "src": "css/options/chat-window.css"
+          }
+        }
+      }
+    },
+    "Store pages": {
+      "tab": "Store and windows",
+      "description": "The whole store in frosted glass, with a game's page laid out like its library page: artwork, logo and price at the top. Open the page again to see a change.",
+      "default": "Glass",
+      "values": {
+        "Glass": {
+          "TargetCss": {
+            "affects": [
+              "https://checkout\\.steampowered\\.com/.*"
+            ],
+            "src": "css/checkout.css"
+          }
+        },
+        "Steam's own": {
+          "TargetCss": {
+            "affects": [
+              "https://store\\.steampowered\\.com/.*",
+              "https://(help|login|partner|support|checkout)\\.steampowered\\.com/.*"
+            ],
+            "src": "css/options/shop-plain.css"
+          }
+        }
+      }
+    },
+    "Community pages": {
+      "tab": "Store and windows",
+      "description": "The community in frosted glass, with artwork at the top of game hubs and profiles. Open the page again to see a change.",
+      "default": "Glass",
+      "values": {
+        "Glass": {},
+        "Steam's own": {
+          "TargetCss": {
+            "affects": [
+              "https://steamcommunity\\.com/.*"
+            ],
+            "src": "css/options/community-plain.css"
+          }
+        }
+      }
+    },
+    "Steam's other windows": {
+      "tab": "Store and windows",
+      "description": "Everything outside the main window: Settings, Properties, dialogs, menus, chats, friends, pop-ups, the in-game overlay and Big Picture. Needs a Steam restart.",
+      "default": "Glass",
+      "values": {
+        "Glass": {},
+        "Steam's own": {
+          "TargetCss": {
+            "affects": [
+              ".-HhHG-lwjG4-"
+            ],
+            "src": "css/options/windows-plain.css"
+          }
+        }
+      }
+    },
+    "Music button": {
+      "tab": "Music",
+      "section": "Ambient music",
+      "description": "Beside the announcements at the top. Click it to play or stop, point at it for the four tracks and the volume.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Music effects": {
+      "tab": "Music",
+      "section": "Ambient music",
+      "description": "Rain, candlelight, headlights or stars, to match the track. Around the button, or along the whole bar at the top.",
+      "default": "Round the button",
+      "values": {
+        "Round the button": {},
+        "Across the top bar": {},
+        "Off": {}
+      }
+    },
+    "Stop the music in games": {
+      "tab": "Music",
+      "section": "Ambient music",
+      "description": "It fades out when a game starts, and back in when you finish.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Fade for trailers": {
+      "tab": "Music",
+      "section": "Ambient music",
+      "description": "It fades down while a trailer plays with sound, and back up after.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Start-up and closing sounds": {
+      "tab": "Music",
+      "section": "Steam",
+      "description": "Played with the welcome and the goodbye.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Their volume": {
+      "tab": "Music",
+      "section": "Steam",
+      "description": "How loud the start-up and closing sounds are.",
+      "default": "60",
+      "slider": {
+        "min": 10,
+        "max": 100,
+        "step": 5,
+        "unit": "%",
+        "cssVariable": "--pane-cue-volume"
+      }
+    },
+    "Achievement pop-up": {
+      "tab": "Achievements",
+      "section": "Pop-up",
+      "description": "Pane's own animated card, or Steam's small one.",
+      "default": "Pane",
+      "values": {
+        "Pane": {},
+        "Steam's": {}
+      }
+    },
+    "Show me one now": {
+      "tab": "Achievements",
+      "section": "Pop-up",
+      "description": "Flip this to see one. Each time shows a different rarity.",
+      "default": "no",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Position": {
+      "tab": "Achievements",
+      "section": "Pop-up",
+      "description": "Where on the screen it appears.",
+      "default": "Top centre",
+      "values": {
+        "Top centre": {},
+        "Top left": {},
+        "Top right": {},
+        "Bottom centre": {},
+        "Bottom left": {},
+        "Bottom right": {},
+        "Steam's corner": {}
+      }
+    },
+    "Size": {
+      "tab": "Achievements",
+      "section": "Pop-up",
+      "description": "How big it is.",
+      "default": "120",
+      "slider": {
+        "min": 70,
+        "max": 200,
+        "step": 5,
+        "unit": "%",
+        "cssVariable": "--pane-toast-size"
+      }
+    },
+    "Gap from the edge": {
+      "tab": "Achievements",
+      "section": "Pop-up",
+      "description": "The space between it and the edge of the screen.",
+      "default": "24",
+      "slider": {
+        "min": 0,
+        "max": 200,
+        "step": 4,
+        "unit": "px",
+        "cssVariable": "--pane-toast-gap"
+      }
+    },
+    "Time on screen": {
+      "tab": "Achievements",
+      "section": "Pop-up",
+      "description": "From the moment it appears until it is gone.",
+      "default": "9",
+      "slider": {
+        "min": 4,
+        "max": 20,
+        "step": 1,
+        "unit": "s",
+        "cssVariable": "--pane-toast-time"
+      }
+    },
+    "Opening": {
+      "tab": "Achievements",
+      "section": "Card",
+      "description": "A round badge that opens into a card, or a card that slides in.",
+      "default": "Badge first",
+      "values": {
+        "Badge first": {},
+        "Slide in": {}
+      }
+    },
+    "Background": {
+      "tab": "Achievements",
+      "section": "Card",
+      "description": "The game's artwork, or its colours blurred behind glass.",
+      "default": "Game art",
+      "values": {
+        "Game art": {},
+        "Glass": {}
+      }
+    },
+    "Description": {
+      "tab": "Achievements",
+      "section": "Card",
+      "description": "What you had to do for it.",
+      "default": "After the name",
+      "values": {
+        "After the name": {},
+        "Under the name": {},
+        "Off": {}
+      }
+    },
+    "Show how rare it is": {
+      "tab": "Achievements",
+      "section": "Card",
+      "description": "The share of players who have it, under the picture.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Colour by rarity": {
+      "tab": "Achievements",
+      "section": "Card",
+      "description": "Rarer achievements get their own colour. Pick the colours on the Colours page.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Sound": {
+      "tab": "Achievements",
+      "section": "Sound",
+      "description": "Steam's own sound, grander for rarer ones. Or the same for all: Steam's as it is, or a chime.",
+      "default": "Changes with rarity",
+      "values": {
+        "Changes with rarity": {},
+        "Steam's": {},
+        "Soft chime": {},
+        "None": {}
+      }
+    },
+    "Sound volume": {
+      "tab": "Achievements",
+      "section": "Sound",
+      "description": "For the rarity sounds and the chime. Steam's own follows Steam's settings.",
+      "default": "50",
+      "slider": {
+        "min": 10,
+        "max": 100,
+        "step": 5,
+        "unit": "%",
+        "cssVariable": "--pane-toast-volume"
+      }
+    },
+    "Dim the game": {
+      "tab": "In-game overlay",
+      "section": "Behind the overlay",
+      "description": "How dark the game gets while the overlay is open.",
+      "default": "55",
+      "slider": {
+        "min": 0,
+        "max": 95,
+        "step": 5,
+        "unit": "%",
+        "cssVariable": "--pane-dim-shown"
+      }
+    },
+    "Clock": {
+      "tab": "In-game overlay",
+      "section": "On the overlay",
+      "description": "The time, in the bar at the top.",
+      "default": "Large",
+      "values": {
+        "Large": {},
+        "Small": {},
+        "Off": {}
+      }
+    },
+    "Dock icons": {
+      "tab": "In-game overlay",
+      "section": "On the overlay",
+      "description": "A colour for each one, or plain white.",
+      "default": "Colourful",
+      "values": {
+        "Colourful": {},
+        "Plain": {}
+      }
+    },
+    "Dock size": {
+      "tab": "In-game overlay",
+      "section": "On the overlay",
+      "description": "The bar of buttons at the bottom.",
+      "default": "100",
+      "slider": {
+        "min": 70,
+        "max": 150,
+        "step": 5,
+        "unit": "%",
+        "cssVariable": "--pane-dock-shown"
+      }
+    }
+  },
+  "RootColors": "css/colours.css"
+}

@@ -1,0 +1,84 @@
+/* Pane — the achievement pop-up. js/achievements.js puts this in the pop-up's own window.
+   The card is 430 x 92 with 26 of room around it; the size in the settings scales all of it. */
+
+:host { all: initial; }
+* { box-sizing: border-box; margin: 0; }
+.stage { position: absolute; top: 0; left: 0; width: 482px; height: 144px; display: grid; place-items: center; user-select: none;
+  font-family: "Motiva Sans", "Segoe UI", sans-serif; color: #f6f6fb; }
+
+.card { position: relative; display: flex; align-items: center; width: 76px; height: 76px; border-radius: 38px; overflow: hidden; isolation: isolate; cursor: pointer; background: #14141a;
+  opacity: 0; transform: scale(.2);
+  transition: width .62s cubic-bezier(.3, 1.25, .4, 1), height .4s cubic-bezier(.3, 1.2, .4, 1), border-radius .5s ease, transform .5s cubic-bezier(.3, 1.6, .5, 1), opacity .22s ease; }
+.back { position: absolute; inset: 0; z-index: -2; background: 62% 26% / 150% auto no-repeat; opacity: 0; transition: opacity .5s ease .1s; }
+.veil { position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(14, 14, 19, .93) 20%, rgba(14, 14, 19, .66) 52%, rgba(14, 14, 19, .06)); }
+[data-back="glass"] .back { inset: -40px; filter: blur(24px) saturate(1.6) brightness(.5); }
+[data-back="glass"] .veil { background: rgba(14, 14, 19, .34); }
+.rim { position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 1.500px color-mix(in srgb, var(--tier) 72%, transparent), inset 0 1px 0 1px rgba(255, 255, 255, .25); }
+
+/* the achievement's picture. While the badge is closed it's a trophy in the colour of its rarity */
+.holder { position: relative; flex: none; width: 76px; height: 76px; display: grid; place-items: center; transition: width .5s ease; }
+.face { position: relative; width: 62px; height: 62px; border-radius: 50%; overflow: hidden; display: grid; place-items: center;
+  background: radial-gradient(circle at 34% 26%, color-mix(in srgb, var(--tier) 70%, #fff), var(--tier) 55%, color-mix(in srgb, var(--tier) 62%, #000)); transition: border-radius .5s ease; }
+.face svg { width: 34px; height: 34px; fill: #1a1510; transition: opacity .3s ease, transform .4s ease; }
+.face img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .35s ease; }
+.percent { position: absolute; left: 50%; bottom: 3px; padding: 2px 7px; border-radius: 99px; background: var(--tier); color: #17140f; font-size: 11px; font-weight: 700; line-height: 14px; box-shadow: 0 0 0 2.500px #15151b;
+  opacity: 0; transform: translate(-50%, 6px); transition: opacity .3s ease .35s, transform .4s cubic-bezier(.3, 1.5, .5, 1) .35s; }
+
+.words { position: relative; flex: none; width: 322px; height: 100%; opacity: 0; transition: opacity .28s ease; }
+.part { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center; transition: opacity .32s ease, transform .45s cubic-bezier(.2, .8, .3, 1); }
+small { font-size: 13px; line-height: 18px; color: color-mix(in srgb, var(--tier) 70%, #fff); }
+b { font-size: 18px; font-weight: 700; line-height: 23px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.three b { -webkit-line-clamp: 1; font-size: 17px; }
+.three span { font-size: 13px; line-height: 17px; color: #d3d4dd; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+p { font-size: 15px; font-weight: 500; line-height: 20px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.second { opacity: 0; transform: translateY(12px); }
+
+/* soft light around it, in the colour of its rarity */
+.glow { position: absolute; width: 76px; height: 76px; border-radius: 38px; opacity: 0; box-shadow: 0 0 22px 1px color-mix(in srgb, var(--tier) 60%, transparent);
+  transition: width .62s cubic-bezier(.3, 1.25, .4, 1), height .4s cubic-bezier(.3, 1.2, .4, 1), border-radius .5s ease, opacity .5s ease; }
+.stage > * { grid-area: 1 / 1; }
+
+/* 1. the badge drops in */
+[data-now="badge"] .card { opacity: 1; transform: none; }
+[data-now="badge"] .glow { opacity: 1; animation: ring .62s ease-in-out .3s 2; }
+@keyframes ring { 50% { box-shadow: 0 0 24px 7px color-mix(in srgb, var(--tier) 75%, transparent); } }
+
+/* 2. it opens into a card, 3. and tells you what it was for */
+[data-now="card"] .card, [data-now="story"] .card { width: 430px; height: 92px; border-radius: 26px; opacity: 1; transform: none; }
+[data-now="card"] .glow, [data-now="story"] .glow { width: 430px; height: 92px; border-radius: 26px; opacity: .75; }
+[data-now="card"] .holder, [data-now="story"] .holder { width: 94px; }
+[data-now="card"] .face, [data-now="story"] .face { border-radius: 15px; }
+[data-now="card"] .face:has(img) svg, [data-now="story"] .face:has(img) svg { opacity: 0; transform: scale(.6); }
+[data-now="card"] .face img, [data-now="story"] .face img, [data-now="card"] .back, [data-now="story"] .back { opacity: 1; }
+[data-now="card"] .percent, [data-now="story"] .percent { opacity: 1; transform: translate(-50%, 0); }
+[data-now="card"] .words, [data-now="story"] .words { opacity: 1; transition-delay: .26s; }
+[data-now="story"] .words { transition-delay: 0s; }
+[data-now="story"] .first { opacity: 0; transform: translateY(-12px); }
+[data-now="story"] .second { opacity: 1; transform: none; transition-delay: .16s; }
+
+/* 4. it folds back into the badge and goes */
+[data-now="close"] .card { opacity: 1; transform: none; transition-timing-function: ease; }
+[data-now="close"] .glow { opacity: .6; }
+[data-now="close"] .words { transition-duration: .12s; }
+[data-now="gone"] .card { opacity: 0; transform: scale(.3); transition-timing-function: ease-in; transition-duration: .3s; }
+
+/* or, without the badge, it slides in from the edge as a whole card */
+[data-opening="slide"] .card, [data-opening="slide"] .glow { width: 430px; height: 92px; border-radius: 26px; }
+[data-opening="slide"] .card { transform: translateY(-34px); transition-timing-function: cubic-bezier(.2, .9, .3, 1); }
+[data-opening="slide"][data-edge="low"] .card { transform: translateY(34px); }
+[data-opening="slide"] .holder { width: 94px; }
+[data-opening="slide"] .face { border-radius: 15px; }
+[data-opening="slide"] :is(.back, .face img, .words) { opacity: 1; }
+[data-opening="slide"] .percent { opacity: 1; transform: translate(-50%, 0); }
+[data-opening="slide"][data-now="card"] .card, [data-opening="slide"][data-now="story"] .card { transform: none; }
+[data-opening="slide"][data-now="badge"] .card { opacity: 0; transform: translateY(-34px); }
+[data-opening="slide"][data-now="badge"] .glow { opacity: 0; animation: none; }
+[data-opening="slide"][data-now="close"] .card { opacity: 0; transform: translateY(-34px); transition-timing-function: ease-in; transition-duration: .32s; }
+[data-opening="slide"][data-now="close"][data-edge="low"] .card { transform: translateY(34px); }
+[data-opening="slide"][data-now="close"] .glow { opacity: 0; transition-duration: .2s; }
+
+@media (prefers-reduced-motion: reduce) { .card, .glow, .part, .face, .holder { transition-duration: .01s, .01s, .01s, .01s, .25s !important; animation: none !important; } }
+/* longer words reach further across the picture, so more of it is darkened */
+.veil { transition: background-color .4s ease; }
+[data-now="story"] [data-back="art"] .veil, [data-back="art"]:has(.three) .veil { background-color: rgba(14, 14, 19, .42); }
+[data-now="close"] .percent { transition: opacity .1s ease; }

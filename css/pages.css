@@ -1,0 +1,174 @@
+/* Pane — every page Steam shows from the web. js/pages.js turns the page's own styles into glass; this is what it can't know:
+   which parts of a page are only a backdrop, what should be round, and what counts as the main button. */
+
+:where(html) {
+  --pane-round: calc(var(--pane-round-percent, 100) / 100); /* "Corner roundness" in the settings */
+  --ink: #f6f6fb; --soft: #d3d4dd; --base: #101015; --sheet: rgba(16, 16, 22, .46);
+  --glass: rgba(34, 34, 42, .58); --frost: blur(36px) saturate(135%) brightness(.56);
+  --pill: rgba(255, 255, 255, .14); --pill-hover: rgba(255, 255, 255, .24);
+  --edge: inset 0 1px 0 rgba(255, 255, 255, .24), inset 0 0 0 1px rgba(255, 255, 255, .09), 0 14px 40px rgba(8, 8, 14, .28);
+  --good: rgba(111, 227, 165, .2); --good-ink: #a8f3ca; --pane-solid: #1b1a1f;
+}
+/* the page appears once it's dressed, rather than changing in front of you */
+html:not(.pane-on) > body { opacity: 0; animation: pane-late .2s 2.2s forwards; }
+html.pane-on > body { animation: pane-in .16s ease-out; }
+@keyframes pane-late { to { opacity: 1; } }
+@keyframes pane-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { html.pane-on > body { animation: none; } }
+
+/* ---------- Behind the page ---------- */
+
+/* the window's own backdrop, in the same place at the same size, so there's no seam where the page starts.
+   js/everywhere.js has already blurred and darkened it */
+html:not(.pane-framed) { background: var(--pane-strip, var(--pane-solid)) !important; }
+html:not(.pane-framed)::before { /* a layer of its own, so scrolling never paints it again */
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; will-change: transform;
+  background: var(--pane-window, none) no-repeat;
+  background-size: calc((var(--pane-w, 100vw) + 200px) * 2.4) auto;
+  background-position: calc((var(--pane-w, 100vw) + 200px) * -.7 - 100px - var(--pane-x, 0px)) calc(-100px - var(--pane-y, 80px) + (var(--pane-h, 100vh) + 200px) * .5 - (var(--pane-w, 100vw) + 200px) * 1.2 * var(--pane-ratio, .323));
+}
+/* the page melts into the backdrop at the top and bottom instead of being cut off: the same picture again, in front, fading out */
+html.pane-glass:not(.pane-framed) > body::before {
+  content: ""; position: fixed; inset: 0; z-index: 400; pointer-events: none;
+  background: var(--pane-window, none) no-repeat var(--pane-strip, var(--pane-solid));
+  background-size: calc((var(--pane-w, 100vw) + 200px) * 2.4) auto;
+  background-position: calc((var(--pane-w, 100vw) + 200px) * -.7 - 100px - var(--pane-x, 0px)) calc(-100px - var(--pane-y, 80px) + (var(--pane-h, 100vh) + 200px) * .5 - (var(--pane-w, 100vw) + 200px) * 1.2 * var(--pane-ratio, .323));
+  clip-path: polygon(0 0, 100% 0, 100% 96px, 0 96px, 0 calc(100% - 84px), 100% calc(100% - 84px), 100% 100%, 0 100%);
+  --pane-ends: linear-gradient(#000 4px, rgba(0, 0, 0, .72) 34px, transparent 96px, transparent calc(100% - 84px), rgba(0, 0, 0, .7) calc(100% - 32px), #000 calc(100% - 5px)); -webkit-mask-image: var(--pane-ends); mask-image: var(--pane-ends);
+}
+[data-pane-over] { z-index: 500 !important; }
+/* the page lines up with the tabs at the top of the window (js/pages.js). Artwork that fills the page still does */
+html.pane-centred:not(.pane-framed) { overflow-x: clip; }
+html.pane-centred:not(.pane-framed) #footer.compact { margin-left: calc(14px - var(--pane-over, 0px) * 2) !important; } /* the small one in the corner stays there */
+html.pane-centred:not(.pane-framed) > body { padding-left: calc(var(--pane-over, 0px) * 2) !important; }
+html.pane-glass:not(.pane-framed) body { position: relative; isolation: isolate; background: none !important; }
+html.pane-glass :is(#global_header, .responsive_page_frame, .responsive_page_content, .responsive_page_content_overlay, .responsive_page_template_content, .page_content_ctn, .page_background_overlay, #footer, #footer_spacer) { background: none !important; box-shadow: none !important; }
+
+html, body { scrollbar-color: auto !important; scrollbar-width: auto !important; }
+::-webkit-scrollbar { width: 10px !important; height: 10px !important; background: transparent !important; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent !important; }
+::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 999px !important; background: rgba(255, 255, 255, .24) padding-box !important; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .4) padding-box !important; }
+
+/* ---------- Buttons ---------- */
+
+html.pane-glass :is([class*="btnv6_"], [class*="btn_grey"], [class*="btn_blue"], [class*="btn_medium"], [class*="btn_small"], [class*="btn_darkblue"], .btn_profile_action) { border: 0 !important; border-radius: 999px !important; background: var(--pill) !important; box-shadow: none !important; text-shadow: none !important; color: var(--ink) !important; }
+html.pane-glass :is([class*="btnv6_"], [class*="btn_grey"], [class*="btn_blue"], [class*="btn_medium"], [class*="btn_small"], [class*="btn_darkblue"], .btn_profile_action) > span { border-radius: 999px; background: none !important; color: inherit !important; text-shadow: none !important; }
+html.pane-glass :is([class*="btnv6_"], [class*="btn_grey"], [class*="btn_blue"], [class*="btn_medium"], [class*="btn_small"], [class*="btn_darkblue"], .btn_profile_action):not(.btn_disabled):hover { background: var(--pill-hover) !important; }
+/* the one that matters: buy, add to cart, install, save */
+html.pane-glass :is([class*="btn_green"], [class*="btnv6_green"]) { border: 0 !important; border-radius: 999px !important; background: var(--ink) !important; box-shadow: none !important; color: #17161f !important; text-shadow: none !important; }
+html.pane-glass :is([class*="btn_green"], [class*="btnv6_green"]) > span { background: none !important; color: #17161f !important; text-shadow: none !important; font-weight: 600; }
+html.pane-glass :is([class*="btn_green"], [class*="btnv6_green"]):hover { background: #fff !important; }
+html.pane-glass :is(.btn_disabled, .btn_disabled:hover) { opacity: .5; }
+
+:is([data-accent-color="storegreen"], [data-accent-color="green"]) { --color-accent-contrast: #17161f; }
+html.pane-glass :is(button, input, select, textarea) { font-family: "Motiva Sans", Arial, sans-serif; }
+
+html.pane-glass .AdditionalSharedFilesControls a { background-color: var(--pill) !important; color: var(--ink) !important; border-radius: 999px !important; }
+
+/* ---------- Prices ---------- */
+
+html.pane-glass :is(.discount_block, .discount_prices, .game_purchase_price) { background: none !important; }
+html.pane-glass .discount_pct { display: inline-flex; align-items: center; height: 24px !important; box-sizing: border-box; padding: 0 9px !important; border-radius: 999px; background: var(--good) !important; color: var(--good-ink) !important; font-size: 13px !important; font-weight: 600 !important; line-height: 24px !important; }
+html.pane-glass .bundle_base_discount { display: none !important; }
+html.pane-glass .game_purchase_action_bg { display: inline-flex; align-items: center; height: auto; }
+html.pane-glass .game_purchase_discount { display: flex; align-items: center; padding-left: 5px; }
+html.pane-glass .game_purchase_discount .discount_prices { padding: 0 10px 0 8px; }
+/* percentages that js/pages.js found by reading them */
+html.pane-glass [data-pane="cut"] { display: inline-flex; align-items: center; width: auto !important; height: 24px !important; box-sizing: border-box; padding: 0 9px !important; border-radius: 999px !important; background: var(--good) !important; color: var(--good-ink) !important; font-size: 13px !important; font-weight: 600 !important; line-height: 24px !important; }
+html.pane-glass .discount_original_price { color: var(--soft) !important; }
+html.pane-glass .discount_final_price { color: var(--ink) !important; }
+
+/* ---------- Boxes to type in ---------- */
+
+html.pane-glass :is(input[type="text"], input[type="search"], input[type="email"], input[type="password"], input[type="tel"], input[type="number"], input:not([type])):not([data-pane] *) { border: 0 !important; border-radius: 999px !important; background-color: var(--pill) !important; box-shadow: none !important; color: var(--ink) !important; }
+html.pane-glass :is(textarea, select) { border: 0 !important; border-radius: calc(14px * var(--pane-round, 1)) !important; background-color: var(--pill) !important; box-shadow: none !important; color: var(--ink) !important; }
+html.pane-glass input:is([type="checkbox"], [type="radio"], [type="range"]) { accent-color: #f6f6fb; }
+html.pane-glass select option { background: var(--pane-solid); color: var(--ink); }
+html.pane-glass :is(input, textarea)::placeholder { color: rgba(246, 246, 251, .6) !important; }
+
+/* ---------- Things that open over the page ---------- */
+
+html.pane-glass :is(.newmodal_header_border, .newmodal_content_border) { padding: 0 !important; background: none !important; }
+html.pane-glass .newmodal { overflow: hidden; border-radius: calc(22px * var(--pane-round, 1)); background: var(--pane-solid) !important; box-shadow: var(--edge) !important; }
+html.pane-glass :is(.newmodal_header, .newmodal_content) { background: none !important; }
+html.pane-glass .newmodal_header .title_text { color: var(--ink) !important; text-transform: none !important; }
+html.pane-glass :is(.popup_block, .popup_block_new, .popup_body, .popup_menu) { border: 0 !important; border-radius: calc(14px * var(--pane-round, 1)) !important; }
+html.pane-glass .popup_body { overflow: hidden; background: var(--pane-solid) !important; box-shadow: var(--edge) !important; }
+html.pane-glass .popup_menu_item { border-radius: calc(9px * var(--pane-round, 1)); color: var(--ink) !important; }
+html.pane-glass .popup_menu_item:hover { background: var(--pill) !important; color: #fff !important; }
+
+/* ---------- Pictures Steam puts behind its pages ---------- */
+
+html.pane-glass:not(.pane-app) :is(.game_page_background, .page_background, .tag_browse_background, .discovery_queue_ctn, .home_ctn, .home_page_gutter, .pagecontent, #main, #mainContents, #mainContent, .flat_page) { background: none !important; box-shadow: none !important; }
+
+/* ---------- Capsules and lists ---------- */
+
+html.pane-glass :is(.store_capsule, .cluster_capsule, .sale_capsule, .newonsteam_headercap, .community_home_box, .small_cap, .salepreviewwidgets_StoreSaleItem) { overflow: hidden; border: 0 !important; border-radius: calc(16px * var(--pane-round, 1)) !important; box-shadow: none !important; }
+html.pane-glass .newonsteam_headercap { background: rgba(255, 255, 255, .1) !important; }
+html.pane-glass .home_tabs_row, html.pane-glass .store_horizontal_minislider_ctn { background: none !important; border: 0 !important; }
+html.pane-glass :is(.tab_item, .tab_row_item) { border-radius: calc(16px * var(--pane-round, 1)); overflow: hidden; }
+/* Steam's old home-made scroll bars */
+/* the bar under trailers and other rows: as thin as the page's own scroll bar, with room around it to grab */
+html.pane-glass .slider_ctn:not(.store_horizontal_minislider_ctn) { height: 16px !important; margin-top: 4px; background: none !important; }
+html.pane-glass .slider_ctn > :is(.slider_left, .slider_right) { display: none !important; }
+html.pane-glass .slider_ctn .slider { inset-inline: 0 !important; }
+html.pane-glass :is(.slider, .slider .slider_bg, [data-pane="rail"], [data-pane="rail-track"]) { height: 16px !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+html.pane-glass :is(.slider .handle, [data-pane="rail-handle"]) { height: 16px !important; border: 0 !important; background: none !important; box-shadow: none !important; }
+html.pane-glass :is(.slider .handle, [data-pane="rail-handle"])::after { content: ""; position: absolute; inset: 6px 0; border-radius: 999px; background: rgba(255, 255, 255, .24); transition: background-color .16s ease; }
+html.pane-glass :is(.slider .handle, [data-pane="rail-handle"]):is(:hover, :active)::after { background: rgba(255, 255, 255, .4); }
+html.pane-glass [data-pane="rail-arrow"] { display: none !important; }
+html.pane-glass :is([data-pane="rail"], [data-pane="rail-track"]) { border-radius: 0 !important; overflow: visible !important; }
+html.pane-glass [data-pane="rail"] { margin-inline: 12px !important; } /* clear of the rounded corners around it */
+html.pane-glass [data-pane="rail-strip"] > div { flex: none !important; border-radius: calc(12px * var(--pane-round, 1)) !important; overflow: hidden; }
+html.pane-glass [data-pane="rail-strip"] > div::after { inset: 0 !important; border-radius: inherit !important; }
+html.pane-glass [data-pane="rail-track"] { flex: 1 1 0 !important; margin: 0 !important; }
+html.pane-glass [data-pane="rail-handle"] { position: relative; cursor: pointer; }
+/* begin your queue */
+html.pane-glass .discovery_queue_overlay_message { width: max-content !important; min-width: 0 !important; height: auto; padding: 14px 30px !important; border-radius: 999px; background: var(--ink) !important; color: #17161f !important; font-size: 17px; font-weight: 600; line-height: 24px; text-shadow: none !important; }
+html.pane-glass .discovery_queue_overlay_message * { color: inherit !important; }
+html.pane-glass .discovery_queue_overlay_bg { background: none !important; clip-path: none !important; }
+html.pane-glass .discovery_queue_overlay_bg::before, html.pane-glass .discovery_queue_overlay_bg::after, html.pane-glass .discovery_queue_overlay_message::before, html.pane-glass .discovery_queue_overlay_message::after, html.pane-glass .discovery_queue_overlay_arrow { display: none !important; }
+
+/* ---------- What shows when you point at a game ---------- */
+
+html.pane-glass :is(#global_hover, .hover) .hover_box, html.pane-glass .hover_top, html.pane-glass .miniprofile_hover_inner { overflow: hidden; border: 0 !important; border-radius: calc(20px * var(--pane-round, 1)) !important; background: var(--pane-solid) !important; box-shadow: var(--edge) !important; color: var(--soft) !important; }
+html.pane-glass .hover :is(.hover_top, .hover_body, .hover_bottom, .hover_shadow, .content) { border: 0 !important; background: none !important; box-shadow: none !important; }
+html.pane-glass .hover :is(h4, .hover_title) { color: var(--ink) !important; }
+html.pane-glass .hover :is(div, span, p) { text-shadow: none !important; }
+html.pane-glass .hover :is(.hover_arrow_left, .hover_arrow_right, .shadow_ul, .shadow_top, .shadow_ur, .shadow_left, .shadow_right, .shadow_bl, .shadow_bottom, .shadow_br) { display: none !important; }
+html.pane-glass .hover :is(.screenshot, .hover_screenshots) { overflow: hidden; border-radius: calc(12px * var(--pane-round, 1)); }
+html.pane-glass .hover .app_tag { border-radius: 999px !important; background: var(--pill) !important; color: var(--ink) !important; }
+
+/* the little flag on a picture: in library, on wishlist */
+html.pane-glass .ds_flag { border-radius: 0 0 calc(10px * var(--pane-round, 1)) 0; background-color: rgba(22, 22, 29, .9) !important; color: var(--ink) !important; }
+
+/* ---------- Boxes that fold away ---------- */
+
+html.pane-glass .game_page_autocollapse_fade { background: none !important; }
+html.pane-glass .game_page_autocollapse_ctn.collapsed > .game_page_autocollapse { -webkit-mask-image: linear-gradient(#000 calc(100% - 100px), transparent); mask-image: linear-gradient(#000 calc(100% - 100px), transparent); }
+
+/* a list of choices that opens over the page */
+:is([data-pane-list], ._-1PRvvg35hk-) { background: var(--pane-solid, #1b1a1f) !important; border-radius: calc(13px * var(--pane-round, 1)) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13), 0 12px 32px rgba(0, 0, 0, .42) !important; overflow: hidden auto; }
+html.pane-glass select { border-radius: calc(12px * var(--pane-round, 1)) !important; }
+html.pane-glass .dselect_container button.trigger { border: 0 !important; border-radius: 999px !important; background: var(--pill) !important; color: var(--ink) !important; }
+html.pane-glass .dselect_container button.trigger:is(:hover, .activetrigger) { background: var(--pill-hover) !important; }
+
+/* ---------- From one page to the next (js/open.js) ----------
+   The last page stays in view, still, until the new one is dressed. Then js/open.js moves them. If it can't, this lets go by itself */
+@view-transition { navigation: auto; }
+::view-transition { background: var(--pane-solid, #15151c); }
+::view-transition-group(root), ::view-transition-image-pair(root), ::view-transition-group(pane-card), ::view-transition-image-pair(pane-card) { animation: none; }
+::view-transition-image-pair(root) { isolation: auto; }
+::view-transition-old(root) { mix-blend-mode: normal; animation: pane-wait-old 2.900s linear both; }
+::view-transition-new(root) { z-index: 1; mix-blend-mode: normal; animation: pane-wait-new 2.900s linear both; }
+::view-transition-group(pane-card) { z-index: 2; }
+::view-transition-old(pane-card) { mix-blend-mode: normal; animation: pane-wait-old 2.900s linear both; }
+html[data-pane-way="back"]::view-transition-old(root) { z-index: 2; }
+@keyframes pane-wait-old { 92% { opacity: 1; } to { opacity: 0; } }
+@keyframes pane-wait-new { from, 92% { opacity: 0; } to { opacity: 1; } }
+.pane-lift { position: fixed; inset: 0; z-index: 2147483600; pointer-events: none; }
+.pane-lift > i { position: absolute; inset: 0; background: rgba(9, 9, 14, .62); opacity: 0; }
+.pane-lift > b { position: absolute; overflow: hidden; border-radius: 14px; background: #1b1a21 center / cover no-repeat; box-shadow: 0 26px 70px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .16); view-transition-name: pane-card; }
+.pane-lift > b > s { position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, .2) 50%, transparent 70%); transform: translateX(-100%); animation: pane-sheen 1.300s ease-in-out .5s infinite; }
+@keyframes pane-sheen { to { transform: translateX(100%); } }

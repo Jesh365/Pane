@@ -1,0 +1,3 @@
+/* The store keeps Steam's own look. js/pages.js and js/web.js read this. */
+:root:root { --pane-shop: off; }
+html:not(.pane-on) > body { opacity: 1 !important; animation: none !important; }

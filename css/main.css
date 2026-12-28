@@ -1,0 +1,952 @@
+/* Pane — Steam's main window.
+   Steam's class names are scrambled, so each block says what it targets.
+   Written against Steam client build 11362878. */
+
+:root {
+  --pane-round: calc(var(--pane-round-percent, 100) / 100); /* "Corner roundness" in the settings */
+  --pane-ink: #f6f6fb;
+  --pane-soft: #d3d4dd;
+  --pane-base: #101015;
+  --pane-tint: rgba(98, 98, 112, .26);
+  --pane-tint-strong: rgba(34, 34, 42, .58); /* for glass that sits directly on artwork */
+  --pane-frost: blur(36px) saturate(135%) brightness(.56);
+  --pane-edge: inset 0 1px 0 rgba(255, 255, 255, .24), inset 0 0 0 1px rgba(255, 255, 255, .09), 0 14px 40px rgba(8, 8, 14, .28);
+  --pane-select: rgba(255, 255, 255, .17);
+  --pane-hover: rgba(255, 255, 255, .10);
+  --pane-gap: 10px;
+  --pane-bar: 52px;          /* height of the title bar */
+  --pane-dock-top: var(--pane-bar);
+  --pane-friends: var(--pane-friends-width, 224px);     /* width of the friends dock */
+  --pane-chat: 340px;        /* width of an open chat */
+  --pane-side: calc(var(--pane-friends) + var(--pane-gap) * 2); /* room kept free on the right */
+  --pane-chat-right: var(--pane-side);
+  --pane-cover-dim: .82;
+  --achievement-progress-bar-foreground: var(--pane-bars);
+  --achievement-progress-bar-background: rgba(255, 255, 255, .2);
+  /* darker at the top and under the two side panels, clear in the middle */
+  --pane-shade: linear-gradient(rgba(10, 10, 16, .5), transparent 110px),
+    linear-gradient(90deg, rgba(10, 10, 16, .62) min(300px, 26%), rgba(10, 10, 16, .5) min(700px, 40%), rgba(10, 10, 16, .10) 62%, rgba(10, 10, 16, .12) calc(100% - 420px), rgba(10, 10, 16, .58) calc(100% - 230px));
+  --pane-play: var(--pane-colour-1-play, #f6f6fb); /* the colours you can pick in the theme's settings */
+  --pane-on-play: #17161f;
+  --pane-bars: var(--pane-colour-2-bars, #f6f6fb);
+  --pane-art: none;          /* set by js/pane.js */
+  /* the panels at the sides are glass over a picture that's already soft, so they carry their own piece of it and nothing is blurred live */
+  --pane-panel: linear-gradient(var(--pane-tint), var(--pane-tint)), linear-gradient(rgba(14, 14, 20, .34), rgba(14, 14, 20, .34)), var(--pane-soft-art, none) 50% 25% / cover no-repeat fixed, var(--pane-solid, #1b1a21);
+  --pane-panel-frost: none;
+}
+
+/* words on the Play button turn dark or light, whichever reads better on the colour you picked */
+@supports (color: oklch(from red l c h)) { :root { --pane-on-play: oklch(from var(--pane-play) clamp(.2, (.62 - l) * 1000, 1) 0 h); } }
+
+/* ---------- Backdrop ---------- */
+
+/* window frame */
+.q3O-Z2poN58-, .q3O-Z2poN58-.yykO4xP2AMw- { border: 0 !important; background: var(--pane-base) !important; }
+/* thin blue line at the top of a focused window */
+.qDzIu8nyxQg- { display: none !important; }
+
+/* whole window: the soft backdrop, then the sharp artwork on Home and a game's page (js/pane.js) */
+.sVA9AvgOey4- { position: relative; isolation: isolate; overflow: hidden; overflow: clip; background: var(--pane-base-now, var(--pane-base)) !important; }
+.pane-stage, .pane-scene { position: absolute; inset: 0; pointer-events: none; }
+.pane-stage { z-index: -3; overflow: clip; contain: strict; }
+.pane-soft-art { position: absolute; inset: -100px; background: center / 240% auto no-repeat; }
+.pane-soft-art.live { filter: blur(max(60px, 5vw)) saturate(145%) brightness(.24); } /* only if the picture couldn't be read */
+.pane-sharp-art {
+  position: absolute; inset: 0 0 auto 0; height: max(620px, 52vh); overflow: hidden; opacity: 0;
+  -webkit-mask-image: linear-gradient(#000 40%, transparent); mask-image: linear-gradient(#000 40%, transparent);
+}
+.pane-sharp-art > i { position: absolute; inset: 0; background: 50% 25% / cover no-repeat; }
+.pane-sharp-art > i > :is(.pane-alive, .pane-film) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; } /* js/living.js */
+.pane-film { object-fit: cover; object-position: 50% 25%; opacity: 0; }
+.pane-foot { position: absolute; z-index: 1; overflow: clip; contain: strict; pointer-events: none; -webkit-mask-image: linear-gradient(transparent, rgba(0, 0, 0, .7) 62%, #000 94%); mask-image: linear-gradient(transparent, rgba(0, 0, 0, .7) 62%, #000 94%); }
+.pane-foot[hidden] { display: none; }
+.pane-foot { transition: opacity .25s ease; }
+.pane-foot.end { opacity: 0; } /* the end of the page: nothing's cut off, so nothing's hidden */
+.pane-foot > div { position: absolute; background: var(--pane-base-now, var(--pane-base)); }
+html[data-pane-slide] .pane-foot { view-transition-name: pane-foot; }
+html[data-pane-slide]::view-transition-group(pane-foot) { animation: none; }
+.pane-sharp-art::after { content: ""; position: absolute; inset: 0; background: var(--pane-shade); }
+/* game pages: lighter behind the logo, because many logos are black */
+html[data-pane-view="game"] { --pane-shade: linear-gradient(rgba(10, 10, 16, .5), transparent 110px),
+  linear-gradient(90deg, rgba(10, 10, 16, .62) 280px, rgba(10, 10, 16, .26) 460px, rgba(10, 10, 16, .10) 60%, rgba(10, 10, 16, .12) calc(100% - 420px), rgba(10, 10, 16, .58) calc(100% - 230px)); }
+html:is([data-pane-view="home"], [data-pane-view="game"]) .pane-scene[data-empty=""] .pane-sharp-art { opacity: 1; }
+/* the last game's logo, on its way out */
+.pane-leaving { position: absolute; z-index: 1; object-fit: contain; pointer-events: none; }
+
+/* back and forward: the new page slides over the old one, which moves aside a little (js/pane.js) */
+html[data-pane-slide]::view-transition-group(root), html[data-pane-slide]::view-transition-image-pair(root) { animation: none; }
+html[data-pane-slide]::view-transition-old(root) { display: none; }
+html[data-pane-slide]::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+html[data-pane-slide]::view-transition-group(pane-page) { animation: none; overflow: clip; }
+html[data-pane-slide]::view-transition-image-pair(pane-page) { isolation: auto; }
+html[data-pane-slide="on"]::view-transition-old(pane-page) { mix-blend-mode: normal; animation: pane-aside .46s cubic-bezier(.3, .7, .1, 1) both; }
+html[data-pane-slide="on"]::view-transition-new(pane-page) { mix-blend-mode: normal; animation: pane-in-right .46s cubic-bezier(.3, .7, .1, 1) both; }
+html[data-pane-slide="back"]::view-transition-old(pane-page) { mix-blend-mode: normal; z-index: 1; animation: pane-in-right .46s cubic-bezier(.3, .7, .1, 1) both reverse; animation-timing-function: cubic-bezier(.9, 0, .7, .3); }
+html[data-pane-slide="back"]::view-transition-new(pane-page) { mix-blend-mode: normal; animation: pane-aside .46s cubic-bezier(.9, 0, .7, .3) both reverse; }
+@keyframes pane-in-right { from { transform: translate3d(100%, 0, 0); } }
+@keyframes pane-aside { to { transform: translate3d(-26%, 0, 0); opacity: 0; } }
+
+/* ---------- Title bar and menu pill ---------- */
+
+.d6lC1DgobB8- { position: relative; background: none !important; box-shadow: none !important; }
+.oLRWSnXHl10- { height: var(--pane-bar) !important; align-items: center; }
+.oLRWSnXHl10- > .wea-05Lcymo-, .oLRWSnXHl10- > .vhl-71y9Fbg- { margin-top: 0 !important; }
+.oLRWSnXHl10- > .wea-05Lcymo- { margin-left: 8px; }
+.lTKivHuJlDM- { margin: 0 6px 0 0 !important; }
+.ytSNyYnMij4- { color: var(--pane-soft) !important; }
+.ytSNyYnMij4-:hover { color: var(--pane-ink) !important; }
+/* account, notification and other title bar buttons */
+.g6Q-3IUe2mE-, .alU3I0pZ40g-, .cxrjffWWxAE-, .ziPcljHzxAg-, .NrXJnE7n0oc-:not(.EsVz4cR6b1w-), .VqBHOVNze5M- { background: var(--pane-hover) !important; border-radius: 999px !important; color: var(--pane-ink) !important; }
+.g6Q-3IUe2mE-:hover, .alU3I0pZ40g-:hover, .cxrjffWWxAE-:hover, .ziPcljHzxAg-:hover, .NrXJnE7n0oc-:not(.EsVz4cR6b1w-):hover, .VqBHOVNze5M-:hover { background: var(--pane-select) !important; }
+
+/* unread notifications keep one quiet highlight */
+.NrXJnE7n0oc-.EsVz4cR6b1w- { background: var(--pane-ink) !important; color: #17161f !important; border-radius: 999px !important; }
+.VqBHOVNze5M- { overflow: hidden; }
+.VqBHOVNze5M- img { border-radius: 50%; }
+
+/* Big Picture and VR buttons: Steam pins these icons 10px from the top for its own shorter bar */
+._-7-qiduVay0-, .W0GGATzCRKQ- { box-sizing: border-box; width: 40px !important; height: 24px !important; min-height: 24px !important; margin-right: 8px; background: var(--pane-hover) !important; border-radius: 999px !important; color: var(--pane-ink) !important; }
+._-7-qiduVay0-:hover, .W0GGATzCRKQ-:hover { background: var(--pane-select) !important; }
+._-7-qiduVay0- .JWXZwNncFjE-, .W0GGATzCRKQ- .JWXZwNncFjE- { position: static !important; top: auto !important; width: 14px !important; height: 14px !important; padding: 0 !important; color: var(--pane-ink) !important; }
+
+/* window buttons: in the usual Windows order, as circles with the symbol inside */
+.oLRWSnXHl10- ._4YWFTMJvaL0- { flex: 0 0 auto !important; align-self: stretch; margin: 0; -webkit-app-region: no-drag; cursor: default; }
+._4YWFTMJvaL0- .title-area { position: static !important; display: flex; height: 100% !important; min-height: 0; padding: 0 !important; margin: 0 !important; }
+._4YWFTMJvaL0- .title-bar-actions { display: flex; flex-direction: row-reverse !important; align-items: center !important; gap: 8px; height: 100% !important; max-height: none !important; padding: 0 14px 0 12px !important; margin: 0 !important; }
+._4YWFTMJvaL0- .title-area-children, ._4YWFTMJvaL0- .title-area-highlight { display: none; }
+._4YWFTMJvaL0- .windowControlButton {
+  position: relative; width: 24px !important; height: 24px !important; margin: 0 !important; border-radius: 50% !important;
+  background: var(--pane-button, var(--pane-hover)) !important; color: var(--pane-button-ink, var(--pane-ink)); transition: background .12s ease !important;
+}
+/* you can click anywhere around the circle, right into the corner of the window */
+._4YWFTMJvaL0- .windowControlButton::after { content: ""; position: absolute; inset: -14px -4px; }
+._4YWFTMJvaL0- .closeButton::after { right: -14px; }
+._4YWFTMJvaL0- .windowControlButton svg { display: none !important; }
+._4YWFTMJvaL0- .windowControlButton .title-area-icon-inner { flex: none; width: 10px !important; height: 10px !important; background: currentColor !important; -webkit-mask: var(--pane-glyph) center / 10px 10px no-repeat; mask: var(--pane-glyph) center / 10px 10px no-repeat; }
+._4YWFTMJvaL0- .minimizeButton { --pane-lit: #f7c64f; --pane-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.300' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.200 5h7.600'/%3E%3C/g%3E%3C/svg%3E"); }
+._4YWFTMJvaL0- .maximizeButton { --pane-lit: #55cf6a; --pane-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.300' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='1.300' y='1.300' width='7.400' height='7.400' rx='1.800'/%3E%3C/g%3E%3C/svg%3E"); }
+._4YWFTMJvaL0- .restoreButton { --pane-lit: #55cf6a; --pane-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.300' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='.8' y='3' width='6.200' height='6.200' rx='1.500'/%3E%3Cpath d='M3.400.8h3.800a2 2 0 0 1 2 2v3.800'/%3E%3C/g%3E%3C/svg%3E"); }
+._4YWFTMJvaL0- .closeButton { --pane-lit: #ff6b62; --pane-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.300' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1.700 1.700l6.600 6.600M8.300 1.700l-6.600 6.600'/%3E%3C/g%3E%3C/svg%3E"); }
+._4YWFTMJvaL0- .windowControlButton:hover { background: var(--pane-lit) !important; color: #17161f; }
+._4YWFTMJvaL0- .windowControlButton:active { background: var(--pane-lit) !important; filter: brightness(.82); }
+
+/* Store / Library / Community / you */
+.AvYYV-KXj-0- {
+  position: absolute; top: 6px; left: 50%; transform: translateX(-50%); z-index: 5;
+  height: 40px !important; min-height: 0 !important; padding: 4px !important; box-sizing: border-box;
+  border-radius: 999px; background: var(--pane-tint-strong); backdrop-filter: var(--pane-frost); box-shadow: var(--pane-edge);
+}
+.TeJUR2Ktcfk- { width: auto !important; gap: 2px; }
+.qMSrq2IijdQ- { width: 12px !important; min-width: 12px !important; height: 12px !important; min-height: 12px !important; padding: 0 6px !important; color: var(--pane-soft) !important; }
+.qMSrq2IijdQ-:first-child { padding-left: 12px !important; }
+.qMSrq2IijdQ-.bCgE577BMXA- { opacity: .35; }
+._9i6wly5eFP8- {
+  display: flex; align-items: center; height: 32px !important; box-sizing: border-box; padding: 0 16px !important; border-radius: 999px;
+  text-transform: none !important; font-size: 13px !important; font-weight: 500 !important; white-space: nowrap;
+}
+._9i6wly5eFP8- ._7Ncqx72nJZs- { color: var(--pane-soft) !important; text-shadow: none !important; font-weight: 500 !important; line-height: 32px; }
+._9i6wly5eFP8-:hover ._7Ncqx72nJZs- { color: var(--pane-ink) !important; }
+._9i6wly5eFP8-._1CKlUMeUypQ- { background: var(--pane-select); }
+._9i6wly5eFP8-._1CKlUMeUypQ- ._7Ncqx72nJZs- { color: var(--pane-ink) !important; }
+._9i6wly5eFP8-._1CKlUMeUypQ- ._7Ncqx72nJZs-::after { display: none !important; }
+/* Settings and Millennium, after your name */
+.pane-tab {
+  display: flex; align-items: center; height: 32px; box-sizing: border-box; padding: 0 16px; border: 0; border-radius: 999px; background: none; -webkit-app-region: no-drag;
+  font-family: inherit; font-size: 13px; font-weight: 500; line-height: 32px; white-space: nowrap; color: var(--pane-soft); cursor: pointer; transition: color .2s ease;
+}
+.pane-tab:hover, .pane-tab.on { color: var(--pane-ink); }
+.pane-tab:active > * { scale: .94; }
+.pane-tab:focus-visible { outline: 2px solid rgba(255, 255, 255, .7); outline-offset: -2px; }
+.pane-tab.pane-tab-steam { margin-left: 13px; position: relative; }
+.pane-tab.pane-tab-steam::before { content: ""; position: absolute; left: -8px; top: 9px; width: 1px; height: 14px; background: rgba(255, 255, 255, .24); }
+.pane-tab > * { transition: scale .2s ease, rotate .5s var(--pane-spring); }
+.pane-tab svg { display: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.700; stroke-linecap: round; stroke-linejoin: round; }
+.pane-tab-steam:hover svg { rotate: 60deg; }
+.TeJUR2Ktcfk-.pane-tab-on ._9i6wly5eFP8-._1CKlUMeUypQ- { background: none; }
+.TeJUR2Ktcfk-.pane-tab-on ._9i6wly5eFP8-._1CKlUMeUypQ- ._7Ncqx72nJZs- { color: var(--pane-soft) !important; }
+/* the real ones (js/tabs.js) */
+.pane-tab-line { flex: none; width: 1px; height: 14px; margin: 0 6px 0 4px; background: rgba(255, 255, 255, .24); }
+.pane-tab-label { display: flex; align-items: center; height: 100%; }
+.pane-tab-label svg { display: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.700; stroke-linecap: round; stroke-linejoin: round; }
+html[data-pane-tabs="icons"] .pane-tab-label svg { display: block; }
+html[data-pane-tabs="icons"] .pane-tab-label > span { display: none; }
+html[data-pane-tabs="off"] :is(.pane-tab-line, .TeJUR2Ktcfk- > div:has(.pane-tab-label)) { display: none; }
+/* pointing at a tab lights it, as in the game list */
+:root { --pane-hover: rgba(255, 255, 255, .1); }
+._9i6wly5eFP8-:not(._1CKlUMeUypQ-):hover, ._9i6wly5eFP8-.\_--XFGHAJq5c-:not(._1CKlUMeUypQ-), .pane-tab:not(.on):hover { background: var(--pane-hover); }
+._9i6wly5eFP8-, .pane-tab { transition: background-color .2s ease, color .2s ease; }
+html[data-pane-tabs="icons"] .pane-tab { padding: 0 9px; }
+html[data-pane-tabs="icons"] .pane-tab svg { display: block; }
+html[data-pane-tabs="icons"] .pane-tab span { display: none; }
+html[data-pane-tabs="off"] .pane-tab { display: none; }
+@media (max-width: 1480px) { /* no room for the names beside the menus */
+  .pane-tab { padding: 0 9px; }
+  .pane-tab svg { display: block; }
+  .pane-tab span, .pane-tab-label > span { display: none; }
+  .pane-tab-label svg { display: block; }
+}
+/* narrow windows: the pill gets its own row so it never covers the menus */
+/* Small Mode and very narrow windows: the games come first. Friends are in their own window from the Friends menu */
+@media (max-width: 700px) {
+  :root:root { --pane-side: 0px; --pane-chat-right: 0px; }
+  .pane-friends, .pane-chat { display: none !important; }
+}
+@media (max-width: 1240px) {
+  :root { --pane-dock-top: calc(var(--pane-bar) + 48px); }
+  .AvYYV-KXj-0- { position: relative; top: 0; left: 0; transform: none; margin: 0 auto 8px; width: max-content; }
+}
+
+/* ---------- Layout ---------- */
+
+/* everything under the title bar makes room for the friends dock */
+.XE0-5ReyAJc-, .DzHIT5Uwdts- { margin-right: var(--pane-side); }
+.XE0-5ReyAJc- { overflow: clip !important; } /* with hidden, Steam could scroll it a little, and cut the top off */
+/* a chat opens between the page and the friends list, and the page moves over for it */
+html[data-pane-chat] { --pane-side: calc(var(--pane-friends) + var(--pane-chat) + var(--pane-gap) * 3); --pane-chat-right: calc(var(--pane-friends) + var(--pane-gap) * 2); }
+/* smaller windows: the chat takes the friends list's place until you close it */
+@media (max-width: 1400px) {
+  html[data-pane-chat] { --pane-side: calc(var(--pane-chat) + var(--pane-gap) * 2); --pane-chat-right: var(--pane-gap); }
+  html[data-pane-chat] .pane-friends { display: none; }
+}
+.HlxcAb-IEBU- ._1vRnipgcEJM- { display: none !important; }
+.vkanknXlxnc- ::-webkit-scrollbar-thumb { background-color: rgba(255, 255, 255, .22); border-radius: 999px; }
+
+/* bottom bar: add game, downloads */
+._--1xTZwIX4E- { background: none !important; box-shadow: none !important; flex-basis: 40px !important; padding: 0 20px !important; }
+
+.HlivdmRReCw- .XdrecRFvT7Y-, .sefPSwJDinI-, .QrVkgXNtTlA- { color: var(--pane-soft) !important; }
+.HlivdmRReCw- .zxdpjCqJYFQ-, .sefPSwJDinI- .zxdpjCqJYFQ- { color: var(--pane-soft) !important; }
+/* its Friends & Chat button repeats the dock */
+.h6ztqgqtW-M- { visibility: hidden; }
+
+/* store and community address bar */
+.AG1LMhd36Ls- ._2qaCGzBcyVI- { background: none !important; box-shadow: none !important; padding: 0 20px 6px !important; }
+.AG1LMhd36Ls- ._2qaCGzBcyVI- .Sp7UnemH-R4- { color: var(--pane-soft) !important; }
+
+/* ---------- Game list ---------- */
+
+.uht8-6ZJUF0- {
+  margin: 0 0 4px var(--pane-gap); border-radius: calc(22px * var(--pane-round, 1)); overflow: hidden;
+  background: var(--pane-panel); backdrop-filter: var(--pane-panel-frost); box-shadow: var(--pane-edge);
+}
+.jsz9DAW75D8- { background: none !important; padding: 8px 6px 0; box-sizing: border-box; }
+.OMX-rn-oGME- { background: none !important; box-shadow: none !important; }
+/* Home and Collections buttons */
+.B9s47JCLQwQ- { background: none !important; border-radius: calc(11px * var(--pane-round, 1)) !important; color: var(--pane-soft) !important; }
+.B9s47JCLQwQ-:hover { background: var(--pane-hover) !important; }
+.B9s47JCLQwQ-.BEV02P-kgMM- { background: var(--pane-select) !important; }
+.B9s47JCLQwQ- .ABwOYJ-0s1c- { display: none; }
+/* filter dropdown and search */
+._74kpZ34FrZw- .RcfQhG7l5pc- { background: none !important; color: var(--pane-soft) !important; }
+._74kpZ34FrZw- .OT8NIKOfVaM- { display: none !important; }
+.jMO7czlJARs- { background: rgba(255, 255, 255, .12) !important; border-radius: calc(11px * var(--pane-round, 1)) !important; }
+.jMO7czlJARs- .CZ3RkTDychM-, .jMO7czlJARs- ._8ZSRipsriuk- { background: none !important; }
+.jMO7czlJARs- .CZ3RkTDychM- .IDNIJdmY7hk- svg path { fill: var(--pane-soft); }
+.jMO7czlJARs- .S-tynbigxQA- { color: var(--pane-soft); }
+.jMO7czlJARs- .S-tynbigxQA- input { background-color: transparent !important; color: var(--pane-ink) !important; border-radius: calc(11px * var(--pane-round, 1)) !important; border: 0 !important; box-shadow: none !important; }
+/* collection headings, then the selected game */
+.MSDmMwRUhl8- { background: none !important; border-color: transparent !important; color: var(--pane-soft) !important; border-radius: calc(10px * var(--pane-round, 1)) !important; }
+.MSDmMwRUhl8-:hover { background: var(--pane-hover) !important; }
+.ODPRTCMa5g0-.-RwMs73Mz64-, .ODPRTCMa5g0- .-RwMs73Mz64- { background: var(--pane-select) !important; box-shadow: none !important; border-radius: calc(10px * var(--pane-round, 1)) !important; }
+.ODPRTCMa5g0-.-RwMs73Mz64- :hover, .ODPRTCMa5g0- .-RwMs73Mz64- :hover { background: none !important; }
+.-RwMs73Mz64- { border-radius: calc(10px * var(--pane-round, 1)) !important; }
+/* names of games that aren't installed: quieter, still readable */
+.uht8-6ZJUF0- .-RwMs73Mz64- { color: #c3c5d6; }
+/* the drag handle between list and page */
+.O6-bj2KvXcU- { background: none !important; width: 10px !important; min-width: 10px !important; }
+
+/* ---------- Library home ---------- */
+
+._5vCM-W9orgY-, .Ts7QPz3pNsA-, ._4jbG0oe2QO4-, .-Jz-lDb1AVM- { background: none !important; }
+.Ts7QPz3pNsA- { border-top: 0 !important; }
+
+/* What's New, its big "major update" takeover, and the promo that can replace it */
+html[data-pane-off~="whatsnew"] :is(.txLryFC2Jig-, .b13AXH0MqyI-, .uMShbdKzXGk-), html:not([data-pane-off]) :is(.txLryFC2Jig-, .b13AXH0MqyI-, .uMShbdKzXGk-) { display: none !important; }
+
+/* last played game: name, Play, when (built by js/pane.js) */
+.pane-home { padding: 96px 22px 34px; display: flex; flex-direction: column; align-items: flex-start; gap: 18px; }
+.pane-home[hidden] { display: none; }
+.pane-home h1 { margin: 0; color: var(--pane-ink); font-size: 44px; line-height: 50px; font-weight: 700; letter-spacing: -.02em; max-width: 90%; }
+.pane-home div { display: flex; align-items: center; gap: 18px; color: var(--pane-soft); font-size: 13px; }
+.pane-home button { border: 0; border-radius: 999px; padding: 12px 36px; background: var(--pane-play); color: var(--pane-on-play); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; }
+.pane-home button:hover { filter: brightness(1.1); }
+.pane-home button:focus-visible, .pane-friends :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+/* sort menus */
+.vkanknXlxnc- .DialogDropDown { background: none !important; }
+.vkanknXlxnc- .DialogDropDown:hover { background: var(--pane-hover) !important; border-radius: 999px !important; }
+/* post-game summary heading */
+._1ZDATBOMXwQ- { text-transform: none !important; letter-spacing: 0 !important; }
+
+/* the sort box beside All Games: one pill instead of two square halves */
+.vkanknXlxnc- .O5lPglDeCIk- ._DialogInputContainer.DialogDropDown, .vkanknXlxnc- .RyboHMgwn9g- ._DialogInputContainer.DialogDropDown { align-items: center; gap: 2px; padding: 0 !important; border-radius: 999px !important; background: rgba(255, 255, 255, .14) !important; box-shadow: none !important; color: var(--pane-ink); overflow: hidden; }
+.vkanknXlxnc- .O5lPglDeCIk- ._DialogInputContainer.DialogDropDown:hover, .vkanknXlxnc- .RyboHMgwn9g- ._DialogInputContainer.DialogDropDown:hover { background: rgba(255, 255, 255, .22) !important; }
+.vkanknXlxnc- :is(.O5lPglDeCIk-, .RyboHMgwn9g-) ._DialogInputContainer .DialogDropDown_CurrentDisplay { background: none !important; padding: 5px 4px 5px 14px !important; line-height: 18px; }
+.vkanknXlxnc- :is(.O5lPglDeCIk-, .RyboHMgwn9g-) ._DialogInputContainer .DialogDropDown_Arrow { display: flex; background: none !important; padding: 0 12px 0 0 !important; width: 24px; height: auto; }
+.vkanknXlxnc- :is(.O5lPglDeCIk-, .RyboHMgwn9g-) ._DialogInputContainer .DialogDropDown_Arrow svg { fill: var(--pane-soft); }
+.O5lPglDeCIk- { align-items: center; }
+.O5lPglDeCIk- .k1lnPXZhBOg- { margin-top: 0; text-transform: none; letter-spacing: 0; font-weight: 400; color: var(--pane-soft); }
+
+/* ---------- Covers ---------- */
+
+/* Play, Install, Pause on a cover: a round button like Play, not a square */
+.syOmqQrP1-0-:not(.Ni0MM7BhFMA-, ._6wRiyWqRVZw-, .y6YfaKU7T6s-) { border-radius: 50% !important; background: var(--pane-ink) !important; box-shadow: 0 4px 14px rgba(8, 8, 14, .4) !important; }
+.syOmqQrP1-0-:not(.Ni0MM7BhFMA-, ._6wRiyWqRVZw-, .y6YfaKU7T6s-):hover { background: #fff !important; }
+.syOmqQrP1-0-:not(.Ni0MM7BhFMA-, ._6wRiyWqRVZw-, .y6YfaKU7T6s-)::after { border-radius: 50% !important; border-color: transparent !important; }
+.syOmqQrP1-0-:not(.Ni0MM7BhFMA-, ._6wRiyWqRVZw-, .y6YfaKU7T6s-) svg { filter: brightness(0); } /* Steam draws these icons in white or pale blue */
+.syOmqQrP1-0-.Ni0MM7BhFMA- { border-radius: 50% !important; }
+
+/* a filter on every cover costs a lot while you scroll, so a thin dark sheet dims them instead */
+._8yMpZzQWXLQ-._8yMpZzQWXLQ- { border: 0 !important; border-radius: calc(14px * var(--pane-round, 1)) !important; filter: none !important; transform-style: flat; transition: transform .25s ease, box-shadow .25s ease !important; }
+.gk1GWMw9Zas- ._8yMpZzQWXLQ-::before { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: inherit; background: #0c0c12; opacity: calc(1 - var(--pane-cover-dim)); pointer-events: none; transition: opacity .25s ease; }
+.gk1GWMw9Zas-:hover ._8yMpZzQWXLQ-::before { opacity: 0; }
+.gk1GWMw9Zas- ._8yMpZzQWXLQ-:hover:not(.LhH5J207YUM-), .gk1GWMw9Zas- ._8yMpZzQWXLQ-:has(~ .etfNssUOoWY-:hover):not(.LhH5J207YUM-) {
+  transform: translateY(-3px) rotateX(3deg) translateZ(12px) !important;
+  box-shadow: 0 16px 46px rgba(190, 180, 255, .34), 0 0 0 1px rgba(255, 255, 255, .28) !important;
+}
+/* the diagonal shine */
+.v5XBFr0lxVs- { display: none !important; }
+
+/* ---------- Game page ---------- */
+
+.shMQ9aPAAXY- { background: none !important; }
+.Rj-AgYx4Awo- .PbWfCuawz0Q-, .e7kJUePEtDg- .HXrEg6CEJKI-, .D9tzc6towgs- { background: none !important; }
+
+/* Play bar: one floating glass capsule */
+.Aq5NYlWgszU- { padding: 0 20px; }
+.nXL8r1X8zLo-, .Lh7dHPO6x9M- .nXL8r1X8zLo- {
+  margin: 14px 0 8px !important; padding: 0 !important; height: auto !important; border-radius: calc(26px * var(--pane-round, 1));
+  background: var(--pane-tint-strong) !important; backdrop-filter: var(--pane-frost) !important; box-shadow: var(--pane-edge) !important;
+}
+.gQL2XzFZqMo- { padding: 10px 14px 10px 10px !important; }
+/* Play / Install / Update */
+.ucMtLnTJ6s4-, .ylRSLFomuFU- > .ucMtLnTJ6s4- { background: var(--pane-play) !important; color: var(--pane-on-play) !important; border-radius: calc(17px * var(--pane-round, 1)) !important; }
+.ucMtLnTJ6s4-:hover { filter: brightness(1.1); }
+.ucMtLnTJ6s4- svg { fill: var(--pane-on-play) !important; color: var(--pane-on-play) !important; }
+.ucMtLnTJ6s4-.HAmKIz4fv-I- svg :is(path, line, polygon, polyline) { fill: var(--pane-on-play) !important; stroke: var(--pane-on-play) !important; }
+/* Steam paints the word itself white, so it needs its own rule */
+.ucMtLnTJ6s4- .YlC8r-Sh-6g- { color: var(--pane-on-play) !important; font-weight: 600 !important; letter-spacing: 0 !important; text-transform: none !important; font-size: 17px !important; }
+._8cNcWBbOI1g- > .ucMtLnTJ6s4- .YlC8r-Sh-6g- { color: var(--pane-soft) !important; }
+._8cNcWBbOI1g- > .ucMtLnTJ6s4- { background: rgba(255, 255, 255, .22) !important; color: var(--pane-soft) !important; }
+/* stat labels: no shouting */
+.uTs6uvkNsJc- { text-transform: none !important; letter-spacing: 0 !important; font-size: 13px !important; color: var(--pane-soft) !important; }
+
+/* small achievement bar beside Play */
+.WIWglS74Z0M- { background: rgba(255, 255, 255, .2) !important; border-radius: 999px !important; overflow: hidden; }
+.kEXFYX9Rzf8- { background: var(--pane-bars) !important; border-radius: 999px !important; }
+
+/* and their values */
+._2a1N51LfkC0-, .-VCaHeSjjEY- ._4EzdSLE1Rtk- { color: var(--pane-ink) !important; font-weight: 600; }
+/* the window already shows this game's art, edge to edge, so Steam's cropped copy goes; the logo stays */
+html[data-pane-view="game"] .i9KcRmbfbvg- .oAbYPcN6xMk- { opacity: 0 !important; }
+/* how tall the artwork is: "Artwork height" in the settings. The page starts lower to make room for it */
+html[data-pane-view="game"] { --pane-hero: max(240px, var(--pane-art-height, 54) * 1vh); }
+html[data-pane-view="game"] .pane-sharp-art { height: calc(var(--pane-bar) + var(--pane-hero) + 150px);
+  -webkit-mask-image: linear-gradient(#000 58%, transparent); mask-image: linear-gradient(#000 58%, transparent); }
+html[data-pane-view="game"] .i9KcRmbfbvg-.i9KcRmbfbvg- { height: var(--pane-hero) !important; max-height: none; }
+html[data-pane-view="game"] .rzNYjeGJ-u8- { max-height: none; }
+/* the game's logo: "Logo size". It grows from the corner Steam pins it to */
+html[data-pane-view="game"] .MDlRNe2WCnA- { scale: var(--pane-logo-size, 65%); transform-origin: 0 100%; }
+.RDOYLMLdjVY- .MDlRNe2WCnA- { transform-origin: 0 0 !important; }
+.-gpYK65-PO8- .MDlRNe2WCnA- { transform-origin: 50% 0 !important; }
+._1tt49wVUYGo- .MDlRNe2WCnA- { transform-origin: 50% 50% !important; }
+.lc-HOHVK5w8- .MDlRNe2WCnA- { transform-origin: 50% 100% !important; }
+/* the Player Count plugin sometimes adds itself several times */
+#playercount-badge ~ #playercount-badge { display: none !important; }
+
+/* Store Page, DLC, Community Hub... : plain links, no box */
+.dK5e9X-GnA8- > div, .BkYwzsc5k-w- { background: none !important; border: 0 !important; border-image: none !important; box-shadow: none !important; }
+.BkYwzsc5k-w- ._3SZtknmYAk4- .ZoCZEWLduxk- { color: var(--pane-soft) !important; }
+.BkYwzsc5k-w- ._3SZtknmYAk4-:hover .ZoCZEWLduxk- { color: var(--pane-ink) !important; }
+
+/* Steam gives each link a fixed spot, which leaves holes when some are switched off: let them follow one another */
+.dK5e9X-GnA8- ._7f4Zwi0wQiQ- { display: flex; flex-wrap: wrap; height: auto !important; }
+._7f4Zwi0wQiQ- > .uvXRQ054wNo- { position: static !important; flex: none; opacity: 1 !important; pointer-events: auto !important; z-index: auto !important; }
+._7f4Zwi0wQiQ- > .pane-link { order: 1; }
+.dK5e9X-GnA8- .bmNe8VVYDpk- { display: none !important; } /* the "more" button: everything fits now */
+.dK5e9X-GnA8-:not(:has(.uvXRQ054wNo-)) { display: none; }
+.pane-link :focus-visible { outline: 2px solid var(--pane-ink); outline-offset: 2px; border-radius: calc(8px * var(--pane-round, 1)); }
+.pane-size { order: 1; cursor: pointer; }
+/* nothing left on the right: the rest takes the whole width */
+html[data-pane-wide] .LcjeGTqjtIs- { display: none; }
+html[data-pane-wide] .e7kJUePEtDg- .kfyQ13Ys17s-.B7iAnfBp1sw- { width: 100%; }
+
+/* the strip those links sit in, and small square pictures */
+.EbDIB4Z1fD4-.zWuReAvfrRg-.zWuReAvfrRg-:has(._7f4Zwi0wQiQ-) { background: none !important; }
+.dc7pWlMQLmU-, .Ii1w0bG4Pcc- { overflow: hidden; border-radius: calc(10px * var(--pane-round, 1)) !important; box-shadow: none !important; }
+.CK7wluN09Eo- { box-shadow: none !important; }
+
+/* cards below the Play bar: one soft sheet each, no borders or gradients */
+.mfVnvBmTnpI-, .ZuNCnLlCLBQ-, .mODD0iSWLEQ-, .LnDxTD6L7vw-, .cxuA3O9vbSY-, .DbB4rbriJos-, ._1JDD6aSSwCc-, .rQI6dgbsOYs-, .I355rTI5QnM-, ._79OZ6noNYFA-,
+.EbDIB4Z1fD4-.zWuReAvfrRg-, .gD19oc1L2Rg- .jxUdB556VLE- {
+  background: rgba(16, 16, 22, .42) !important; border: 0 !important; border-image: none !important; border-radius: calc(18px * var(--pane-round, 1)) !important; box-shadow: none !important;
+}
+.mfVnvBmTnpI-:hover, .ZuNCnLlCLBQ-:hover, .LnDxTD6L7vw-:hover { background: rgba(38, 38, 46, .5) !important; }
+.xHIANR30EtQ-, .gKxbRyrbiIU-, .uk8iAn5JlA8- { background: rgba(255, 255, 255, .08) !important; border-radius: calc(14px * var(--pane-round, 1)) !important; box-shadow: none !important; }
+.oytzmF3i0Lw-.xwmf9aBaSrg-, .LVCsRcoYNco-.xwmf9aBaSrg- { background: rgba(255, 255, 255, .08) !important; border-radius: calc(14px * var(--pane-round, 1)); }
+.NDFizXyzUmY-, ._4kRDxEI2EMY- { background: none !important; }
+/* "Featured" news: same card as the rest, with a quiet label */
+.gD19oc1L2Rg-.G-ZtQEPcmLk- { background: rgba(16, 16, 22, .42) !important; border: 0 !important; border-image: none !important; border-radius: calc(18px * var(--pane-round, 1)) !important; overflow: hidden; }
+.gD19oc1L2Rg- .jOrR968-SXs- { background: none !important; color: var(--pane-soft) !important; text-transform: none !important; letter-spacing: 0 !important; font-size: 13px !important; font-weight: 600; }
+._79OZ6noNYFA-:after { display: none !important; }
+/* achievement progress: white like the rest, not blue */
+.HIX9b7ATPfU- { background-color: rgba(255, 255, 255, .2) !important; }
+.HIX9b7ATPfU-::after, .tfw018uk03s-:not(.hXL2ZHBC9Qs-) { background-color: var(--pane-bars) !important; }
+/* section titles */
+.J9iRIXU-3xs- .k7-xXCBPQ8Q- .r7USUewSIT8- { text-transform: none !important; letter-spacing: 0 !important; font-size: 15px !important; font-weight: 600 !important; color: var(--pane-ink); }
+.dAbleiHmMlo- { text-transform: none !important; letter-spacing: 0 !important; color: var(--pane-ink) !important; font-size: 15px !important; font-weight: 600; }
+/* "say something about this game" */
+.oFIS05jaupg- ._3hcvNUmPUSU-, ._31h-2bjAFrs- { background: rgba(255, 255, 255, .1) !important; border-radius: 999px !important; color: var(--pane-ink) !important; }
+
+/* Scroll to top: a small glass pill */
+.e8-rf3Iuvpw- { height: 44px !important; padding-top: 0 !important; color: var(--pane-ink) !important; }
+.e8-rf3Iuvpw- div { background: var(--pane-solid, #211f27) !important; border-radius: 999px !important; padding: 8px 20px !important; text-transform: none !important; letter-spacing: 0 !important; box-shadow: var(--pane-edge) !important; }
+.e8-rf3Iuvpw-:hover.ceAsvWIygUQ- { filter: none !important; }
+
+/* ---------- Collections ---------- */
+
+.v-FPNUwrkrc-, .igzPFeZk-3g- { background: none !important; }
+.wtOWS2NgsTY- { background: rgba(255, 255, 255, .09) !important; border-radius: calc(16px * var(--pane-round, 1)) !important; }
+.wtOWS2NgsTY-:hover { background: rgba(255, 255, 255, .17) !important; }
+
+/* ---------- Downloads ---------- */
+
+/* the speed graph blends a solid blue-black block into the page; without the blend and block only the bars remain */
+.a6xH5atXYKg- { mix-blend-mode: normal !important; }
+.a6xH5atXYKg- .pJE-cV6Xarc- { background: none !important; }
+/* the blue wash behind the current download */
+.DDHgFeLf04o-.CSoqpsEAPY4-, .DDHgFeLf04o- .nUoIZrDM8PQ- .KhQlqRhygx0- { background: none !important; }
+
+.kBw3oxuz7a0-, .qydqUDB15Ng-.siWAbdBaY88-.elEQn8TwE2Q-, .JrWOCrOivs0-.siWAbdBaY88- { background: none !important; }
+._7s9iPp05lqI- { background: rgba(255, 255, 255, .08) !important; border-radius: calc(18px * var(--pane-round, 1)); }
+.JrWOCrOivs0-:hover { background: var(--pane-hover) !important; border-radius: calc(14px * var(--pane-round, 1)) !important; }
+._3L2aCcDqMvY-._3L2aCcDqMvY-.DialogButton:enabled, .JrWOCrOivs0- ._7857uPIMnqs-, .JrWOCrOivs0- ._7857uPIMnqs-.DialogButton:enabled { border-radius: 999px !important; }
+
+/* ---------- Friends dock (built by js/pane.js) ---------- */
+
+.pane-friends {
+  position: absolute; top: var(--pane-dock-top); right: var(--pane-gap); bottom: var(--pane-gap); z-index: 6;
+  width: var(--pane-friends); box-sizing: border-box; padding: 10px; overflow: hidden;
+  display: flex; flex-direction: column; border-radius: calc(22px * var(--pane-round, 1)); color: var(--pane-ink); font-size: 13px; user-select: none;
+  background: var(--pane-panel); backdrop-filter: var(--pane-panel-frost); box-shadow: var(--pane-edge);
+}
+.pane-head { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 0 0 6px 10px; font-size: 14px; font-weight: 600; }
+.pane-people { flex: 1; min-height: 0; overflow: hidden auto; display: flex; flex-direction: column; gap: 1px; }
+.pane-people::-webkit-scrollbar { width: 0; }
+.pane-friends h2 { margin: 0; padding: 16px 10px 6px; font-size: 12px; font-weight: 600; color: var(--pane-soft); }
+.pane-friends h2:first-child { padding-top: 4px; }
+.pane-people button { border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; display: flex; align-items: center; gap: 11px; width: 100%; padding: 7px 10px; border-radius: calc(13px * var(--pane-round, 1)); flex: none; }
+.pane-people button:hover { background: var(--pane-hover); }
+.pane-people button[aria-current] { background: var(--pane-select); }
+.pane-friends .pane-face { position: relative; flex: none; width: 32px; height: 32px; }
+.pane-friends img { width: 32px; height: 32px; object-fit: cover; border-radius: 50%; display: block; }
+.pane-friends .pane-face::after { content: ""; position: absolute; right: -1px; bottom: -1px; width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 0 2px #3a3945; background: #8fc7ff; }
+.pane-friends [data-state="playing"] .pane-face::after { background: #6fe3a5; }
+.pane-friends [data-state="away"] .pane-face::after { background: #f4cb7c; }
+.pane-friends .pane-who { min-width: 0; line-height: 17px; }
+.pane-friends .pane-who > span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pane-friends .pane-who > span:first-child { font-weight: 500; }
+.pane-friends .pane-who > span + span { font-size: 12px; color: var(--pane-soft); }
+.pane-friends [data-state="offline"] .pane-face::after { background: #8d8ea6; }
+.pane-friends .pane-count { margin-left: auto; min-width: 20px; box-sizing: border-box; padding: 0 6px; border-radius: 999px; background: var(--pane-ink); color: #17161f; font-size: 12px; font-weight: 600; line-height: 20px; text-align: center; }
+.pane-friends .pane-all { margin-top: 12px; font-size: 12px; font-weight: 600; color: var(--pane-soft); }
+
+/* ---------- Round buttons: minimise either column, search ---------- */
+
+.pane-round { flex: none; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .13); color: var(--pane-ink); cursor: pointer; }
+.pane-round:hover { background: rgba(255, 255, 255, .24); }
+.pane-round:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.pane-round svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.pane-round[aria-expanded="false"] svg { transform: rotate(180deg); }
+.pane-tools { position: absolute; inset: 0 0 auto 0; height: 0; z-index: 2; }
+.pane-tools > * { position: absolute; }
+.pane-tools .pane-tuck { top: 14px; right: 12px; }
+.pane-tools .pane-find { display: none; }
+.OMX-rn-oGME- { padding-right: 38px !important; } /* room for the arrow beside Home */
+
+/* friends: pictures and status only */
+html[data-pane-friends="slim"] { --pane-friends: 60px; }
+html[data-pane-friends="slim"] .pane-friends { padding: 10px 0; }
+html[data-pane-friends="slim"] .pane-head { justify-content: center; padding: 0 0 8px; }
+html[data-pane-friends="slim"] .pane-head > span, html[data-pane-friends="slim"] .pane-people .pane-who { display: none; }
+html[data-pane-friends="slim"] .pane-people { align-items: center; }
+html[data-pane-friends="slim"] .pane-people h2 { flex: none; width: 20px; height: 1px; margin: 8px 0; padding: 0; background: rgba(255, 255, 255, .22); font-size: 0; }
+html[data-pane-friends="slim"] .pane-people h2:first-child { display: none; }
+html[data-pane-friends="slim"] .pane-people button { position: relative; width: auto; padding: 6px; border-radius: calc(15px * var(--pane-round, 1)); }
+html[data-pane-friends="slim"] .pane-people .pane-face::after { right: -2px; bottom: -2px; width: 11px; height: 11px; }
+html[data-pane-friends="slim"] .pane-people .pane-count { position: absolute; top: 1px; left: 1px; margin: 0; min-width: 17px; padding: 0 4px; font-size: 11px; line-height: 17px; }
+html[data-pane-friends="slim"] .pane-people .pane-all { justify-content: center; gap: 0; margin-top: 8px; padding: 6px 8px; font-size: 0; }
+html[data-pane-friends="slim"] .pane-people .pane-all::before { content: attr(data-short); font-size: 12px; }
+
+/* games: icons only. Pointing at one shows its name, which is Steam's own behaviour for names that don't fit */
+html[data-pane-games="slim"] .uht8-6ZJUF0- { width: 60px !important; min-width: 60px !important; }
+html[data-pane-games="slim"] .O6-bj2KvXcU- { pointer-events: none; }
+html[data-pane-games="slim"] .pane-tools .pane-tuck { right: 16px; }
+html[data-pane-games="slim"] .pane-tools .pane-find { display: grid; top: 84px; right: 12px; width: 36px; height: 32px; border-radius: calc(11px * var(--pane-round, 1)); background: none; color: var(--pane-soft); }
+html[data-pane-games="slim"] .pane-tools .pane-find:hover { background: var(--pane-hover); }
+html[data-pane-games="slim"] .pane-tools .pane-find[data-on] { background: var(--pane-select); color: var(--pane-ink); }
+html[data-pane-games="slim"] .pane-tools .pane-find svg { width: 17px; height: 17px; stroke-width: 1.9; }
+html[data-pane-games="slim"] .jsz9DAW75D8- { padding-top: 46px; }
+html[data-pane-games="slim"] .OMX-rn-oGME- { flex: none; margin-bottom: 42px; padding: 4px 6px 0 !important; }
+html[data-pane-games="slim"] :is(.YNaQwPd6Wdg-, ._74kpZ34FrZw-, .jsz9DAW75D8- .jMO7czlJARs-, .-zQRKzr7GAY-) { display: none !important; }
+html[data-pane-games="slim"] .B9s47JCLQwQ- { position: relative; display: block; width: 36px; }
+html[data-pane-games="slim"] .B9s47JCLQwQ- .hgsw0H-0ymI- { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html[data-pane-games="slim"] .B9s47JCLQwQ-::before {
+  content: ""; position: absolute; inset: 0; margin: auto; width: 18px; height: 18px; background: var(--pane-ink);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.900' stroke-linejoin='round'%3E%3Cpath d='M4 11l8-7 8 7v9h-5.500v-6h-5v6H4z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+html[data-pane-games="slim"] .uht8-6ZJUF0- ::-webkit-scrollbar { width: 0; }
+html[data-pane-games="slim"] .-RwMs73Mz64- .UKRxXJKPRQ4- { padding: 2px 16px 2px 12px; }
+html[data-pane-games="slim"] .-RwMs73Mz64- .UKRxXJKPRQ4- ._427CiQ3-YWY- { display: none; }
+html[data-pane-games="slim"] .-RwMs73Mz64- .GGW11AtKLLk- { width: 22px; height: 22px; margin-inline-end: 18px; border-radius: calc(6px * var(--pane-round, 1)); }
+html[data-pane-games="slim"] .-RwMs73Mz64- .uK-YUiFKT3c- { width: 22px; height: 22px; margin-inline-end: 18px; }
+html[data-pane-games="slim"] .-RwMs73Mz64- .UKRxXJKPRQ4-:not(:has(.GGW11AtKLLk-)) { padding-left: 6px; font-size: 11px; } /* icons are turned off in Steam's library settings */
+html[data-pane-games="slim"] .uht8-6ZJUF0- :is(.ODPRTCMa5g0-.-RwMs73Mz64-, .ODPRTCMa5g0- .-RwMs73Mz64-) { background: none !important; }
+html[data-pane-games="slim"] .uht8-6ZJUF0- .ODPRTCMa5g0- .GGW11AtKLLk- { box-shadow: 0 0 0 2px var(--pane-ink); }
+html[data-pane-games="slim"] .MSDmMwRUhl8- { padding-left: 11px; }
+html[data-pane-games="slim"] .MSDmMwRUhl8- .YLKRbLP83xg- { margin-left: 14px; }
+/* the name that pops out */
+.-RwMs73Mz64-.m4Uw1LHj1yE-, .MSDmMwRUhl8-.BD8exzGPZ1A- { background: #3a3945 !important; border-radius: 999px !important; color: var(--pane-ink) !important; padding-right: 10px; }
+
+/* ---------- Chat beside the friends list (built by js/chat.js) ---------- */
+
+.pane-chat {
+  position: absolute; top: var(--pane-dock-top); right: var(--pane-chat-right); bottom: var(--pane-gap); z-index: 6;
+  width: var(--pane-chat); box-sizing: border-box; padding: 14px; display: flex; flex-direction: column;
+  border-radius: calc(22px * var(--pane-round, 1)); color: var(--pane-ink); font-size: 13px; line-height: 19px;
+  background: var(--pane-panel); backdrop-filter: var(--pane-panel-frost); box-shadow: var(--pane-edge);
+}
+.pane-chat button { border: 0; background: none; font: inherit; color: inherit; cursor: pointer; padding: 0; text-align: left; }
+.pane-chat :focus-visible { outline: 2px solid rgba(255, 255, 255, .7); outline-offset: 2px; }
+.pane-chat header { flex: none; display: flex; align-items: center; gap: 11px; padding: 0 0 12px 4px; user-select: none; }
+.pane-chat header .pane-face { position: relative; flex: none; width: 34px; height: 34px; }
+.pane-chat header img { width: 34px; height: 34px; object-fit: cover; border-radius: 50%; display: block; }
+.pane-chat header .pane-face::after { content: ""; position: absolute; right: -1px; bottom: -1px; width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 0 2px #3a3945; background: #8fc7ff; }
+.pane-chat[data-state="playing"] .pane-face::after { background: #6fe3a5; }
+.pane-chat[data-state="away"] .pane-face::after { background: #f4cb7c; }
+.pane-chat[data-state="offline"] .pane-face::after { background: #8d8ea6; }
+.pane-chat .pane-who { flex: 1; min-width: 0; line-height: 17px; }
+.pane-chat .pane-who > span { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.pane-chat .pane-who > span:first-child { font-size: 14px; font-weight: 600; }
+.pane-chat .pane-who > span + span { font-size: 12px; color: var(--pane-soft); }
+.pane-chat .pane-icon { flex: none; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--pane-soft); }
+.pane-chat .pane-icon + .pane-icon { margin-left: -7px; }
+.pane-chat .pane-icon:hover { background: var(--pane-hover); color: var(--pane-ink); }
+.pane-chat .pane-icon::before { content: ""; width: 12px; height: 12px; background: currentColor; -webkit-mask: var(--pane-glyph) center / contain no-repeat; mask: var(--pane-glyph) center / contain no-repeat; }
+.pane-chat .pane-out { --pane-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.500' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7.500 1H11v3.500M11 1L6 6M4.500 2H2.500A1.500 1.500 0 0 0 1 3.500v6A1.500 1.500 0 0 0 2.500 11h6A1.500 1.500 0 0 0 10 9.500v-2'/%3E%3C/g%3E%3C/svg%3E"); }
+.pane-chat .pane-shut { --pane-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M1.500 1.500l9 9M10.500 1.500l-9 9' fill='none' stroke='%23000' stroke-width='1.500' stroke-linecap='round'/%3E%3C/svg%3E"); }
+
+.pane-chat .pane-scroll { flex: 1; min-height: 0; margin: 0 -8px; padding: 0 8px; overflow: hidden auto; overflow-anchor: none; display: flex; flex-direction: column; outline-offset: -2px; user-select: text; }
+.pane-chat .pane-scroll::-webkit-scrollbar { width: 6px; }
+.pane-chat .pane-scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .22); border-radius: 999px; }
+/* short chats sit at the bottom, next to where you type */
+.pane-chat .pane-messages { margin-top: auto; display: flex; flex-direction: column; }
+.pane-chat time { align-self: center; margin: 16px 0 4px; font-size: 12px; color: var(--pane-soft); user-select: none; }
+.pane-chat .pane-message { max-width: 82%; margin-top: 8px; align-self: flex-start; display: flex; flex-direction: column; align-items: flex-start; }
+.pane-chat .pane-message.mine { align-self: flex-end; align-items: flex-end; }
+.pane-chat .pane-message.follows { margin-top: 3px; }
+.pane-chat .pane-bubble { max-width: 100%; box-sizing: border-box; padding: 8px 13px; border-radius: calc(17px * var(--pane-round, 1)); background: rgba(255, 255, 255, .16); white-space: pre-wrap; overflow-wrap: anywhere; }
+.pane-chat .mine .pane-bubble { background: var(--pane-ink); color: #17161f; }
+.pane-chat .pane-emoticon { width: 18px; height: 18px; vertical-align: -4px; }
+.pane-chat .pane-bare .pane-emoticon { width: 44px; height: 44px; margin: 0 2px; }
+.pane-chat .pane-sticker { width: 120px; height: 120px; object-fit: contain; display: block; }
+.pane-chat .pane-picture { display: block; max-width: 100%; max-height: 260px; border-radius: calc(14px * var(--pane-round, 1)); background: rgba(255, 255, 255, .08); }
+.pane-chat button.pane-link { text-decoration: underline; text-decoration-color: rgba(255, 255, 255, .45); text-underline-offset: 2px; overflow-wrap: anywhere; white-space: pre-wrap; }
+.pane-chat .mine .pane-bubble button.pane-link { text-decoration-color: rgba(22, 22, 29, .45); }
+.pane-chat button.pane-card { display: block; max-width: 100%; box-sizing: border-box; padding: 9px 13px; border-radius: calc(14px * var(--pane-round, 1)); background: rgba(255, 255, 255, .16); text-decoration: none; }
+.pane-chat button.pane-card:hover { background: rgba(255, 255, 255, .22); }
+.pane-chat .pane-card b, .pane-chat .pane-card span { display: block; font-weight: 500; }
+.pane-chat .pane-card span { font-size: 12px; color: var(--pane-soft); }
+.pane-chat .mine .pane-bubble .pane-card { background: rgba(22, 22, 29, .10); }
+.pane-chat .mine .pane-bubble .pane-card span { color: #4b4966; }
+.pane-chat .pane-spoiler:not(.shown) { filter: blur(6px); }
+.pane-chat blockquote { margin: 0; padding-left: 10px; box-shadow: inset 2px 0 currentColor; }
+.pane-chat pre, .pane-chat code { margin: 0; font: 12px/18px Consolas, monospace; white-space: pre-wrap; }
+.pane-chat .pane-reactions { display: flex; gap: 4px; margin-top: 3px; }
+.pane-chat .pane-reactions button { display: flex; align-items: center; gap: 5px; padding: 2px 8px; border-radius: 999px; background: rgba(255, 255, 255, .16); font-size: 12px; transition: background-color .18s ease, scale .2s var(--pane-spring); }
+.pane-chat .pane-reactions button:hover { background: rgba(255, 255, 255, .26); scale: 1.06; }
+.pane-chat .pane-reactions button.on { background: rgba(255, 255, 255, .24); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .5); }
+/* react to a message: the button sits beside it while you point at it */
+.pane-chat .pane-message { position: relative; }
+.pane-chat button.pane-react { position: absolute; top: 3px; left: calc(100% + 6px); width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; color: var(--pane-soft); background: rgba(255, 255, 255, .12); opacity: 0; scale: .6; transition: opacity .15s ease, scale .2s var(--pane-spring), color .15s ease; }
+.pane-chat .mine button.pane-react { left: auto; right: calc(100% + 6px); }
+.pane-chat .pane-message:is(:hover, :focus-within, .reacting) button.pane-react { opacity: 1; scale: 1; }
+.pane-chat button.pane-react:hover { color: var(--pane-ink); }
+.pane-chat .pane-message::before { content: ""; position: absolute; z-index: -1; inset: 0 -40px; } /* so it doesn't go as you move across to it */
+.pane-chat .pane-react::before, .pane-chat .pane-smile { --pane-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.500' stroke-linecap='round'%3E%3Ccircle cx='8' cy='8' r='6.700'/%3E%3Cpath d='M5.200 9.800c1.400 1.900 4.200 1.900 5.600 0M5.700 6.200v.1M10.300 6.200v.1'/%3E%3C/g%3E%3C/svg%3E"); }
+.pane-chat .pane-react::before { content: ""; width: 16px; height: 16px; background: currentColor; -webkit-mask: var(--pane-glyph) center / contain no-repeat; mask: var(--pane-glyph) center / contain no-repeat; }
+.pane-chat .pane-attach { --pane-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.500' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='1.500' y='2.500' width='13' height='11' rx='2.500'/%3E%3Cpath d='M2 11.500l3.500-3.500 3 3 2-2 3.500 3.300M10.700 5.900v.1'/%3E%3C/g%3E%3C/svg%3E"); }
+.pane-chat .pane-voice { --pane-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.500' stroke-linecap='round'%3E%3Crect x='5.700' y='1.500' width='4.600' height='8' rx='2.300'/%3E%3Cpath d='M3 7.500a5 5 0 0 0 10 0M8 12.500v2'/%3E%3C/g%3E%3C/svg%3E"); }
+.pane-chat :is(.pane-attach, .pane-voice, .pane-smile)::before { width: 16px; height: 16px; }
+.pane-chat [hidden] { display: none !important; }
+.pane-chat .pane-problem { margin-top: 3px; font-size: 12px; color: #ffb4ae; text-align: right; }
+.pane-chat .pane-problem button, .pane-chat .pane-notice button, .pane-chat .pane-typing button { text-decoration: underline; text-underline-offset: 2px; }
+.pane-chat .pane-notice { padding: 8px 0; text-align: center; font-size: 12px; color: var(--pane-soft); }
+.pane-chat .pane-notice:empty { display: none; }
+.pane-chat .pane-typing { flex: none; min-height: 18px; padding: 4px 6px 2px; font-size: 12px; color: var(--pane-soft); }
+.pane-chat textarea { flex: none; width: 100%; box-sizing: border-box; resize: none; border: 0; border-radius: calc(20px * var(--pane-round, 1)); padding: 11px 17px; font: inherit; line-height: 18px; color: var(--pane-ink); background: rgba(255, 255, 255, .14); overflow: hidden auto; }
+/* the whole field brightens instead of drawing a ring round it */
+.pane-chat textarea:focus-visible { outline: none; background: rgba(255, 255, 255, .22); }
+.pane-chat textarea::placeholder { font-style: normal; color: var(--pane-soft); }
+.pane-chat textarea::-webkit-scrollbar { width: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  ._8yMpZzQWXLQ-, .sVA9AvgOey4-::after { transition: none !important; }
+}
+
+/* "+73" at the end of the locked achievements */
+:is(.LXuyTO7ejPo-, .PmISXgz3FoQ-).gOQB7sP1H2s- { border-radius: calc(10px * var(--pane-round, 1)) !important; }
+
+/* ---------- Plugins ---------- */
+
+/* How Long To Beat, on a game's page */
+#hltb-for-millennium { margin: 12px; }
+#hltb-for-millennium .hltb-info { border: 0 !important; border-radius: calc(16px * var(--pane-round, 1)); background: rgba(24, 24, 30, .5) !important; backdrop-filter: blur(24px) saturate(140%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .09); }
+#hltb-for-millennium .hltb-info * { text-transform: none !important; letter-spacing: normal !important; }
+#hltb-for-millennium .hltb-details-btn { padding: 5px 13px !important; border: 0 !important; border-radius: 999px !important; background: rgba(255, 255, 255, .14) !important; color: var(--pane-ink) !important; font-weight: 600; }
+#hltb-for-millennium .hltb-details-btn:hover { background: rgba(255, 255, 255, .26) !important; }
+
+/* the collections a game is in, at the top right of its page */
+.YK98R-ezaSU- { gap: 6px; -webkit-app-region: no-drag; }
+._0kKrRYVxhoM- { margin: 0 !important; padding: 4px 12px !important; border: 0 !important; border-radius: 999px !important; background: rgba(24, 24, 30, .42) !important; backdrop-filter: blur(18px); color: var(--pane-ink) !important; font-weight: 500; text-transform: none !important; -webkit-app-region: no-drag; }
+._0kKrRYVxhoM-:hover { background: rgba(255, 255, 255, .22) !important; }
+
+/* ---------- 1.2: small things on a game's page ---------- */
+.BkYwzsc5k-w- ._3SZtknmYAk4- { border-radius: 999px !important; }
+.BkYwzsc5k-w- ._3SZtknmYAk4-:hover { background: var(--pane-hover) !important; }
+#playercount-badge .uTs6uvkNsJc- { text-transform: lowercase !important; }
+#playercount-badge .uTs6uvkNsJc-::first-letter { text-transform: uppercase; }
+
+/* ---------- Millennium's side panel, where the theme's settings are ----------
+   Wider, in the same colours, and with the page behind it left visible, so you can watch what a setting does. */
+.MillenniumDesktopSidebar { --sidebar-bg: var(--pane-solid, #1b1a1f) !important; --sidebar-width: 440px !important; border-radius: calc(24px * var(--pane-round, 1)) 0 0 calc(24px * var(--pane-round, 1)); box-shadow: var(--pane-edge), 0 0 60px rgba(0, 0, 0, .5); }
+.MillenniumDesktopSidebar_Overlay { background: linear-gradient(90deg, transparent 45%, rgba(0, 0, 0, .45)) !important; }
+.MillenniumDesktopSidebar_Title { background: none !important; box-shadow: none !important; }
+/* sliders get a line of their own, with their number at the end of the line above */
+.MillenniumDesktopSidebar .kwxrGJQL5-4-:has(.MillenniumThemeSliderValue) { position: relative; flex-wrap: wrap; row-gap: 8px; }
+.MillenniumDesktopSidebar .kwxrGJQL5-4-:has(.MillenniumThemeSliderValue) > * { flex: 1 0 100%; max-width: 100%; }
+.MillenniumDesktopSidebar .kwxrGJQL5-4-:has(.MillenniumThemeSliderValue) .ApdBYSq-TZo- { padding-right: 60px; }
+.MillenniumDesktopSidebar .kwxrGJQL5-4-:has(.MillenniumThemeSliderValue) :is(.d9idqOcUtlU-, .BS96L19566Q-, .DialogSlider_Container) { width: 100% !important; min-width: 0 !important; max-width: none !important; }
+.MillenniumThemeSliderValue { right: 18px !important; top: 12px !important; color: var(--pane-ink); font-weight: 600; }
+
+/* ---------- 1.3: motion ----------
+   "Animations" in the settings turns all of it off, and so does asking Windows for less motion. */
+.ucMtLnTJ6s4-, .pane-home button { transition: scale .22s cubic-bezier(.3, 1.4, .5, 1), filter .2s ease, background-color .4s ease !important; }
+.ucMtLnTJ6s4-:hover, .pane-home button:hover { scale: 1.025; }
+.ucMtLnTJ6s4-:active, .pane-home button:active { scale: .975; }
+.g6Q-3IUe2mE-, .VqBHOVNze5M-, .NrXJnE7n0oc-, .pane-round, .BkYwzsc5k-w- ._3SZtknmYAk4- { transition: background-color .2s ease, scale .2s ease, color .2s ease !important; }
+:is(.g6Q-3IUe2mE-, .VqBHOVNze5M-, .NrXJnE7n0oc-, .pane-round):active { scale: .94; }
+.kEXFYX9Rzf8- { transition: width .8s cubic-bezier(.2, .8, .2, 1), background-color .4s ease; }
+.pane-friends button { transition: background-color .18s ease, translate .18s ease; }
+
+/* "Colour from the artwork": the Play button and progress bars. Your own colours are used when the artwork is grey */
+html[data-pane-accent] { --pane-play: var(--pane-accent, var(--pane-colour-1-play, #f6f6fb)); --pane-bars: var(--pane-accent, var(--pane-colour-2-bars, #f6f6fb)); }
+/* the links under Play sit closer together, so they share one line in smaller windows too */
+.dK5e9X-GnA8- ._7f4Zwi0wQiQ- { column-gap: 4px; row-gap: 4px; }
+._7f4Zwi0wQiQ- > .uvXRQ054wNo- { margin-right: 0 !important; }
+
+/* ---------- 1.4: more motion ---------- */
+:root { --pane-spring: cubic-bezier(.3, 1.35, .45, 1); }
+/* Store, Library, Community, you: the lit pill slides to the one you pick */
+.TeJUR2Ktcfk-[data-pane-glide] { isolation: isolate; }
+.TeJUR2Ktcfk-[data-pane-glide] ._9i6wly5eFP8-._1CKlUMeUypQ- { background: none; }
+.TeJUR2Ktcfk-[data-pane-glide]::before { content: ""; position: absolute; z-index: -1; left: var(--glide-x); top: var(--glide-y); width: var(--glide-w); height: var(--glide-h); border-radius: 999px; background: var(--pane-select); pointer-events: none; }
+.TeJUR2Ktcfk-[data-pane-glide="moves"]::before { transition: left .42s var(--pane-spring), width .42s var(--pane-spring); }
+._9i6wly5eFP8- ._7Ncqx72nJZs- { transition: color .2s ease, scale .2s ease !important; }
+._9i6wly5eFP8-:active ._7Ncqx72nJZs- { scale: .94; }
+.qMSrq2IijdQ- { transition: translate .2s ease, opacity .2s ease; }
+.qMSrq2IijdQ-._5hglBjKinkc-:hover { translate: -2px 0; }
+.qMSrq2IijdQ-:not(._5hglBjKinkc-):hover { translate: 2px 0; }
+
+/* the chat beside your friends: where you type, what you're sending, and the emoticons */
+.pane-chat .pane-compose { position: relative; flex: none; display: flex; }
+.pane-chat .pane-compose textarea { padding-right: 78px; }
+.pane-chat .pane-compose .pane-icon { position: absolute; bottom: 6px; margin: 0; }
+.pane-chat .pane-compose .pane-attach { right: 38px; }
+.pane-chat .pane-compose .pane-smile { right: 8px; }
+.pane-chat .pane-icon:disabled { opacity: .35; pointer-events: none; }
+.pane-chat .pane-upload { flex: none; display: flex; align-items: center; gap: 11px; margin: 4px 0 8px; padding: 9px; border-radius: calc(18px * var(--pane-round, 1)); background: rgba(255, 255, 255, .12); animation: pane-rise-in .3s var(--pane-spring); }
+.pane-chat .pane-upload > :is(img, video) { flex: none; width: 62px; height: 62px; object-fit: cover; border-radius: calc(11px * var(--pane-round, 1)); }
+.pane-chat .pane-upload-words { flex: 1; min-width: 0; font-size: 12px; line-height: 17px; color: var(--pane-soft); }
+.pane-chat .pane-upload-words b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 13px; font-weight: 600; color: var(--pane-ink); }
+.pane-chat .pane-upload-words > div:not(.pane-bar) { display: flex; gap: 6px; margin-top: 7px; }
+.pane-chat .pane-upload-words button { padding: 4px 11px; border-radius: 999px; background: rgba(255, 255, 255, .14); color: var(--pane-ink); white-space: nowrap; }
+.pane-chat .pane-upload-words button:hover { background: rgba(255, 255, 255, .24); }
+.pane-chat .pane-upload-words button:is(.pane-send, .on) { background: var(--pane-ink); color: #17161f; font-weight: 600; }
+.pane-chat .pane-bar { height: 5px; margin-top: 9px; border-radius: 999px; background: rgba(255, 255, 255, .18); overflow: hidden; }
+.pane-chat .pane-bar i { display: block; height: 100%; border-radius: inherit; background: var(--pane-ink); transition: width .25s ease; }
+.pane-chat.dropping .pane-compose textarea { box-shadow: 0 0 0 2px var(--pane-ink); }
+.pane-chat .pane-suggest { flex: none; margin: 4px 0 8px; padding: 6px; border-radius: calc(17px * var(--pane-round, 1)); background: var(--pane-solid, #1b1a1f); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12); animation: pane-rise-in .24s var(--pane-spring); }
+.pane-chat .pane-suggest button { display: flex; align-items: center; gap: 9px; width: 100%; padding: 6px 9px; border-radius: calc(11px * var(--pane-round, 1)); }
+.pane-chat .pane-suggest button:is(.on, :hover) { background: rgba(255, 255, 255, .15); }
+.pane-chat .pane-suggest .pane-emoticon { vertical-align: 0; }
+.pane-chat .pane-picker { position: absolute; left: 10px; right: 10px; z-index: 3; box-sizing: border-box; height: min(400px, 62%); display: flex; flex-direction: column; gap: 9px; padding: 11px; border-radius: calc(20px * var(--pane-round, 1)); background: var(--pane-solid, #1b1a1f); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .12), 0 16px 40px rgba(0, 0, 0, .5); animation: pane-rise-in .3s var(--pane-spring); transform-origin: 85% 100%; }
+@keyframes pane-rise-in { from { opacity: 0; translate: 0 14px; scale: .95; } }
+.pane-chat .pane-kinds { flex: none; display: flex; gap: 4px; padding: 3px; border-radius: 999px; background: rgba(255, 255, 255, .09); }
+.pane-chat .pane-kinds button { flex: 1; padding: 6px 0; border-radius: 999px; text-align: center; color: var(--pane-soft); transition: background-color .2s ease, color .2s ease; }
+.pane-chat .pane-kinds button.on { background: rgba(255, 255, 255, .18); color: var(--pane-ink); font-weight: 600; }
+.pane-chat .pane-picker input { flex: none; box-sizing: border-box; width: 100%; height: 34px; padding: 0 14px; border: 0; border-radius: 999px; outline: none; font: inherit; color: var(--pane-ink); background: rgba(255, 255, 255, .11); }
+.pane-chat .pane-picker input:focus { outline: none; background: rgba(255, 255, 255, .17); }
+.pane-chat .pane-picker input::placeholder { font-style: normal; color: var(--pane-soft); }
+.pane-chat .pane-grid { flex: 1; min-height: 0; overflow: hidden auto; margin-right: -6px; padding-right: 6px; }
+.pane-chat .pane-grid::-webkit-scrollbar { width: 6px; }
+.pane-chat .pane-grid::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .22); border-radius: 999px; }
+.pane-chat .pane-grid h3 { margin: 4px 4px 6px; font-size: 12px; font-weight: 600; color: var(--pane-soft); }
+.pane-chat .pane-grid p { margin: 24px 12px; text-align: center; color: var(--pane-soft); }
+.pane-chat .pane-emoticons { display: grid; grid-template-columns: repeat(auto-fill, minmax(42px, 1fr)); gap: 2px; margin-bottom: 8px; }
+.pane-chat .pane-stickers { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 4px; margin-bottom: 8px; }
+.pane-chat .pane-grid button { display: grid; place-items: center; aspect-ratio: 1; border-radius: calc(11px * var(--pane-round, 1)); overflow: hidden; font-size: 9px; }
+.pane-chat .pane-grid button:hover { background: rgba(255, 255, 255, .15); }
+.pane-chat .pane-grid img { transition: scale .2s var(--pane-spring); }
+.pane-chat .pane-grid button:hover img { scale: 1.16; }
+.pane-chat .pane-grid .pane-emoticon { width: 28px; height: 28px; vertical-align: 0; }
+.pane-chat .pane-grid .pane-sticker { width: 74px; height: 74px; }
+
+/* a glint runs across Play when you point at it */
+.ucMtLnTJ6s4-, .pane-home button { position: relative; overflow: hidden; }
+.ucMtLnTJ6s4-::before, .pane-home button::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, .75) 50%, transparent 62%) no-repeat; background-size: 220% 100%; background-position: 170% 0; }
+.ucMtLnTJ6s4-:hover::before, .pane-home button:hover::before { background-position: -70% 0; transition: background-position .75s ease; }
+
+/* the game list: the lit-up pill slides from the last game to the one you pick. js/everywhere.js moves it */
+.-RwMs73Mz64-[data-pane-pill] { position: relative; overflow: visible !important; background: none !important; }
+.-RwMs73Mz64-[data-pane-pill] > * { position: relative; }
+.-RwMs73Mz64-[data-pane-pill]::before { content: ""; position: absolute; inset: 0; border-radius: calc(10px * var(--pane-round, 1)); background: var(--pane-select); pointer-events: none; }
+html[data-pane-games="slim"] .-RwMs73Mz64-[data-pane-pill]::before { content: none; }
+.-RwMs73Mz64- .GGW11AtKLLk- { transition: scale .2s var(--pane-spring); }
+.-RwMs73Mz64-:hover .GGW11AtKLLk- { scale: 1.16; }
+
+/* shelves come up to meet you as you scroll */
+@supports (animation-timeline: view()) {
+  .td8i5i5b0Hw- .UFY-KpUxpp8- { animation: pane-shelf linear both; animation-timeline: view(); animation-range: entry 0% entry 40%; }
+  @keyframes pane-shelf { from { opacity: .15; translate: 0 34px; } }
+}
+/* the round button on a cover */
+.syOmqQrP1-0- { transition: scale .22s var(--pane-spring), background-color .2s ease !important; }
+.syOmqQrP1-0-:hover { scale: 1.12; }
+
+/* friends and chats */
+.pane-friends { transition: width .3s cubic-bezier(.3, .9, .3, 1); }
+.pane-people button { transition: background-color .18s ease; }
+.pane-people .pane-face { transition: scale .22s var(--pane-spring); }
+.pane-people button:hover .pane-face { scale: 1.09; }
+.pane-people [data-state="playing"] .pane-face::before { content: ""; position: absolute; right: -1px; bottom: -1px; width: 9px; height: 9px; border-radius: 50%; background: #6fe3a5; animation: pane-pulse 2.600s ease-out 3; }
+@keyframes pane-pulse { 0% { scale: 1; opacity: .7; } 70%, 100% { scale: 2.600; opacity: 0; } }
+.pane-chat { animation: pane-chat .36s cubic-bezier(.2, .85, .25, 1); }
+@keyframes pane-chat { from { opacity: 0; translate: 34px 0; } }
+.pane-round svg { transition: transform .3s var(--pane-spring); }
+
+/* something new in your notifications: the bell swings once */
+.NrXJnE7n0oc-.EsVz4cR6b1w- svg { animation: pane-bell .8s ease; transform-origin: 50% 10%; }
+@keyframes pane-bell { 20% { rotate: 16deg; } 40% { rotate: -13deg; } 60% { rotate: 8deg; } 80% { rotate: -4deg; } }
+
+@media (prefers-reduced-motion: reduce) { html[data-pane-window], html { --pane-spring: linear; } }
+
+/* ---------- The welcome (js/welcome.js) ---------- */
+
+/* a plain dark sheet until the script is running, so you never see the window half built. It goes by itself, whatever happens */
+html:not([data-pane-hello]) body::after { content: ""; position: fixed; inset: 0; z-index: 99990; background: #0c0c11; pointer-events: none; animation: pane-hello-wait 2.500s step-end forwards; }
+html[data-pane-wait]:not([data-pane-hello]) body::after { animation-duration: 40s; } /* js/opening.js is showing the welcome in front of it */
+@keyframes pane-hello-wait { to { visibility: hidden; } }
+.pane-hello { --hole: var(--pane-hole, 0px); position: fixed; inset: 0; z-index: 99991; overflow: hidden; overflow: clip; display: grid; place-items: center; background: #0c0c11; color: #f6f6fb; user-select: none; cursor: default; -webkit-app-region: no-drag; }
+.pane-hello.opening { background: none; -webkit-mask: radial-gradient(circle at center, transparent var(--hole), #000 calc(var(--hole) + 90px)); mask: radial-gradient(circle at center, transparent var(--hole), #000 calc(var(--hole) + 90px)); }
+.pane-hello-back { position: absolute; inset: -4%; background: radial-gradient(circle at center, rgba(12, 12, 17, .25), rgba(12, 12, 17, .82) 70%), var(--tiny, none) center / cover no-repeat, #0c0c11; animation: pane-hello-drift 6s ease-out both; }
+@keyframes pane-hello-drift { from { opacity: 0; scale: 1.18; } 25% { opacity: 1; } }
+.pane-hello-glow { position: absolute; left: 50%; top: 50%; width: 900px; height: 900px; margin: -450px; border-radius: 50%; background: radial-gradient(circle, color-mix(in srgb, var(--lit) 34%, transparent), transparent 62%); animation: pane-hello-breathe 2.600s ease-in-out infinite alternate; }
+@keyframes pane-hello-breathe { from { opacity: .35; scale: .82; } to { opacity: .8; scale: 1; } }
+.pane-hello-middle { position: relative; width: 132px; height: 132px; }
+.pane-hello-face { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; background: rgba(255, 255, 255, .1); box-shadow: 0 18px 50px rgba(0, 0, 0, .5); animation: pane-hello-pop .7s var(--pane-spring) both; }
+.pane-hello-face img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@keyframes pane-hello-pop { from { opacity: 0; scale: .4; } }
+/* the ring runs round, then closes when the library is ready */
+.pane-hello-ring { position: absolute; inset: -13px; border-radius: 50%; animation: pane-hello-pop .8s var(--pane-spring) .1s both; }
+.pane-hello-ring::before, .pane-hello-ring::after { content: ""; position: absolute; inset: 0; border-radius: 50%; -webkit-mask: radial-gradient(circle closest-side, transparent calc(100% - 4px), #000 calc(100% - 3.500px)); mask: radial-gradient(circle closest-side, transparent calc(100% - 4px), #000 calc(100% - 3.500px)); }
+.pane-hello-ring::before { background: conic-gradient(transparent 12%, var(--lit) 78%, #fff 99%, transparent); animation: pane-hello-turn 1.050s linear infinite; }
+.pane-hello-ring::after { background: linear-gradient(135deg, #fff, var(--lit)); opacity: 0; transition: opacity .35s ease; }
+@keyframes pane-hello-turn { to { rotate: 1turn; } }
+.pane-hello.ready .pane-hello-ring::after { opacity: 1; }
+.pane-hello.ready .pane-hello-ring { scale: 1.06; transition: scale .4s var(--pane-spring); }
+.pane-hello-halo { position: absolute; inset: -13px; border-radius: 50%; border: 2px solid var(--lit); opacity: 0; }
+.pane-hello.ready .pane-hello-halo { animation: pane-hello-halo .9s ease-out both; }
+@keyframes pane-hello-halo { from { opacity: .8; } to { opacity: 0; scale: 2.400; } }
+.pane-hello-words { position: absolute; left: 50%; top: calc(100% + 38px); width: 700px; margin-left: -350px; text-align: center; }
+.pane-hello-words > * { display: block; animation: pane-hello-rise .7s cubic-bezier(.2, .8, .2, 1) .3s both; }
+.pane-hello-words span { font-size: 15px; line-height: 22px; font-weight: 500; color: rgba(246, 246, 251, .72); }
+.pane-hello-words b { margin-top: 2px; font-size: 34px; line-height: 44px; font-weight: 700; letter-spacing: -.500px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; animation-delay: .4s; }
+@keyframes pane-hello-rise { from { opacity: 0; translate: 0 22px; filter: blur(8px); } }
+
+/* ---------- 1.7 ---------- */
+
+/* the friends column: lists you can fold */
+.pane-head .pane-round { margin-left: 6px; }
+.pane-head > span { flex: 1; }
+.pane-round[data-pane-round="out"] svg, .pane-head .pane-round:first-of-type svg { width: 13px; height: 13px; }
+.pane-people .pane-fold { gap: 6px; margin-top: 10px; padding: 5px 10px; border-radius: calc(9px * var(--pane-round, 1)); font-size: 12px; font-weight: 600; color: var(--pane-soft); }
+.pane-people .pane-fold:first-child { margin-top: 0; }
+.pane-people .pane-fold i { font-style: normal; font-weight: 500; opacity: .7; }
+.pane-people .pane-fold svg { width: 14px; height: 14px; margin-left: auto; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; opacity: .6; transition: rotate .3s var(--pane-spring), opacity .2s ease; }
+.pane-people .pane-fold[aria-expanded="false"] svg { rotate: -90deg; opacity: 1; }
+.pane-people .pane-fold:is(:hover, :focus-visible) svg { opacity: 1; }
+.pane-people [data-state="offline"] .pane-face img { opacity: .55; }
+.pane-people .pane-group .pane-face { border-radius: calc(11px * var(--pane-round, 1)); }
+.pane-people .pane-group .pane-face img { border-radius: calc(11px * var(--pane-round, 1)); }
+.pane-people .pane-group .pane-face::after, .pane-people .pane-group .pane-face::before { content: none; }
+.pane-people .pane-group .pane-face b { display: grid; place-items: center; width: 100%; height: 100%; border-radius: calc(11px * var(--pane-round, 1)); background: rgba(255, 255, 255, .16); font-size: 12px; font-weight: 600; }
+.pane-people .pane-dot { width: 9px; height: 9px; min-width: 0; padding: 0; }
+html[data-pane-friends="slim"] .pane-head { flex-direction: column; gap: 6px; }
+html[data-pane-friends="slim"] .pane-head .pane-round { margin: 0; }
+html[data-pane-friends="slim"] .pane-people .pane-fold { width: 20px; height: 1px; min-height: 0; margin: 8px 0; padding: 0; background: rgba(255, 255, 255, .22); border-radius: 0; pointer-events: none; }
+html[data-pane-friends="slim"] .pane-people .pane-fold > * { display: none; }
+html[data-pane-friends="slim"] .pane-people .pane-fold[data-who="h-offline"] { width: auto; height: auto; padding: 6px 8px; border-radius: calc(12px * var(--pane-round, 1)); background: none; pointer-events: auto; }
+html[data-pane-friends="slim"] .pane-people .pane-fold[data-who="h-offline"]::before { content: attr(data-short); }
+html[data-pane-friends="slim"] .pane-people .pane-dot { width: 11px; min-width: 0; height: 11px; padding: 0; }
+
+/* Steam's settings, as a page (js/tabs.js) */
+.pane-settings-page, .pane-settings-page :is(.ModalPosition, .ModalPosition_Content) { width: 100% !important; max-width: none !important; height: 100% !important; max-height: none !important; }
+.pane-settings-page { animation: pane-rise .36s cubic-bezier(.2, .8, .25, 1); }
+.pane-settings-page :is(.ModalPosition_Content, .DialogContent, .DialogContentTransition) { background: none !important; box-shadow: none !important; }
+.pane-settings-page :is(.ModalPosition_TopBar, .ModalPosition_Dismiss) { display: none !important; }
+html[data-pane-place="settings"] .OrbQbwXDhqM- { position: static; flex: 0 0 236px; align-self: stretch; height: auto !important; min-height: 0 !important; min-width: 0; max-width: none; box-sizing: border-box; margin: 0 0 10px 10px; padding: 8px; border-radius: calc(22px * var(--pane-round, 1)); background: var(--pane-sheet) !important; box-shadow: var(--pane-edge); overflow: hidden; }
+html[data-pane-place="settings"] .dJXaNmBy-Ag- { gap: 1px; padding: 0 !important; overflow: hidden auto; }
+html[data-pane-place="settings"] .dJXaNmBy-Ag-::-webkit-scrollbar { width: 0; }
+html[data-pane-place="settings"] .rB0bL-tvRQQ- { flex: none; padding: 9px 14px !important; border-radius: calc(13px * var(--pane-round, 1)); background: none !important; color: var(--pane-soft) !important; font-size: 13px !important; font-weight: 500 !important; line-height: 18px; transition: none; }
+html[data-pane-place="settings"] .rB0bL-tvRQQ-:hover { background: rgba(255, 255, 255, .09) !important; color: var(--pane-ink) !important; }
+html[data-pane-place="settings"] .rB0bL-tvRQQ-.mSrabfQ3MsQ- { background: rgba(255, 255, 255, .18) !important; color: var(--pane-ink) !important; font-weight: 600 !important; }
+html[data-pane-place="settings"] .hMFxgFd052k- { flex: none; height: 1px; margin: 7px 14px !important; background: var(--pane-line) !important; }
+html[data-pane-place="settings"] .hMFxgFd052k-.HbztwWG73kA- { background: none !important; }
+html[data-pane-place="settings"] .HDo1-kQMln0- { display: none; } /* the tab says it already */
+html[data-pane-place="settings"] .DialogContent_InnerWidth > :is(.DialogBody, .DialogHeader) { box-sizing: border-box; width: 100%; max-width: 740px !important; margin-inline: auto !important; }
+
+/* the pages are in three groups, and there's a search box above them (js/config.js) */
+.pane-settings-page { position: relative; }
+.pane-settings-page .pane-finder { top: 10px; left: 20px; width: 216px; }
+.pane-settings-page .OrbQbwXDhqM- { padding-top: 52px !important; }
+.pane-settings-page .hMFxgFd052k-:not(.HbztwWG73kA-) { height: auto !important; margin: 12px 14px 3px !important; background: none !important; }
+.pane-settings-page .hMFxgFd052k-:not(.HbztwWG73kA-)::before { content: "Steam"; font-size: 12px; font-weight: 600; line-height: 16px; color: var(--pane-soft); opacity: .8; }
+.pane-settings-page .hMFxgFd052k-:not(.HbztwWG73kA-) ~ .hMFxgFd052k-:not(.HbztwWG73kA-)::before { content: "Playing and streaming"; }
+/* one calm column, with neighbouring settings joined into a sheet */
+html[data-pane-place="settings"] .rLxoT9L8pa8- { background: none !important; padding: 0 24px !important; box-sizing: border-box; }
+html[data-pane-place="settings"] .MillenniumSettings { border-top: 0 !important; }
+html[data-pane-place="settings"] .MillenniumSettings .DialogContent_InnerWidth { max-width: none !important; }
+html[data-pane-place="settings"] .DialogHeader { margin: 10px auto 12px !important; padding: 0 4px !important; color: var(--pane-ink) !important; font-size: 26px !important; font-weight: 700 !important; line-height: 34px !important; letter-spacing: -.02em !important; text-transform: none !important; }
+html[data-pane-place="settings"] :is(.SettingsDialogSubHeader, .DialogControlsSectionHeader, .DialogSubHeader) { margin: 22px 0 8px 4px !important; padding: 0 !important; color: var(--pane-soft) !important; font-size: 13px !important; font-weight: 600 !important; line-height: 18px !important; text-transform: none !important; letter-spacing: 0 !important; }
+html[data-pane-place="settings"] .DialogBody > :is(.SettingsDialogSubHeader:first-child, .DialogControlsSection:first-child > .DialogControlsSectionHeader) { margin-top: 0 !important; }
+html[data-pane-place="settings"] .kwxrGJQL5-4-:not(.-EO4FT59VAE-) { margin: 0 !important; border-radius: 0 !important; background: var(--pane-sheet) !important; box-shadow: none !important; flex-shrink: 0; align-items: center; padding-inline: calc(18px + var(--indent-level, 0) * 20px) 16px !important; }
+html[data-pane-place="settings"] .kwxrGJQL5-4-:not(.-EO4FT59VAE-):not(.kwxrGJQL5-4- + .kwxrGJQL5-4-) { border-start-start-radius: calc(18px * var(--pane-round, 1)) !important; border-start-end-radius: calc(18px * var(--pane-round, 1)) !important; }
+html[data-pane-place="settings"] .kwxrGJQL5-4-:not(.-EO4FT59VAE-):not(:has(+ .kwxrGJQL5-4-)) { border-end-start-radius: calc(18px * var(--pane-round, 1)) !important; border-end-end-radius: calc(18px * var(--pane-round, 1)) !important; }
+html[data-pane-place="settings"] .kwxrGJQL5-4-:not(.-EO4FT59VAE-) + .kwxrGJQL5-4-::before { content: ""; position: absolute; top: 0; left: 18px; right: 18px; height: 1px; background: var(--pane-line); }
+html[data-pane-place="settings"] .rLxoT9L8pa8- :not(.kwxrGJQL5-4-, .SettingsDialogSubHeader, .DialogControlsSectionHeader, .DialogHeader) + .kwxrGJQL5-4-:not(.-EO4FT59VAE-) { margin-top: 10px !important; }
+html[data-pane-place="settings"] .ApdBYSq-TZo- { color: var(--pane-ink); font-size: 14px; font-weight: 500; }
+html[data-pane-place="settings"] ._7IQ7dO6JJsQ- { color: var(--pane-soft) !important; font-size: 12.500px; line-height: 17px; }
+/* Millennium's own lists: quieter, with the numbers there when you point at one */
+html[data-pane-place="settings"] .MillenniumItem_Version, html[data-pane-place="settings"] .MillenniumItem_Version span { background: none !important; padding: 0; color: var(--pane-soft); font-size: 12px; font-weight: 400; }
+html[data-pane-place="settings"] .MillenniumPlugins_Metrics { opacity: 0; transition: opacity .2s ease; }
+html[data-pane-place="settings"] .MillenniumPlugins_PluginField:hover .MillenniumPlugins_Metrics { opacity: .8; }
+html[data-pane-place="settings"] .MillenniumPlugins_Metrics span { animation: none !important; background: none !important; }
+html[data-pane-place="settings"] .MillenniumThemes_Author { opacity: .75; }
+html[data-pane-place="settings"] .MillenniumButtonsSection { margin: 0 0 14px !important; }
+html[data-pane-place="settings"] .MillenniumButtonsSection .DialogButton { flex: 0 0 auto !important; padding-inline: 16px !important; }
+
+/* the same switches as in the other windows */
+html[data-pane-place="settings"] .afIqIzaVohw- { width: 40px; margin-inline-end: 0; }
+html[data-pane-place="settings"] .afIqIzaVohw-:hover { box-shadow: none !important; }
+html[data-pane-place="settings"] .afIqIzaVohw- .mF7P-GaWW84- { background: rgba(255, 255, 255, .22) !important; transition: background .16s ease; }
+html[data-pane-place="settings"] .afIqIzaVohw-:hover .mF7P-GaWW84- { background: rgba(255, 255, 255, .3) !important; }
+html[data-pane-place="settings"] .afIqIzaVohw- .mF7P-GaWW84-::before { display: none; }
+html[data-pane-place="settings"] .afIqIzaVohw- .MGJwtg4H5Gw- { top: 3px; bottom: 3px; width: 16px; margin: 0 3px !important; border: 0 !important; background: #fff; box-shadow: none; transition: transform .16s ease, background .16s ease; }
+html[data-pane-place="settings"] .afIqIzaVohw-.kYWJ-fTvdPQ- .mF7P-GaWW84- { background: var(--pane-ink) !important; }
+html[data-pane-place="settings"] .afIqIzaVohw-.kYWJ-fTvdPQ- .MGJwtg4H5Gw- { transform: translate(18px); background: #17161f; }
+html[data-pane-place="settings"] .afIqIzaVohw-.tZJ0p3KkoMw- { opacity: .4; }
+
+/* search springs open: js/search.js */
+.jMO7czlJARs-:has([data-pane-search]) { background: none !important; }
+
+/* the welcome: Steam's mark first, then you */
+.pane-hello-mark { position: absolute; inset: 0; display: grid; place-items: center; color: #fff; transition: opacity .3s ease, scale .5s cubic-bezier(.5, -.4, .7, .4), rotate .5s ease; }
+.pane-hello-mark canvas { width: 182px; height: 182px; margin: -25px; }
+.pane-hello:not(.known) .pane-hello-face { background: none; box-shadow: none; }
+.pane-hello-face img { opacity: 0; scale: .5; rotate: -30deg; border-radius: 50%; transition: opacity .3s ease .12s, scale .6s cubic-bezier(.3, 1.5, .5, 1) .12s, rotate .6s cubic-bezier(.3, 1.3, .5, 1) .12s; }
+.pane-hello.known .pane-hello-mark { opacity: 0; scale: .4; rotate: 40deg; }
+.pane-hello.known .pane-hello-face img { opacity: 1; scale: 1; rotate: none; }
+.pane-hello-words > * { animation: none; opacity: 0; translate: 0 22px; filter: blur(8px); transition: opacity .6s ease, translate .7s cubic-bezier(.2, .8, .2, 1), filter .6s ease; }
+.pane-hello-words b { transition-delay: .1s; }
+.pane-hello.known .pane-hello-words > * { opacity: 1; translate: none; filter: none; }
+
+.pane-hello.gone .pane-hello-middle { opacity: 0; scale: 0; transition: opacity .28s ease .06s, scale .3s cubic-bezier(.6, -.5, .8, .4); }
+.pane-hello.gone :is(.pane-hello-back, .pane-hello-glow) { opacity: 0 !important; animation: none; transition: opacity .4s ease; }
+
+/* the library in a window of its own (js/tabs.js). It has no tabs or friends column */
+html[data-pane-library] { --pane-side: 10px; --pane-dock-top: 40px; }
+html[data-pane-library] .title-area { position: absolute; top: 0; left: 0; right: 0; z-index: 8; }
+html[data-pane-library] .pane-own-library { box-sizing: border-box; padding: 42px 10px 6px 0; }
+.pane-library { display: flex; flex-direction: column; }
+.pane-library > * { flex: 1; min-height: 0; }
+
+/* the first picture, laid out as Steam draws it: its logo a little above the middle, over a wall of games */
+.pane-hello { transition: --lit .7s ease; }
+.pane-hello.start { --lit: #1a9fff !important; }
+.pane-hello.start .pane-hello-ring::before { background: conic-gradient(rgba(255, 255, 255, .12) 14%, transparent 15%, transparent 28%, var(--lit) 29%, var(--lit) 97%, transparent); }
+.pane-hello-wall { position: absolute; left: 0; bottom: 0; width: 160%; height: auto; opacity: 0; transition: opacity .8s ease; }
+.pane-hello.start .pane-hello-wall { opacity: 1; transition: none; }
+.pane-hello.carry .pane-hello-middle { transition: scale .8s cubic-bezier(.3, 1.25, .5, 1), translate .8s cubic-bezier(.3, 1.1, .5, 1); }
+.pane-hello.start .pane-hello-middle { scale: .557; translate: 0 -57px; }
+.pane-hello.start :is(.pane-hello-back, .pane-hello-glow) { opacity: 0; animation: none; }
+.pane-hello.leaving-now :is(.pane-hello-back, .pane-hello-glow) { opacity: 0; animation: none; transition: opacity .45s ease; }
+/* the same picture again in another window: already in place (js/opening.js) */
+.pane-hello.carry :is(.pane-hello-ring, .pane-hello-face) { animation: none; }
+.pane-hello.settled, .pane-hello.settled :is(.pane-hello-back, .pane-hello-ring, .pane-hello-face, .pane-hello-mark, .pane-hello-words > *) { animation: none; }
+.pane-hello.settled.known:not(.leaving-now) :is(.pane-hello-face img, .pane-hello-mark, .pane-hello-words > *) { transition: none; }
+
+/* no picture of its own */
+.pane-blank { display: grid !important; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: linear-gradient(145deg, color-mix(in srgb, var(--pane-accent, #9aa0ff) 62%, #6b6f86), color-mix(in srgb, var(--pane-accent, #9aa0ff) 26%, #2b2d3a)); }
+.pane-blank svg { width: 58%; height: 58%; fill: #fff; stroke: none; opacity: .92; }
+
+/* each tab opens in a window of its own from here */
+.pane-tab-out { display: inline-grid; place-items: center; width: 20px; height: 20px; margin: 0 -7px 0 5px; border-radius: 50%; color: inherit; opacity: .42; vertical-align: middle; cursor: pointer; transition: opacity .2s ease, background-color .2s ease, scale .25s var(--pane-spring); }
+.pane-tab-out svg { display: block !important; width: 11px !important; height: 11px !important; fill: none; stroke: currentColor; stroke-width: 1.700; stroke-linecap: round; stroke-linejoin: round; }
+:is(._9i6wly5eFP8-, .TeJUR2Ktcfk- > div):hover .pane-tab-out { opacity: .8; }
+.pane-tab-out:nth-child(n):hover { opacity: 1 !important; background: rgba(255, 255, 255, .22); scale: 1.12; }
+.pane-tab-out:active { scale: .9; }
+.pane-tab-name { display: inline-flex; align-items: center; height: 100%; }
+.pane-group .pane-blank { border-radius: calc(11px * var(--pane-round, 1)); }
+
+/* the last game's artwork belongs to the library. Settings and Millennium have a plain backdrop */
+html[data-pane-place="settings"] { --pane-panel: var(--pane-sheet); }
+html[data-pane-place="settings"] .pane-stage { display: none; }
+html[data-pane-place="settings"] .sVA9AvgOey4- { background: radial-gradient(70% 90% at 12% 0%, var(--pane-glow-1, rgba(92, 104, 168, .26)), transparent 70%), radial-gradient(60% 90% at 92% 100%, var(--pane-glow-2, rgba(120, 92, 160, .2)), transparent 70%), var(--pane-base-now, #14141b) !important; }
+
+/* the music button, beside the announcements (js/tabs.js) */
+.pane-music-spot { display: flex; align-items: center; margin-right: 8px; -webkit-app-region: no-drag; }
+.pane-music-spot > div, .pane-music-spot > div > div { height: auto !important; min-height: 0 !important; padding: 0 !important; margin: 0 !important; background: none !important; display: flex; }
+.pane-music-button { display: grid; place-items: center; width: 40px; height: 24px; border-radius: 999px; background: var(--pane-hover); color: var(--pane-soft); cursor: pointer; transition: background-color .2s ease, color .2s ease, scale .2s ease; }
+.pane-music-button:nth-child(n):hover { background: var(--pane-select); color: var(--pane-ink); }
+.pane-music-button:active { scale: .94; }
+.pane-music-button.on { color: var(--pane-ink); }
+.pane-music-button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.800; stroke-linecap: round; stroke-linejoin: round; }
+.pane-music-button .pane-slash { stroke-width: 2.200; }
+.pane-music-button.held { opacity: .6; }
+.pane-bars { display: flex; align-items: center; gap: 2.500px; height: 13px; }
+.pane-bars b { width: 2.500px; height: 100%; border-radius: 2px; background: currentColor; transform-origin: 50% 100%; animation: pane-bars 1.1s ease-in-out infinite alternate; }
+.pane-bars b:nth-child(2) { animation-duration: .8s; animation-delay: -.5s; }
+.pane-bars b:nth-child(3) { animation-duration: 1.35s; animation-delay: -.9s; }
+@keyframes pane-bars { from { scale: 1 .28; } to { scale: 1 1; } }
+html[data-pane-still] .pane-bars b { animation: none; scale: 1 .7; }
+/* rain, light or stars from under it (js/effects.js) */
+.pane-music-air { position: fixed; z-index: 40; pointer-events: none; opacity: 0; transition: opacity .8s ease; }
+.pane-music-air.on { opacity: 1; }
+.pane-music-air.across { position: absolute; z-index: -1; -webkit-mask-image: linear-gradient(#000 48%, transparent); mask-image: linear-gradient(#000 48%, transparent); }
+
+/* what's switched off in the settings */
+html[data-pane-off~="arrows"] .pane-tab-out,
+html[data-pane-off~="announcements"] .vhl-71y9Fbg- :is(.alU3I0pZ40g-, .cxrjffWWxAE-),
+html[data-pane-off~="notifications"] .vhl-71y9Fbg- .NrXJnE7n0oc-,
+html[data-pane-off~="bigpicture"] :is(._-7-qiduVay0-, .W0GGATzCRKQ-),
+html[data-pane-off~="bottom"] ._--1xTZwIX4E- { display: none !important; }
+html[data-pane-off~="lastonline"] .pane-people [data-state="offline"] .pane-who > span + span { display: none; }
+/* the address, above Steam's own pages. It always shows on other websites, so you can see where you are */
+html[data-pane-off~="address"][data-pane-site="steam"] .AG1LMhd36Ls- ._2qaCGzBcyVI- { display: none !important; }
+[data-pane-melt] { -webkit-mask-image: linear-gradient(transparent, rgba(0, 0, 0, .35) 26px, #000 74px); mask-image: linear-gradient(transparent, rgba(0, 0, 0, .35) 26px, #000 74px); }
+/* the parts of a game's page, where you put them (js/game.js) */
+.HXrEg6CEJKI-[data-pane-arranged] { position: relative; }
+.HXrEg6CEJKI-[data-pane-arranged] > :is(.kfyQ13Ys17s-, ._55I3oyLe33U-, .LcjeGTqjtIs-) { display: block !important; position: static !important; float: none !important; width: auto !important; height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; }
+.HXrEg6CEJKI-[data-pane-arranged] > :is(.kfyQ13Ys17s-, ._55I3oyLe33U-, .LcjeGTqjtIs-) > * { position: absolute; box-sizing: border-box; }
+.HXrEg6CEJKI- [data-pane-void] { display: none !important; }

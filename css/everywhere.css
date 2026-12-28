@@ -1,0 +1,163 @@
+/* Pane — the pieces every Steam window shares: menus, drop-down lists, tips, switches, sliders and scroll bars.
+   js/everywhere.js puts this into every window Steam opens, straight after Steam's own styles.
+   It also marks each window: main, friends, dialog, other (the sign-in window, Big Picture...) or clear (see-through ones). */
+
+:where(html) {
+  --pane-round: calc(var(--pane-round-percent, 100) / 100); /* "Corner roundness" in the settings */
+  --pane-ink: #f6f6fb;
+  --pane-soft: #d3d4dd;
+  --pane-pill: rgba(255, 255, 255, .15);
+  --pane-pill-over: rgba(255, 255, 255, .24);
+  --pane-sheet: rgba(255, 255, 255, .085);
+  --pane-line: rgba(255, 255, 255, .09);
+  --pane-solid: #1b1a1f;
+  --pane-spring: cubic-bezier(.3, 1.35, .45, 1);
+  --pane-dark: #17161f;
+  --pane-edge: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .08);
+}
+:where(html) { --pane-menu-edge: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(255, 255, 255, .1); }
+
+/* ---------- See-through windows: menus, tips, and the overlay over your game ---------- */
+
+html:is([data-pane-window="clear"], [data-pane-window="toast"]), html:is([data-pane-window="clear"], [data-pane-window="toast"]) body { background: transparent !important; }
+
+/* ---------- Windows without a look of their own ---------- */
+
+html[data-pane-window="other"] { background: var(--pane-solid) !important; }
+html[data-pane-window="other"] body { position: relative; isolation: isolate; background: none !important; color: var(--pane-ink); }
+html[data-pane-window="other"] body::before {
+  content: ""; position: fixed; inset: -140px; z-index: -1; pointer-events: none;
+  background: var(--pane-soft-art, none) 60% 30% / 130% auto no-repeat; background-size: max(130%, 130vh * 3) auto;
+}
+
+/* ---------- Minimise, maximise, close ---------- */
+
+.minimizeButton { --pane-lit: #f7c64f; --pane-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.200 5h7.600' fill='none' stroke='%23000' stroke-width='1.300' stroke-linecap='round'/%3E%3C/svg%3E"); }
+.maximizeButton { --pane-lit: #55cf6a; --pane-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect x='1.300' y='1.300' width='7.400' height='7.400' rx='1.800' fill='none' stroke='%23000' stroke-width='1.300'/%3E%3C/svg%3E"); }
+.restoreButton { --pane-lit: #55cf6a; --pane-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cg fill='none' stroke='%23000' stroke-width='1.300' stroke-linecap='round'%3E%3Crect x='.8' y='3' width='6.200' height='6.200' rx='1.500'/%3E%3Cpath d='M3.400.8h3.800a2 2 0 0 1 2 2v3.800'/%3E%3C/g%3E%3C/svg%3E"); }
+.closeButton.windowControlButton { --pane-lit: #ff6b62; --pane-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M1.700 1.700l6.600 6.600M8.300 1.700l-6.600 6.600' fill='none' stroke='%23000' stroke-width='1.300' stroke-linecap='round'/%3E%3C/svg%3E"); }
+
+/* ---------- Right-click menus and drop-down lists ----------
+   They open inside a window, or as a small see-through window of their own. Neither can blur what's behind it,
+   so they're nearly solid, in the artwork's own darkest colour. */
+
+.GreenEnvelopeMenu, .JFSzUCtMXFw-, .DesktopUI .JFSzUCtMXFw-, html._75X6HzwBhoc- .JFSzUCtMXFw- {
+  padding: 0 !important; overflow: hidden auto; border: 0 !important; border-radius: calc(14px * var(--pane-round, 1)) !important;
+  background: var(--pane-solid) !important; color: var(--pane-ink);
+  box-shadow: var(--pane-menu-edge), 0 14px 40px rgba(0, 0, 0, .42) !important;
+}
+html._75X6HzwBhoc- .JFSzUCtMXFw- { box-shadow: var(--pane-menu-edge) !important; } /* its window ends at its edge */
+.YdiQsZuXg2E-, .JFSzUCtMXFw- > .n2n5yuvfD-s- { padding: 6px !important; background: none !important; }
+.odv3qL0jKrQ-, ._76JQCA2LSJ0-, .DesktopUI ._76JQCA2LSJ0- {
+  border: 0 !important; border-radius: calc(9px * var(--pane-round, 1)); color: var(--pane-ink) !important; font-size: 13px !important; line-height: 17px; text-transform: none !important;
+}
+.odv3qL0jKrQ-, .DesktopUI ._76JQCA2LSJ0- { padding: 8px 14px !important; }
+.odv3qL0jKrQ-._7kRaAK4EOMc-:hover, ._76JQCA2LSJ0-:hover, .DesktopUI ._76JQCA2LSJ0-:hover, .DesktopUI ._76JQCA2LSJ0-._1Zkw8Hwe0PE- { background: rgba(255, 255, 255, .15) !important; color: #fff !important; }
+.odv3qL0jKrQ- svg, ._76JQCA2LSJ0- svg { color: inherit; }
+.odv3qL0jKrQ-.W3k-lO8dAVk- { flex: none; width: auto !important; min-width: 0; height: 1px; margin: 5px 14px !important; padding: 0 !important; border: 0 !important; border-radius: 0; background: rgba(255, 255, 255, .11); }
+.odv3qL0jKrQ-.disabled, .odv3qL0jKrQ-.kG4N8oiCjH8-, ._76JQCA2LSJ0-.disabled, .DesktopUI ._76JQCA2LSJ0-.disabled:hover { background: none !important; color: rgba(246, 246, 251, .42) !important; }
+
+:is(.JFSzUCtMXFw-, .GreenEnvelopeMenu) :is(._1PjdoSdI-Ds-, .TeCmREWVgIQ-, .YdiQsZuXg2E- > :is(div, hr):empty) { flex: none; width: auto !important; height: 1px !important; min-height: 1px !important; margin: 5px 14px !important; padding: 0 !important; border: 0 !important; background: rgba(255, 255, 255, .11) !important; }
+
+/* the first line of a game's menu */
+.OTYVuJUC6q4-:not(:hover, :focus) { background: none !important; }
+.OTYVuJUC6q4- { font-weight: 600; letter-spacing: normal !important; }
+
+/* ---------- One of a few: small, medium, large ---------- */
+
+.S-ML1xJ2g6g- { gap: 2px; padding: 4px !important; border: 0 !important; border-radius: 999px !important; background: rgba(255, 255, 255, .1) !important; box-shadow: none !important; }
+.S-ML1xJ2g6g- > ._6zj1EJeADnw- {
+  position: relative; margin: 0 !important; padding: 7px 14px !important; border: 0 !important; border-radius: 999px !important; background: none !important;
+  color: var(--pane-soft) !important; font-size: 13px !important; line-height: 17px; text-shadow: none !important; white-space: nowrap; transition: background .15s ease, color .15s ease;
+}
+.S-ML1xJ2g6g- > ._6zj1EJeADnw-::before { display: none !important; }
+.S-ML1xJ2g6g- > ._6zj1EJeADnw-:not(.TjMqoWzoLY4-):hover { background: rgba(255, 255, 255, .1) !important; color: #fff !important; }
+.S-ML1xJ2g6g- > ._6zj1EJeADnw-.mHUNUyJB78w-, .S-ML1xJ2g6g- > ._6zj1EJeADnw-.mHUNUyJB78w-:hover { background: rgba(255, 255, 255, .24) !important; color: #fff !important; font-weight: 600; }
+
+/* small tips */
+.DfVfulWxy6w- { padding: 6px 11px !important; border-radius: calc(11px * var(--pane-round, 1)) !important; background: var(--pane-solid) !important; color: var(--pane-ink) !important; box-shadow: var(--pane-menu-edge) !important; }
+
+/* ---------- People ---------- */
+
+.avatarHolder, .avatarHolder :is(.avatar, .avatarFrame) { box-shadow: none !important; }
+.avatarHolder .avatar { width: 100% !important; height: 100% !important; box-sizing: border-box; border: 0 !important; border-radius: 50% !important; object-fit: cover; }
+.avatarFrame { display: none !important; } /* made for square pictures */
+.avatarHolder .avatarStatus {
+  display: block !important; position: absolute; inset: auto 0 0 auto !important; z-index: 2; width: 26% !important; min-width: 9px !important; max-width: 14px !important; height: auto !important; aspect-ratio: 1;
+  border-radius: 50% !important; background: #8fc7ff !important; box-shadow: 0 0 0 2px var(--pane-solid) !important;
+}
+:is(:is(.ingame, .watchingbroadcast) .avatarHolder, .avatarHolder.ingame) .avatarStatus { background: #6fe3a5 !important; }
+.awayOrSnooze .avatarHolder .avatarStatus { background: #f4cb7c !important; }
+:is(.offline .avatarHolder, .avatarHolder.offline) .avatarStatus { background: #8d8ea6 !important; }
+
+/* ---------- Scroll bars ---------- */
+
+::-webkit-scrollbar { width: 10px; height: 10px; background: transparent !important; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent !important; }
+::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 999px !important; background: rgba(255, 255, 255, .24) padding-box !important; }
+::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, .4) padding-box !important; }
+
+/* what you can reach with the keyboard shows it */
+:is(button, a, [role="button"], input):focus-visible { outline: 2px solid rgba(255, 255, 255, .6) !important; outline-offset: 2px; }
+
+.window_resize_grip { opacity: .22 !important; filter: grayscale(1); }
+
+:is([data-accent-color="storegreen"], [data-accent-color="green"]) { --color-accent-contrast: #17161f; }
+
+input:is([type="checkbox"], [type="radio"], [type="range"]), progress { accent-color: #f6f6fb; }
+
+/* ---------- Big Picture ---------- */
+
+/* the menu that slides in from the left */
+.cTzdmBsj0u8- { border-radius: 0 calc(22px * var(--pane-round, 1)) calc(22px * var(--pane-round, 1)) 0; background: color-mix(in srgb, var(--pane-solid) 88%, transparent) !important; backdrop-filter: blur(30px); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
+.Uq1Ucyx1Fkk- { border-radius: calc(14px * var(--pane-round, 1)); overflow: hidden; } /* screenshots and clips */
+
+/* a list of choices that opens over the page */
+:is([data-pane-list]) { background: var(--pane-solid, #1b1a1f) !important; border-radius: calc(13px * var(--pane-round, 1)) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13), 0 12px 32px rgba(0, 0, 0, .42) !important; overflow: hidden auto; }
+
+/* ---------- Signing in, and choosing an account ---------- */
+
+.vFrnDKZM1hQ- { background: none !important; }
+._0bxuA37JkKU- { display: none; } /* Steam's moving picture: the window has the theme's own backdrop */
+.DesktopUI .nDeyaiwwOlE- { border: 0; box-shadow: none; }
+
+/* the list a drop-down opens: Steam gives it the same class as the box itself, but it has to cover what's behind it */
+.AWM2T-sfNd0-._DialogInputContainer { margin: 4px 0 !important; border: 0 !important; border-radius: calc(14px * var(--pane-round, 1)) !important; overflow: hidden auto;
+  background: var(--pane-solid, #1b1a1f) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13), 0 14px 40px rgba(0, 0, 0, .42) !important; }
+
+/* ---------- 1.3: motion ---------- */
+@keyframes pane-in { from { opacity: 0; } }
+@keyframes pane-down { from { opacity: 0; translate: 0 -16px; } }
+@keyframes pane-up { from { opacity: 0; translate: 0 34px; } }
+@keyframes pane-settle { from { translate: 0 -5px; } }
+/* menus fade in while their lines settle. The menu itself keeps its size and place, because Steam measures it as it opens */
+.JFSzUCtMXFw-, .AWM2T-sfNd0-._DialogInputContainer { animation: pane-in .13s ease both; }
+.YdiQsZuXg2E- { animation: pane-settle .18s cubic-bezier(.2, .8, .3, 1) both; }
+html[data-pane-window="dialog"] .DialogContent_InnerWidth { animation: pane-in .22s ease both; }
+.DialogButton { transition: background-color .18s ease, color .18s ease, scale .18s ease, opacity .18s ease; }
+.DialogButton:active:not(:disabled) { scale: .97; }
+
+/* the lit-up choice slides to the one you pick: js/everywhere.js says where it is. Until then it lights up in place */
+.dJXaNmBy-Ag-[data-pane-glide], .DialogToggleField_OptionPanel[data-pane-glide] { isolation: isolate; }
+.dJXaNmBy-Ag-[data-pane-glide] .rB0bL-tvRQQ-.mSrabfQ3MsQ-, .DialogToggleField_OptionPanel[data-pane-glide] .DialogToggleField_Option.Active { background: none !important; }
+.dJXaNmBy-Ag-[data-pane-glide]::before, .DialogToggleField_OptionPanel[data-pane-glide]::before { content: ""; position: absolute; z-index: -1; margin: 0; pointer-events: none; left: var(--glide-x); top: var(--glide-y); width: var(--glide-w); height: var(--glide-h); }
+.dJXaNmBy-Ag-[data-pane-glide]::before { border-radius: calc(13px * var(--pane-round, 1)); background: rgba(255, 255, 255, .18); }
+.DialogToggleField_OptionPanel[data-pane-glide]::before { border-radius: 999px; background: #f6f6fb; }
+.dJXaNmBy-Ag-[data-pane-glide="moves"]::before, .DialogToggleField_OptionPanel[data-pane-glide="moves"]::before { transition: top .34s var(--pane-spring), left .34s var(--pane-spring), width .34s var(--pane-spring), height .34s var(--pane-spring); }
+/* a page of settings arrives a group at a time */
+.DialogContent_InnerWidth .DialogBody > * { animation: pane-rise .38s cubic-bezier(.2, .8, .25, 1) both; }
+.DialogContent_InnerWidth .DialogBody > :nth-child(2) { animation-delay: .04s; }
+.DialogContent_InnerWidth .DialogBody > :nth-child(3) { animation-delay: .08s; }
+.DialogContent_InnerWidth .DialogBody > :nth-child(4) { animation-delay: .12s; }
+.DialogContent_InnerWidth .DialogBody > :nth-child(n + 5) { animation-delay: .15s; }
+@keyframes pane-rise { from { opacity: 0; translate: 0 12px; } }
+.windowControlButton { transition: background-color .18s ease, color .18s ease, scale .2s ease !important; }
+.windowControlButton:hover { scale: 1.1; }
+.windowControlButton:active { scale: .92; }
+
+/* "Animations" is off, or Windows is set to show less motion */
+html[data-pane-still] *, html[data-pane-still] *::before, html[data-pane-still] *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; transition-duration: .01ms !important; transition-delay: 0s !important; } }
+
+/* "Colour from the artwork": the main button in dialogs */
+html[data-pane-accent] .PopupFullWindow button.DialogButton.Primary { background: var(--pane-accent, #f6f6fb) !important; }

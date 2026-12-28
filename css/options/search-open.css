@@ -1,0 +1,9 @@
+/* Search boxes stay open. */
+[data-pane-search]:nth-child(n):nth-child(n) { clip-path: none !important; transition: none !important; }
+[data-pane-search]:nth-child(n):nth-child(n) > * { opacity: 1 !important; }
+[data-pane-search]:not(input):nth-child(n):nth-child(n)::before { content: none !important; }
+input[data-pane-search]:nth-child(n):nth-child(n) { background-image: none !important; color: #f6f6fb !important; }
+input[data-pane-search]:nth-child(n):nth-child(n)::placeholder { opacity: 1 !important; }
+[data-pane="menu-find"][data-pane="menu-find"] { width: 290px !important; }
+[data-pane="menu-find"][data-pane="menu-find"] input { opacity: 1; }
+[data-pane="menu-group"][data-wide][data-wide] { margin-right: calc(var(--names, 720px) + 296px - 1700px) !important; }

@@ -1,0 +1,1 @@
+:root:root { --pane-tint: var(--pane-solid, #282730); --pane-tint-strong: var(--pane-solid, #282730); --pane-frost: none; --pane-panel: var(--pane-solid, #282730); --pane-sheet: color-mix(in srgb, var(--pane-solid, #282730) 92%, #fff); }

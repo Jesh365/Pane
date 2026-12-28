@@ -1,0 +1,1 @@
+:root:root { --pane-tint: rgba(44, 42, 72, .30); --pane-frost: blur(12px) saturate(140%) brightness(.58); --pane-panel: var(--pane-tint); --pane-panel-frost: var(--pane-frost); }

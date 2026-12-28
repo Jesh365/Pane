@@ -1,0 +1,146 @@
+/* Pane — a game's store page, laid out like its library page.
+   Everything is scoped to html.pane-app, which js/web.js adds once it has recognised the page. */
+
+html.pane-app {
+  --ink: #f6f6fb; --soft: #d3d4dd; --base: #101015; --sheet: rgba(16, 16, 22, .46);
+  --glass: rgba(34, 34, 42, .58); --frost: blur(36px) saturate(135%) brightness(.56);
+  --edge: inset 0 1px 0 rgba(255, 255, 255, .24), inset 0 0 0 1px rgba(255, 255, 255, .09), 0 14px 40px rgba(8, 8, 14, .28);
+  --pill: rgba(255, 255, 255, .13); --pill-hover: rgba(255, 255, 255, .22);
+}
+
+/* ---------- Artwork: a blurred copy behind everything, a sharp copy at the top ---------- */
+html.pane-app body { position: relative; isolation: isolate; }
+html.pane-app body::after {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: max(560px, 38vw); z-index: -1; pointer-events: none;
+  background: linear-gradient(rgba(10, 10, 16, .55), transparent 120px), linear-gradient(90deg, rgba(10, 10, 16, .5), rgba(10, 10, 16, .12) 55%, rgba(10, 10, 16, .2)), var(--pane-art, none) 50% 25% / cover no-repeat;
+  /* fades in at the top so it runs on from the blurred artwork behind Steam's title bar */
+  -webkit-mask-image: linear-gradient(rgba(0, 0, 0, .35), #000 110px, #000 45%, transparent); mask-image: linear-gradient(rgba(0, 0, 0, .35), #000 110px, #000 45%, transparent);
+}
+html.pane-app :is(.responsive_page_frame, .responsive_page_content, .responsive_page_template_content, .game_page_background, #footer, .related_items_ctn, .queue_ctn, .game_background_glow, #game_highlights) { background: none !important; }
+html.pane-app :is(.game_page_background_ctn, .game_background_lighten) { display: none !important; }
+
+/* ---------- Layout ---------- */
+html.pane-app .page_content_ctn { display: flex; flex-direction: column; }
+html.pane-app .page_top_area { display: contents; }
+html.pane-app .page_content { width: auto; max-width: 1200px; box-sizing: border-box; margin-left: 26px; margin-right: 26px; }
+@media (min-width: 1252px) { html.pane-app .page_content { width: 1200px; margin-left: auto; margin-right: auto; } }
+/* these rows keep room at the sides for their arrows */
+html.pane-app .related_items_ctn .page_content { margin-left: 65px; margin-right: 65px; }
+@media (min-width: 1252px) { html.pane-app .related_items_ctn .page_content { width: 1122px; margin-left: auto; margin-right: auto; } }
+html.pane-app .pane-hero { order: -4; height: clamp(250px, 23vw, 620px); display: flex; align-items: flex-end; padding: 0 14px 26px; }
+html.pane-app .pane-logo { display: block; max-width: min(400px, 45%); max-height: 78%; object-fit: contain; object-position: left bottom; }
+html.pane-app .pane-title { max-width: 60%; font-size: clamp(30px, 3.4vw, 52px); font-weight: 700; line-height: 1.08; letter-spacing: -.01em; color: #fff; text-wrap: balance; }
+/* Steam's title row floats over the bottom right of the artwork; the name itself stays for screen readers */
+html.pane-app .page_title_area { order: -3; position: relative; height: 0; min-height: 0; padding: 0; z-index: 2; }
+html.pane-app .page_title_area :is(.breadcrumbs, .apphub_AppIcon) { display: none !important; }
+html.pane-app .apphub_HeaderStandardTop { position: absolute; right: 0; bottom: 24px; display: flex; flex-direction: row-reverse; align-items: flex-end; gap: 10px; background: none; }
+html.pane-app .apphub_OtherSiteInfo { float: none; margin: 0; display: flex; gap: 10px; align-items: flex-end; }
+html.pane-app #appHubAppName { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ---------- The bar ---------- */
+html.pane-app .pane-buy {
+  order: -2; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 30px; padding: 10px 24px 10px 10px; border-radius: calc(24px * var(--pane-round, 1));
+  color: var(--ink); background: var(--glass); backdrop-filter: var(--frost); box-shadow: var(--edge);
+}
+html.pane-app .pane-main { min-width: 190px; height: 56px; padding: 0 28px; border: 0; border-radius: calc(17px * var(--pane-round, 1)); background: var(--ink); color: #17161f; font: 600 18px/1 "Motiva Sans", Arial, sans-serif; cursor: pointer; }
+html.pane-app .pane-main:hover { background: #fff; }
+html.pane-app .pane-price { display: flex; align-items: center; gap: 12px; margin-left: -8px; }
+html.pane-app .pane-price > span:last-child { display: flex; flex-direction: column; line-height: 1.15; }
+html.pane-app .pane-price s { font-size: 13px; color: var(--soft); }
+html.pane-app .pane-price b { font-size: 20px; font-weight: 600; }
+html.pane-app .pane-cut { padding: 7px 10px; border-radius: 999px; background: rgba(111, 227, 165, .18); color: #a8f3ca; font-size: 15px; font-weight: 600; }
+html.pane-app .pane-stat { min-width: 0; font-size: 14px; font-weight: 600; line-height: 19px; }
+html.pane-app .pane-stat > span:first-child { display: block; font-size: 13px; font-weight: 400; color: var(--soft); }
+html.pane-app .pane-stat a { color: var(--ink); }
+html.pane-app .pane-stat a:hover { text-decoration: underline; text-underline-offset: 3px; }
+html.pane-app .pane-all { margin-left: auto; border: 0; background: var(--pill); color: var(--ink); height: 36px; padding: 0 16px; border-radius: 999px; font: 500 13px/1 "Motiva Sans", Arial, sans-serif; cursor: pointer; }
+html.pane-app .pane-all:hover { background: var(--pill-hover); }
+html.pane-app :is(.pane-main, .pane-all):focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+/* details that moved up into the bar */
+html.pane-app .pane-dup { display: none !important; }
+
+/* wishlist, follow, ignore: the quiet row under the bar */
+html.pane-app .queue_and_playtime { display: contents; } /* for games you own, your play time and review stay below the pictures */
+html.pane-app .queue_overflow_ctn { order: -1; margin: 6px 0 14px; padding: 0; }
+html.pane-app .game_area_play_stats { width: auto !important; max-width: 1200px; box-sizing: border-box; margin: 24px 26px 0; padding: 18px 20px; border-radius: calc(20px * var(--pane-round, 1)); background: var(--sheet) !important; }
+@media (min-width: 1252px) { html.pane-app .game_area_play_stats { width: 1200px !important; margin: 24px auto 0; } }
+html.pane-app .queue_ctn { width: auto !important; max-width: 1200px; box-sizing: border-box; margin: 0 auto; }
+html.pane-app .queue_actions_ctn { padding: 12px 0 !important; }
+@media (max-width: 1251px) { html.pane-app .queue_ctn { margin: 0 26px; } }
+
+/* ---------- Buttons and links ---------- */
+html.pane-app :is(.btnv6_blue_hoverfade, .btn_blue_steamui, .btnv6_lightblue_blue, .queue_menu_arrow) { border-radius: 999px !important; background: var(--pill) !important; color: var(--ink) !important; box-shadow: none !important; }
+html.pane-app :is(.btnv6_blue_hoverfade, .btn_blue_steamui, .btnv6_lightblue_blue) > span { background: none !important; color: var(--ink) !important; border-radius: 999px; }
+html.pane-app :is(.btnv6_blue_hoverfade, .btn_blue_steamui, .btnv6_lightblue_blue, .queue_menu_arrow):hover { background: var(--pill-hover) !important; }
+html.pane-app .btnv6_lightblue_blue { border-color: transparent !important; }
+html.pane-app .queue_menu_arrow { margin-left: 3px; }
+html.pane-app .btn_green_steamui { border-radius: 999px !important; background: var(--ink) !important; color: #17161f !important; }
+html.pane-app .btn_green_steamui > span { background: none !important; color: #17161f !important; text-shadow: none !important; font-weight: 600; }
+html.pane-app .btn_green_steamui:hover { background: #fff !important; }
+html.pane-app :is(.linkbar, .app_tag, .game_area_details_specs_ctn, .game_area_details_specs_ctn .label) { background: none !important; color: var(--soft) !important; }
+html.pane-app .app_tag { background: var(--pill) !important; border-radius: 999px !important; padding: 0 11px !important; line-height: 25px !important; box-shadow: none !important; }
+html.pane-app :is(.linkbar, .app_tag, .game_area_details_specs_ctn):hover { color: #fff !important; }
+html.pane-app .app_tag:hover { background: var(--pill-hover) !important; }
+
+/* ---------- Pictures and the summary ---------- */
+html.pane-app .game_header_image_full { display: none; }
+html.pane-app .highlight_ctn { background: none !important; }
+html.pane-app .highlight_overflow { border-radius: calc(20px * var(--pane-round, 1)); }
+html.pane-app #glanceMidCtn { justify-content: flex-start !important; gap: 18px; }
+html.pane-app #glanceMidCtn > * { flex: none !important; }
+html.pane-app .glance_ctn { background: var(--sheet) !important; border-radius: calc(20px * var(--pane-round, 1)); padding: 18px !important; box-sizing: border-box; }
+html.pane-app .game_description_snippet { font-size: 15px; line-height: 22px; color: var(--ink); padding: 0 0 12px; }
+
+/* ---------- Cards ---------- */
+html.pane-app :is(.game_meta_data .block, .game_area_purchase_game) { background: var(--sheet) !important; border: 0 !important; border-radius: calc(20px * var(--pane-round, 1)) !important; box-shadow: none !important; }
+html.pane-app .game_meta_data .block { overflow: hidden; }
+html.pane-app .game_meta_data .block.heading { border-radius: calc(20px * var(--pane-round, 1)) calc(20px * var(--pane-round, 1)) 0 0 !important; }
+html.pane-app .game_meta_data .block.heading + .block { border-radius: 0 0 calc(20px * var(--pane-round, 1)) calc(20px * var(--pane-round, 1)) !important; }
+/* the price and button sit inside their card, not across its edge */
+html.pane-app .game_area_purchase_game { padding-bottom: 58px !important; margin-bottom: 14px !important; }
+html.pane-app .game_area_purchase_game > .game_purchase_action { bottom: 12px !important; right: 12px !important; }
+html.pane-app .game_purchase_action_bg { background: rgba(255, 255, 255, .12) !important; border-radius: 999px !important; padding: 3px !important; }
+html.pane-app :is(.game_purchase_price, .discount_block, .discount_prices) { background: none !important; }
+html.pane-app .discount_final_price { color: var(--ink) !important; }
+html.pane-app .bundle_contents_preview { background: rgba(255, 255, 255, .07) !important; border-radius: calc(12px * var(--pane-round, 1)); }
+html.pane-app .page_content h2:not(.title), html.pane-app .block_title { background: none !important; text-transform: none !important; letter-spacing: 0 !important; font-size: 17px !important; font-weight: 600 !important; color: var(--ink) !important; }
+html.pane-app :is(.pane-sheet, .review_box) { background: var(--sheet) !important; border: 0 !important; border-radius: calc(20px * var(--pane-round, 1)) !important; box-shadow: none !important; }
+html.pane-app .review_box { overflow: hidden; }
+html.pane-app :is(.pane-press, .FollowButton) { background: var(--pill) !important; color: var(--ink) !important; border-radius: 999px !important; box-shadow: none !important; }
+html.pane-app :is(.pane-press, .FollowButton):hover { background: var(--pill-hover) !important; }
+html.pane-app .DRM_notice { background: rgba(244, 203, 124, .16) !important; border-radius: calc(12px * var(--pane-round, 1)); }
+
+/* ---------- Greys that Steam meant for dark blue, lifted so they read on any artwork ---------- */
+html.pane-app :is(.game_meta_data, .glance_ctn, .game_area_sys_req, .game_area_description, .related_items_ctn, .review_box) { color: var(--soft); }
+html.pane-app :is(.grid_label, .grid_content, .subtitle, .reason, .similar_recent_apps_container, .details_block, .details_block b, .game_area_sys_req, .game_area_sys_req strong, .discount_original_price,
+  .glance_tags_label, .responsive_hidden, .game_purchase_subscription, .package_contents, .dev_row, .game_language_options, .review_box :is(.postedDate, .vote_info, .hours, .num_reviews, .num_owned_games, .control_block, .text)) { color: var(--soft) !important; }
+html.pane-app #game_area_legal { color: #a9a9be !important; }
+
+/* ---------- Writing a review ---------- */
+html.pane-app .game_area_play_stats textarea { background: rgba(255, 255, 255, .10) !important; border: 0 !important; border-radius: calc(14px * var(--pane-round, 1)) !important; color: var(--ink) !important; box-shadow: none !important; }
+html.pane-app .game_area_play_stats .controls { border-radius: calc(14px * var(--pane-round, 1)); }
+
+/* ---------- Plugins ---------- */
+/* How Long To Beat, wherever it's been told to go */
+html.pane-app #hltb-store-data { box-sizing: border-box; margin-bottom: 14px; padding: 16px 18px; border: 0; border-radius: calc(20px * var(--pane-round, 1)); background: var(--sheet); }
+html.pane-app #hltb-store-data :is(.hltb-store-title, .hltb-store-title a) { font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--ink); }
+html.pane-app #hltb-store-data .hltb-store-title { margin: 0 0 10px; }
+html.pane-app #hltb-store-data .hltb-store-title a { display: inline; margin: 0; }
+html.pane-app #hltb-store-data .hltb-store-title a:hover { text-decoration: underline; text-underline-offset: 3px; }
+html.pane-app #hltb-store-data .hltb-store-rows { gap: 0; }
+html.pane-app #hltb-store-data .hltb-store-row { padding: 6px 0; font-size: 13px; color: var(--soft); }
+html.pane-app #hltb-store-data:not([data-hltb-header]) .hltb-store-row + .hltb-store-row { border-top: 1px solid rgba(255, 255, 255, .08); }
+html.pane-app #hltb-store-data .hltb-store-row span { color: var(--ink); font-weight: 600; }
+html.pane-app #hltb-store-data .hltb-store-loading { color: var(--soft); font-size: 13px; }
+html.pane-app #hltb-store-data > .hltb-store-link { display: inline-block; margin-top: 10px; padding: 6px 14px; border-radius: 999px; background: var(--pill); color: var(--ink); font-size: 13px; }
+html.pane-app #hltb-store-data > .hltb-store-link:hover { background: var(--pill-hover); }
+/* at the top it's a small card of glass over the artwork, above the community buttons */
+html.pane-app #hltb-store-data[data-hltb-header] { margin-bottom: 0; padding: 10px 16px; border-radius: calc(16px * var(--pane-round, 1)); background: var(--glass); backdrop-filter: var(--frost); box-shadow: var(--edge); }
+html.pane-app #hltb-store-data[data-hltb-header] :is(.hltb-store-title, .hltb-store-title a) { font-size: 13px; }
+html.pane-app #hltb-store-data[data-hltb-header] .hltb-store-title { margin: 0; }
+html.pane-app #hltb-store-data[data-hltb-header] .hltb-store-rows { gap: 18px; }
+html.pane-app #hltb-store-data[data-hltb-header] .hltb-store-row { padding: 0; font-size: 12px; line-height: 16px; }
+html.pane-app .page_title_area:has(#hltb-store-data) { display: block; }
+html.pane-app .page_title_area .breadcrumbs:has(> #hltb-store-data) { display: contents !important; }
+html.pane-app .page_title_area .breadcrumbs:has(> #hltb-store-data) > :not(#hltb-store-data) { display: none !important; }
+html.pane-app .page_title_area #hltb-store-data { position: absolute; right: 0; bottom: 74px; }

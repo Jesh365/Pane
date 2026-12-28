@@ -1,0 +1,130 @@
+# Changelog
+
+## 2.3.1
+
+- Fixed: in smaller windows, a sale's banner in the store had a hard edge on its left
+
+## 2.3.0
+
+- A preview beside the settings: a small Steam, with one of your own games in it, that changes as you do
+- Point at a setting and the part it's about lights up. Parts you've switched off show faintly, so you can see where they'd go
+- It stays put while you scroll, and you can hide it
+
+## 2.2.0
+
+- Living artwork: a game's picture drifts, skies and smoke flow, lights glow, and it has some depth when you move the mouse
+- Embers, dust, snow or rain float past in the game's own colours, or nothing at all. All of it is under Motion in the settings
+- Animated artwork you've set for a game keeps playing. If you own a game's animated profile background, that plays instead
+- It rests while a game runs, when Steam isn't in front, and when you scroll past it
+- Store and community pages line up with the tabs at the top of the window
+- Pages always fade out at the top and bottom, in the store and in your library
+- How Long To Beat matches the theme on store pages
+- Fixed: the corners of the chosen trailer, the start of the bar under trailers, and the search boxes on the community page
+
+## 2.1.0
+
+- Arrange a game's page: drag each part under the artwork to the left, the right, across the page, or out of sight
+- The store's menu is a floating pill of glass instead of a bar across the page, and what opens under it is a sheet of glass
+- Pages melt into the backdrop at the top as you scroll, in the store and in your library
+- The address above Steam's own pages is gone. It still shows on other websites, and there's a setting to bring it back
+- Ambient music fades down while a trailer plays with sound
+- The bar under trailers is as thin as the page's scroll bar
+- Fixed: square corners on store pages
+
+## 2.0.0
+
+Faster
+- The blur behind the glass is made once for each game, on a tiny copy, instead of over and over while you use Steam. Scrolling the library is up to twice as fast
+- Covers, store lists and Steam's web pages do far less work while you scroll, and pages you open again keep their finished styles
+- Less going on in the background, and next to nothing while Steam is minimised
+
+Settings
+- Themes and plugins open their settings in a window of their own, with one click from Millennium's lists
+- Search, a reset on every setting, and one for the whole page
+- Colour themes: Graphite, Midnight, Ocean, Forest, Plum, Rose, Ember, Gold, or your own colour
+- New: colour strength, backdrop brightness, corner roundness, friends list width
+- More to switch off: pop-out arrows, announcements, notifications, Big Picture, the bottom bar, group chats, offline friends, folding search boxes
+- Steam's settings and Millennium's are one calm column, with a search box
+
+Motion
+- From one game to the next, the artwork and page glide the way you're going
+- A game in the store opens out of its picture as a finished page
+- Back and forward slide the page over
+- Music effects round the button, across the whole top bar, or off
+
+## 1.9.0
+
+- A game you click grows into its page, in the store and in your library
+- Something comes out of the music button to match the track: rain, warm light and notes, headlights, or stars
+- Music from a game is gone, and with it the browser window it needed
+- New settings: Games open out, Effects from the button
+
+## 1.8.0
+
+- Sounds for starting and closing Steam
+- Ambient music: a button beside the announcements, with four tracks made for Pane, and a volume. It stops while you play
+- The start and the goodbye run smoothly in a clear window of their own. Closing ends as a circle, with Steam's logo and its ring
+- Steam's own first picture is covered as soon as the theme loads. A new setting can leave it out altogether
+- Settings and Millennium have a plain backdrop. The last game's artwork stays in the library
+- Settings pages keep a comfortable width on wide screens
+- The top of a page could be cut off by a few pixels
+- New settings, under Music
+
+## 1.7.0
+
+- One window from start to finish: Steam's logo turns into your picture, and the small window grows into the big one. Closing Steam does the reverse, and shrinks away behind the logo
+- A different greeting each time, for the morning, afternoon, evening and night
+- Every tab has a button that opens it in a window of its own, the library included
+- Settings opens inside Steam, like Store and Library. Point at Settings or Millennium to choose a page
+- Friends: favourites, your own groups, group chats and everyone who's offline, in lists you can fold away
+- Search boxes are a round button that springs open, in the library, friends, store and community
+- Tabs light up when you point at them
+- Pictures in chats open in their own window
+- New setting: Goodbye
+
+## 1.6.0
+
+- A welcome when Steam starts: your picture in a ring while it signs in, then the library opens out around it
+- Settings and Millennium, beside Store and Library. As names, icons or not at all
+- The Play button on Home and the full friends list open again
+
+## 1.5.0
+
+- Chats beside your friends do more: emoticons, stickers, reactions, pictures and videos, and voice
+- Achievement sounds that change with rarity, built on Steam's own
+- The lit-up pill slides between games in the library list
+- Pictures show properly in Steam's own chat windows
+- Achievements is greyed out in the overlay's dock for games that have none
+
+## 1.4.0
+
+- The in-game overlay has its own look: a bar with the game's artwork, rounded windows lit in the game's colour, and a dock of coloured icons
+- The lit-up tab slides to the one you pick, at the top of Steam and in settings
+- Shelves, covers, the friends list, chats and settings pages all move
+- Every notification springs in, not only achievements
+- New setting: Dock icons, Colourful or Plain
+
+## 1.3.0
+
+- In-game overlay redesigned: a clock, a softer dim, and a dock that grows towards the mouse
+- Pages, menus and the overlay move softly, and artwork fades from one game to the next. One switch turns it off
+- Colour from the artwork, for the Play button and progress bars
+- Wishlist trailers start at the edge of the row and melt into it
+- Links on a game's page fit smaller windows
+
+## 1.2.0
+
+- Settings grouped into pages, and most changes show straight away
+- Achievement pop-up with four rarities, positions, sounds and a test button
+- Taller artwork, with its own size setting
+- A switch for every stat, link and section on a game's page
+- Nexus Mods and PCGamingWiki links, and size on disk
+
+## 1.1.0
+
+- Every Steam window in the same glass: menus, Settings, dialogs, chats, the overlay and Big Picture
+- Store, community and wishlist
+
+## 1.0.0
+
+- First version

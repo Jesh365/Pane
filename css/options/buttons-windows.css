@@ -1,0 +1,27 @@
+/* The same place, size and symbols as Windows 11. */
+.oLRWSnXHl10- ._4YWFTMJvaL0- .title-bar-actions { display: flex; flex-direction: row-reverse !important; align-items: stretch !important; gap: 0; height: 100% !important; max-height: none !important; padding: 0 !important; margin: 0 !important; }
+.oLRWSnXHl10- ._4YWFTMJvaL0- .windowControlButton {
+  width: 46px !important; height: 100% !important; margin: 0 !important; border-radius: 0 !important;
+  background: none !important; color: var(--pane-ink) !important; transition: none !important;
+}
+.oLRWSnXHl10- ._4YWFTMJvaL0- .windowControlButton .title-area-icon-inner { flex: none; width: 10px !important; height: 10px !important; background: currentColor !important; -webkit-mask: var(--pane-glyph) center / 10px 10px no-repeat; mask: var(--pane-glyph) center / 10px 10px no-repeat; }
+.oLRWSnXHl10- ._4YWFTMJvaL0- .minimizeButton { --pane-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M0 5h10v1H0z'/%3E%3C/svg%3E"); }
+.oLRWSnXHl10- ._4YWFTMJvaL0- .maximizeButton { --pane-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect x='.5' y='.5' width='9' height='9' rx='1.200' fill='none' stroke='%23000'/%3E%3C/svg%3E"); }
+.oLRWSnXHl10- ._4YWFTMJvaL0- .restoreButton { --pane-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cg fill='none' stroke='%23000'%3E%3Crect x='.5' y='2.500' width='7' height='7' rx='1.200'/%3E%3Cpath d='M2.600.5H7A2.500 2.500 0 0 1 9.500 3v4.400'/%3E%3C/g%3E%3C/svg%3E"); }
+.oLRWSnXHl10- ._4YWFTMJvaL0- .closeButton { --pane-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M.4.4l9.200 9.200M9.600.4L.4 9.600' stroke='%23000'/%3E%3C/svg%3E"); }
+.oLRWSnXHl10- ._4YWFTMJvaL0- .windowControlButton:hover { background: var(--pane-hover) !important; }
+.oLRWSnXHl10- ._4YWFTMJvaL0- .windowControlButton:active { background: rgba(255, 255, 255, .06) !important; }
+.oLRWSnXHl10- ._4YWFTMJvaL0- .closeButton:hover { background: #c42b1c !important; color: #fff !important; }
+.oLRWSnXHl10- ._4YWFTMJvaL0- .closeButton:active { background: rgba(196, 43, 28, .9) !important; color: #fff; }
+.oLRWSnXHl10- ._4YWFTMJvaL0- .windowControlButton::after { display: none; }
+.oLRWSnXHl10- ._4YWFTMJvaL0- .windowControlButton:active { filter: none; }
+/* Settings, dialogs, friends and chats */
+:is(.PopupFullWindow:not(.rfZwTCnSRyg-), :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame)) .title-bar-actions { align-items: flex-start !important; gap: 0 !important; padding: 0 !important; }
+:is(.PopupFullWindow:not(.rfZwTCnSRyg-), :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame)) .title-bar-actions .windowControlButton { width: 46px !important; height: 32px !important; border-radius: 0 !important; background: none !important; }
+:is(.PopupFullWindow:not(.rfZwTCnSRyg-), :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame)) .title-bar-actions .windowControlButton::after { display: none; }
+:is(.PopupFullWindow:not(.rfZwTCnSRyg-), :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame)) .title-bar-actions .windowControlButton:hover { background: rgba(255, 255, 255, .1) !important; color: #f6f6fb; }
+:is(.PopupFullWindow:not(.rfZwTCnSRyg-), :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame)) .title-bar-actions .closeButton.windowControlButton:hover { background: #c42b1c !important; color: #fff; }
+:is(.PopupFullWindow:not(.rfZwTCnSRyg-), :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame)) .title-bar-actions .minimizeButton.windowControlButton { --pane-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M0 5h10v1H0z'/%3E%3C/svg%3E"); }
+:is(.PopupFullWindow:not(.rfZwTCnSRyg-), :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame)) .title-bar-actions .maximizeButton.windowControlButton { --pane-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Crect x='.5' y='.5' width='9' height='9' rx='1.200' fill='none' stroke='%23000'/%3E%3C/svg%3E"); }
+:is(.PopupFullWindow:not(.rfZwTCnSRyg-), :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame)) .title-bar-actions .restoreButton.windowControlButton { --pane-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cg fill='none' stroke='%23000'%3E%3Crect x='.5' y='2.500' width='7' height='7' rx='1.200'/%3E%3Cpath d='M2.600.5H7A2.500 2.500 0 0 1 9.500 3v4.400'/%3E%3C/g%3E%3C/svg%3E"); }
+:is(.PopupFullWindow:not(.rfZwTCnSRyg-), :is(.chat_main, .ChatPopup .popup_chat_frame > .popup_chat_frame)) .title-bar-actions .closeButton.windowControlButton { --pane-glyph: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M.4.4l9.200 9.200M9.600.4L.4 9.600' stroke='%23000'/%3E%3C/svg%3E"); }

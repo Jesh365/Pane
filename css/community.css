@@ -1,0 +1,218 @@
+/* Pane — game hubs (with their discussions, guides, reviews...) and profiles. js/web.js adds pane-hub to a game's hub and pane-profile to profiles. */
+
+html:is(.pane-hub, .pane-profile) {
+  --ink: #f6f6fb; --soft: #d3d4dd; --base: #101015; --sheet: rgba(16, 16, 22, .46);
+  --glass: rgba(34, 34, 42, .58); --frost: blur(36px) saturate(135%) brightness(.56);
+  --edge: inset 0 1px 0 rgba(255, 255, 255, .24), inset 0 0 0 1px rgba(255, 255, 255, .09), 0 14px 40px rgba(8, 8, 14, .28);
+  --pill: rgba(255, 255, 255, .13); --pill-hover: rgba(255, 255, 255, .22);
+}
+html:is(.pane-hub, .pane-profile) body { position: relative; isolation: isolate; }
+html:is(.pane-hub, .pane-profile) :is(.btnv6_blue_hoverfade, .btn_grey_black, .btn_grey_steamui, .btnv6_lightblue_blue, .btn_blue_steamui, .btn_grey_white_innerfade) { border-radius: 999px !important; border: 0 !important; background: var(--pill) !important; color: var(--ink) !important; box-shadow: none !important; text-shadow: none !important; }
+html:is(.pane-hub, .pane-profile) :is(.btnv6_blue_hoverfade, .btn_grey_black, .btn_grey_steamui, .btnv6_lightblue_blue, .btn_blue_steamui, .btn_grey_white_innerfade) > span { background: none !important; color: var(--ink) !important; border-radius: 999px; }
+html:is(.pane-hub, .pane-profile) :is(.btnv6_blue_hoverfade, .btn_grey_black, .btn_grey_steamui, .btnv6_lightblue_blue, .btn_blue_steamui, .btn_grey_white_innerfade):hover { background: var(--pill-hover) !important; }
+html:is(.pane-hub, .pane-profile) .btn_darkblue_white_innerfade { background: var(--ink) !important; border: 0 !important; border-radius: 999px !important; }
+html:is(.pane-hub, .pane-profile) .btn_darkblue_white_innerfade > span { background: none !important; color: #17161f !important; font-weight: 600; text-shadow: none !important; }
+html:is(.pane-hub, .pane-profile) .btn_darkblue_white_innerfade:hover { background: #fff !important; }
+html:is(.pane-hub, .pane-profile) :is(.popup_block .popup_body, #NamePopup .popup_body) { border-radius: calc(14px * var(--pane-round, 1)); background: #1b1a2b !important; overflow: hidden; }
+
+/* ---------- A game's hub ---------- */
+html.pane-hub body::after {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: max(560px, 38vw); z-index: -1; pointer-events: none;
+  background: linear-gradient(rgba(10, 10, 16, .35), transparent 120px, transparent 42%, rgba(10, 10, 16, .6) 78%), linear-gradient(90deg, rgba(10, 10, 16, .5), rgba(10, 10, 16, .12) 55%, rgba(10, 10, 16, .2)), var(--pane-art, none) 50% 25% / cover no-repeat;
+  -webkit-mask-image: linear-gradient(rgba(0, 0, 0, .35), #000 110px, #000 45%, transparent); mask-image: linear-gradient(rgba(0, 0, 0, .35), #000 110px, #000 45%, transparent);
+}
+html.pane-hub.pane-inner body::after { height: max(420px, 24vw); filter: url(#pane-row-tone); } /* these pages are for reading */
+html.pane-hub :is(.responsive_page_frame, .responsive_page_content, .responsive_page_template_content, #ModalContentContainer, .apphub_HomeHeader, .apphub_HomeHeaderContent, .apphub_HeaderBottom, .apphub_background, #footer) { background: none !important; }
+html.pane-hub :is(.apphub_HubDivider, .apphub_HubDividerShadow, .apphub_CardAnnouncementBG, .apphub_HeaderBottomBG_ctn, .apphub_AppIcon, .pipe_separator) { display: none !important; }
+html.pane-hub .pane-hero { height: clamp(230px, 21vw, 600px); display: flex; align-items: flex-end; padding: 0 6px 24px; }
+html.pane-hub.pane-inner .pane-hero { height: clamp(130px, 10vw, 280px); padding-bottom: 20px; }
+html.pane-hub .pane-logo { display: block; max-width: min(360px, 45%); max-height: 78%; object-fit: contain; object-position: left bottom; }
+html.pane-hub.pane-inner .pane-logo { max-width: 240px; }
+html.pane-hub .pane-title { max-width: 70%; font-size: clamp(28px, 3vw, 46px); font-weight: 700; line-height: 1.08; color: #fff; text-wrap: balance; }
+
+/* the bar: Store Page, friends who play, players right now */
+html.pane-hub .apphub_HomeHeaderContent { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: 22px; height: auto !important; }
+html.pane-hub :is(.apphub_HeaderTop, .apphub_HeaderBottom) { display: contents !important; }
+html.pane-hub .apphub_HomeHeaderContent::before { content: ""; grid-area: 1 / 1 / 2 / -1; align-self: stretch; min-height: 72px; border-radius: calc(24px * var(--pane-round, 1)); background: var(--glass); backdrop-filter: var(--frost); box-shadow: var(--edge); }
+html.pane-hub .apphub_OtherSiteInfo { grid-area: 1 / 1; position: relative; float: none; margin: 0 0 0 10px; padding: 0; display: flex; gap: 8px; }
+html.pane-hub .apphub_OtherSiteInfo > a:first-child { background: var(--ink) !important; border-radius: calc(16px * var(--pane-round, 1)) !important; }
+html.pane-hub .apphub_OtherSiteInfo > a:first-child > span { color: #17161f !important; font-size: 16px; font-weight: 600; line-height: 52px; padding: 0 30px; }
+html.pane-hub .apphub_OtherSiteInfo > a:first-child:hover { background: #fff !important; }
+html.pane-hub .apphub_AppDetails { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html.pane-hub .apphub_recentFriendsArea { grid-area: 1 / 2; position: relative; float: none; width: auto; height: auto; padding: 0; overflow: hidden; color: var(--soft); }
+html.pane-hub .apphub_friends_who_played_recently_title { padding: 0; color: var(--soft); }
+html.pane-hub .apphub_Stats { grid-area: 1 / 3; position: relative; float: none; width: auto; height: auto; padding: 0 22px 0 0; display: flex; align-items: center; gap: 18px; font-size: 13px; }
+html.pane-hub .apphub_Stats > .responsive_hidden { display: flex; align-items: center; gap: 18px; }
+html.pane-hub .apphub_NumInApp { color: #8af0b8; font-weight: 600; }
+html.pane-hub .apphub_NumInApp::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-right: 7px; border-radius: 50%; background: #6fe3a5; vertical-align: 1px; }
+html.pane-hub .apphub_Stats a { color: var(--ink); text-decoration: none; }
+html.pane-hub .apphub_Stats .statsselect_text { text-decoration: none; }
+html.pane-hub .apphub_Stats a:hover { text-decoration: underline; text-underline-offset: 3px; }
+/* the tabs sit under it, like the links under Play */
+html.pane-hub .apphub_sectionTabs { grid-area: 2 / 1 / 3 / -1; position: relative; display: flex; flex-wrap: wrap; gap: 4px; height: auto; margin: 12px 0 0; padding: 0; border: 0; }
+html.pane-hub .apphub_sectionTab { float: none; height: auto; margin: 0; padding: 8px 15px; border: 0 !important; border-radius: 999px; background: none; color: var(--soft) !important; line-height: 18px; }
+html.pane-hub .apphub_sectionTab span { padding: 0; border: 0 !important; color: inherit !important; }
+html.pane-hub .apphub_sectionTab:hover { background: var(--pill); color: #fff !important; }
+html.pane-hub .apphub_sectionTab.active { background: var(--pill-hover); color: #fff !important; }
+html.pane-hub:not(.pane-inner) :is(.apphub_sectionTab, .apphub_AllContentText) { text-shadow: 0 1px 8px rgba(8, 8, 14, .6); }
+/* discussions, guides and the rest have nothing else to show in the bar, so the tabs move up into it */
+html.pane-hub.pane-inner .apphub_HomeHeaderContent { margin-bottom: 18px; }
+html.pane-hub.pane-inner .apphub_sectionTabs { grid-area: 1 / 2 / 2 / -1; margin: 0 14px 0 0; }
+html.pane-hub.pane-inner .apphub_sectionTab { padding: 8px 13px; }
+html.pane-hub .social_links { margin-top: 14px; padding: 0 6px; }
+html.pane-hub .social_links .EventEditorTextTitle { display: none; }
+html.pane-hub .apphub_AllContentText { color: var(--soft); }
+
+/* cards */
+html.pane-hub .apphub_Card { background: var(--sheet) !important; border: 0 !important; border-radius: calc(20px * var(--pane-round, 1)) !important; box-shadow: none !important; overflow: hidden; }
+html.pane-hub .apphub_Card:hover { background: rgba(38, 38, 46, .62) !important; }
+html.pane-hub .apphub_CardContentNewsFade { background: none !important; }
+html.pane-hub .apphub_CardContentNewsDesc { -webkit-mask-image: linear-gradient(#000 60%, transparent 76%); mask-image: linear-gradient(#000 60%, transparent 76%); }
+html.pane-hub :is(.apphub_CardContentAuthorBlock, .apphub_CardContentGuide, .workshopItemPreviewHolder) { background: none !important; border-color: rgba(255, 255, 255, .10) !important; }
+html.pane-hub :is(.apphub_CardContentNewsDate, .apphub_CardTextContent, .apphub_CardContentAuthorName, .apphub_CardContentAuthorName a, .apphub_CardCommentCount, .apphub_CardContentClickable, .date_posted, .found_helpful, .hours,
+  .apphub_CardContentMoreLink, .apphub_CardContentMoreLink a, .apphub_CardContentDiscussionDate, .apphub_CardContentDiscussionType, .apphub_CardContentGuideDesc, .apphub_CardRating) { color: var(--soft) !important; }
+html.pane-hub .apphub_Card .gradient { background: none !important; }
+html.pane-hub .apphub_CardContentMain:has(.apphub_UserReviewCardContent) { -webkit-mask-image: linear-gradient(#000 calc(100% - 56px), transparent); mask-image: linear-gradient(#000 calc(100% - 56px), transparent); }
+
+/* filters above reviews and screenshots */
+html.pane-hub .apphub_SectionFilter { background: var(--sheet) !important; border-radius: calc(18px * var(--pane-round, 1)); }
+html.pane-hub .apphub_SectionFilterLabel { color: var(--soft) !important; }
+html.pane-hub .filterselect { background: var(--pill) !important; border-radius: 999px !important; }
+html.pane-hub .filterselect :is(.option, span) { color: var(--ink) !important; }
+
+/* discussions */
+html.pane-hub .rightbox { margin-bottom: 12px; }
+html.pane-hub :is(.rightbox, .forum_op, .commentthread_comments, .commentthread_entry, .panel) { overflow: hidden; background: var(--sheet) !important; border: 0 !important; border-radius: calc(20px * var(--pane-round, 1)) !important; box-shadow: none !important; color: var(--soft) !important; }
+html.pane-hub :is(.rightbox, .panel) :is(div, span):not(.btn_medium, .btn_medium *) { color: var(--soft); }
+html.pane-hub :is(.rule, .rightSectionDivider) { display: none; }
+html.pane-hub .rightbox_list_selection_background { background: none; border-radius: calc(12px * var(--pane-round, 1)); }
+html.pane-hub .rightbox_list_option.selected .rightbox_list_selection_background { left: 0; right: 0; width: auto; background: var(--pill) !important; }
+html.pane-hub .forum_paging { background: none !important; color: var(--soft) !important; }
+html.pane-hub .pagebtn { background: var(--pill) !important; border-radius: 999px !important; }
+html.pane-hub .forum_topic { background: var(--sheet) !important; border: 0 !important; border-radius: calc(14px * var(--pane-round, 1)); margin-bottom: 5px; }
+html.pane-hub .forum_topic:hover, html.pane-hub .workshopItemCollection:hover { background: rgba(38, 38, 46, .72) !important; }
+html.pane-hub .forum_topic :is(.forum_topic_op, .forum_topic_lastpost, .forum_topic_reply_count) { color: var(--soft) !important; }
+html.pane-hub .forum_topic_mini { padding-left: 12px; }
+html.pane-hub .forum_newtopic_box { border-radius: calc(16px * var(--pane-round, 1)); }
+html.pane-hub .forum_topic_pinned_notice { background: rgba(111, 227, 165, .16) !important; color: #a8f3ca !important; }
+html.pane-hub :is(.commentthread_comment, .forum_topic_breadcrumbs) { color: var(--soft) !important; }
+
+/* search boxes */
+html.pane-hub .discussionSearchTextContainer { background: none !important; }
+html.pane-hub :has(> .discussionSearchTextContainer), html.pane-hub .searchTextContainer { background: var(--pill) !important; border-radius: 999px; overflow: hidden; }
+html.pane-hub :is(.discussionSearchText, .searchTextContainer input) { color: var(--ink) !important; font-style: normal; }
+html.pane-hub :is(.discussionSearchText, .searchTextContainer input)::placeholder { color: var(--soft); font-style: normal; opacity: 1; }
+html.pane-hub :is(.discussionSearchTextSubmitImg, .searchTextSubmitImg) { filter: grayscale(1); mix-blend-mode: screen; border-radius: 999px; }
+
+/* guides */
+html.pane-hub :is(.subtitle_ctn, .workshopItemCollection) { background: var(--sheet) !important; border: 0 !important; border-radius: calc(18px * var(--pane-round, 1)) !important; box-shadow: none !important; color: var(--soft) !important; }
+html.pane-hub .workshopItemCollection { margin-bottom: 6px; }
+html.pane-hub .workshopItemTitle { border-color: rgba(255, 255, 255, .12) !important; }
+html.pane-hub .detailBox { background: none !important; color: var(--soft) !important; }
+html.pane-hub .detailBox :is(.workshopItemAuthorLine, .workshopItemAuthorName, .workshopItemAuthorName a, .workshopItemShortDesc, .workshopItemSubscriberCount, .guide_home_category_count) { color: var(--soft) !important; }
+html.pane-hub :is(.guide_home_category_name, .detailBox .title, .detailBox .title a) { color: var(--ink) !important; }
+html.pane-hub .guide_home_category_selection { overflow: hidden; background: var(--pill) !important; border: 0 !important; border-radius: calc(14px * var(--pane-round, 1)) !important; }
+html.pane-hub .guide_home_category_selection:hover { background: var(--pill-hover) !important; }
+html.pane-hub .guide_home_category_selection .highlightState { display: none !important; }
+html.pane-hub .guide_home_category_selection img { filter: grayscale(1); mix-blend-mode: screen; opacity: .7 !important; -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent); mask-image: linear-gradient(90deg, #000 40%, transparent); }
+
+/* ---------- Profiles ---------- */
+html.pane-profile :is(.responsive_page_frame, .responsive_page_content, .responsive_page_template_content, .profile_page, .profile_header_bg, .profile_header_bg_texture, .profile_header, .profile_content, .profile_content_inner, #footer) { background: none !important; }
+html.pane-profile .profile_header_bg_texture, html.pane-profile .profile_content { border: 0 !important; box-shadow: none !important; }
+/* the background, edge to edge at the top, fading into its own blur */
+html.pane-profile body::after, html.pane-profile .profile_animated_background {
+  position: absolute; inset: 0 0 auto 0 !important; width: 100% !important; min-height: 0 !important; height: clamp(520px, 40vw, 1150px) !important; pointer-events: none;
+  -webkit-mask-image: linear-gradient(rgba(0, 0, 0, .35), #000 110px, #000 34%, transparent 96%); mask-image: linear-gradient(rgba(0, 0, 0, .35), #000 110px, #000 34%, transparent 96%);
+}
+html.pane-profile.pane-centred .profile_animated_background { left: calc(var(--pane-over) * -2) !important; width: calc(100% + var(--pane-over) * 2) !important; } /* the page sits to one side (css/pages.css), its background doesn't */
+html.pane-profile body::after { content: ""; z-index: -1; background: linear-gradient(rgba(10, 10, 16, .30), transparent 120px, transparent 30%, rgba(10, 10, 16, .72) 82%), linear-gradient(90deg, rgba(10, 10, 16, .42), transparent 62%), var(--pane-art, none) 50% 30% / var(--pane-art-size, cover) no-repeat; }
+html.pane-profile .profile_animated_background { overflow: hidden; background: none !important; }
+html.pane-profile .profile_animated_background::after { content: ""; position: absolute; inset: 0; background: linear-gradient(rgba(10, 10, 16, .30), transparent 120px, transparent 30%, rgba(10, 10, 16, .72) 82%), linear-gradient(90deg, rgba(10, 10, 16, .42), transparent 62%); }
+/* Steam's backgrounds fade to black at the sides, so those edges are cropped */
+html.pane-profile .profile_animated_background video { position: absolute; inset: 0 auto auto -6% !important; width: 112% !important; max-width: none !important; height: 100% !important; margin: 0 !important; transform: none !important; object-fit: cover; object-position: 50% 45%; }
+html.pane-profile .profile_animated_background :is(.profile_animated_background_overlay, .profile_background_overlay) { display: none; }
+html.pane-profile:is(.pane-moving, .pane-bare) body::after { display: none; }
+
+/* you, where a game's logo would be */
+html.pane-profile .profile_header { padding: clamp(110px, 13vw, 380px) 0 0 !important; }
+html.pane-profile.pane-bare .profile_header { padding-top: 48px !important; }
+html.pane-profile .profile_header_content { display: flex !important; align-items: flex-end; gap: 22px; min-height: 0 !important; height: auto !important; padding: 0 12px 22px !important; }
+html.pane-profile .profile_header_badgeinfo { display: none !important; }
+html.pane-profile .profile_header_centered_col { flex: 1; min-width: 0; height: auto !important; padding: 0 !important; margin: 0 !important; }
+html.pane-profile .profile_header_centered_persona { margin: 0 !important; text-shadow: 0 2px 18px rgba(8, 8, 14, .75); }
+html.pane-profile .profile_header_centered_persona .persona_name { height: auto; font-size: clamp(30px, 2.8vw, 44px) !important; font-weight: 700 !important; line-height: 1.12 !important; color: #fff !important; }
+html.pane-profile .actual_persona_name { font-size: inherit !important; font-weight: inherit !important; line-height: inherit !important; }
+html.pane-profile #NamePopup { border-radius: calc(14px * var(--pane-round, 1)); overflow: hidden; box-shadow: 0 14px 40px rgba(8, 8, 14, .5); }
+html.pane-profile #profile_action_dropdown { margin-top: 10px; }
+html.pane-profile .profile_private_info { color: var(--soft) !important; }
+html.pane-profile .header_real_name { color: var(--ink) !important; font-size: 15px; }
+html.pane-profile .profile_header_summary { margin: 0 !important; padding: 6px 0 0 !important; color: var(--ink) !important; text-shadow: 0 1px 10px rgba(8, 8, 14, .85); }
+html.pane-profile .profile_header_size.playerAvatar { flex: none; background: none !important; box-shadow: none !important; }
+
+/* the bar */
+html.pane-profile .pane-bar { position: relative; z-index: 3; margin: 0 12px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 28px; min-height: 72px; box-sizing: border-box; padding: 10px 24px 10px 10px; border-radius: calc(24px * var(--pane-round, 1)); color: var(--ink); background: var(--glass); backdrop-filter: var(--frost); box-shadow: var(--edge); }
+html.pane-profile .profile_header_actions { display: flex !important; align-items: center; gap: 6px; margin: 0 !important; padding: 0 !important; }
+html.pane-profile .btn_profile_action { border: 0 !important; border-radius: 999px !important; background: var(--pill) !important; box-shadow: none !important; }
+html.pane-profile .btn_profile_action > span { background: none !important; color: var(--ink) !important; }
+html.pane-profile .btn_profile_action:hover { background: var(--pill-hover) !important; }
+html.pane-profile .profile_header_actions > .btn_profile_action:first-child { border-radius: calc(16px * var(--pane-round, 1)) !important; background: var(--ink) !important; }
+html.pane-profile .profile_header_actions > .btn_profile_action:first-child > span { padding: 0 28px; color: #17161f !important; font-size: 16px; font-weight: 600; line-height: 52px; }
+html.pane-profile .profile_header_actions > .btn_profile_action:first-child:hover { background: #fff !important; }
+html.pane-profile .pane-bar .persona_level { margin: 0 !important; height: auto !important; color: var(--ink) !important; font-size: 15px !important; font-weight: 600; line-height: 32px !important; }
+html.pane-profile .pane-bar .profile_header_badge { margin: 0 !important; background: none !important; border-radius: calc(12px * var(--pane-round, 1)); }
+html.pane-profile .pane-bar :is(.profile_header_badge, .favorite_badge) { height: auto !important; min-height: 0 !important; }
+html.pane-profile .pane-bar .favorite_badge { width: auto !important; padding: 0 !important; align-items: center; gap: 10px; background: none !important; }
+html.pane-profile .pane-bar :is(.favorite_badge_icon, .favorite_badge_icon img) { width: 44px !important; height: 44px !important; margin: 0 !important; object-fit: contain; }
+html.pane-profile .pane-bar .favorite_badge_description { padding: 0; margin: 0; line-height: 18px; }
+html.pane-profile .pane-bar :is(.favorite_badge_description, .favorite_badge_description *) { color: var(--ink) !important; }
+html.pane-profile .pane-bar .favorite_badge_description .xp { color: var(--soft) !important; }
+html.pane-profile .pane-stat { min-width: 0; font-size: 14px; font-weight: 600; line-height: 19px; }
+html.pane-profile .pane-stat > span { display: block; font-size: 13px; font-weight: 400; color: var(--soft); }
+html.pane-profile .pane-stat a { color: var(--ink) !important; }
+html.pane-profile .pane-links { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 4px; margin: 12px 12px 6px; }
+html.pane-profile .pane-links a { padding: 8px 15px; border-radius: 999px; color: var(--soft); font-size: 14px; line-height: 18px; text-decoration: none; }
+html.pane-profile .pane-links a:hover { background: var(--pill); color: #fff; }
+html.pane-profile .pane-links b { font-weight: 400; color: #fff; }
+html.pane-profile.pane-linked .profile_item_links { display: none; }
+
+/* cards */
+html.pane-profile .profile_content { padding: 14px 0 !important; }
+html.pane-profile .profile_content_inner { padding: 0 !important; }
+html.pane-profile .profile_rightcol { width: 288px !important; background: none !important; padding: 0 !important; display: flex; flex-direction: column; gap: 14px; }
+html.pane-profile :is(.profile_customization, .profile_comment_area, .profile_rightcol > div) { background: var(--sheet) !important; border: 0 !important; border-radius: calc(20px * var(--pane-round, 1)) !important; box-shadow: none !important; overflow: hidden; }
+html.pane-profile .profile_rightcol > div { box-sizing: border-box; margin: 0 !important; padding: 16px 10px !important; }
+html.pane-profile .profile_rightcol > .responsive_status_info { padding: 13px 14px !important; }
+html.pane-profile .profile_rightcol > div:not(:has(*:not(:empty))) { display: none; }
+html.pane-profile .profile_rightcol :is(.profile_in_game, .responsive_count_link_area > :last-child, .profile_badges) { margin-bottom: 0 !important; padding-bottom: 0 !important; }
+html.pane-profile .profile_in_game_header { font-size: 15px !important; line-height: 20px !important; font-weight: 600; }
+html.pane-profile :is(.friendBlock.offline, .friendBlock.offline .friendBlockContent, .profile_customization .label) { color: var(--soft) !important; }
+html.pane-profile :is(.profile_customization_header, .profile_recentgame_header, .commentthread_header) { background: none !important; color: var(--ink) !important; font-size: 17px !important; font-weight: 600 !important; }
+html.pane-profile .commentthread_header a, html.pane-profile .profile_count_link a { color: var(--ink) !important; }
+html.pane-profile .profile_customization_block { background: none !important; }
+html.pane-profile .profile_customization_block:not(.replay_showcase_block) { padding-top: 8px !important; }
+html.pane-profile .profile_recentgame_header { margin-bottom: 0 !important; }
+html.pane-profile .profile_comment_area { margin-top: 12px !important; }
+html.pane-profile :is(.showcase_content_bg, .achievement_showcase .showcase_content_bg, .showcase_stats_row, .favoritegroup_showcase_group, .showcase_slot.showcase_stat) { background: rgba(255, 255, 255, .06) !important; border-radius: calc(14px * var(--pane-round, 1)); }
+html.pane-profile .playerAvatar:not(.profile_header_size) { background: none !important; box-shadow: none !important; }
+html.pane-profile .playerAvatar:not(.profile_header_size) img { border-radius: 50%; background: none !important; border: 0; }
+html.pane-profile :is(.profile_count_link_total, .friendBlockContent .friendSmallText, .commentthread_comment_timestamp, .game_info_details) { color: var(--soft) !important; }
+html.pane-profile :is(textarea, .commentthread_textarea) { background: rgba(255, 255, 255, .10) !important; border: 0 !important; border-radius: calc(14px * var(--pane-round, 1)) !important; color: var(--ink) !important; box-shadow: none !important; }
+html.pane-profile .commentthread_entry { background: none !important; }
+html.pane-profile .commentthread_entry_quotebox { background: rgba(255, 255, 255, .10) !important; border: 0 !important; border-radius: calc(16px * var(--pane-round, 1)) !important; padding: 7px 12px !important; }
+html.pane-profile .commentthread_entry_quotebox .commentthread_textarea { background: none !important; }
+
+/* recent games: their artwork runs across the row and the text sits on it */
+html.pane-profile .recent_game { background: none !important; margin-bottom: 10px; }
+html.pane-profile .pane-row { position: relative; isolation: isolate; overflow: hidden; border-radius: calc(16px * var(--pane-round, 1)); }
+html.pane-profile .pane-row::before { content: ""; position: absolute; inset: -50px; z-index: -2; background: var(--pane-row-art) center / cover; filter: blur(30px) saturate(150%) url(#pane-tone); }
+html.pane-profile .pane-row::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(10, 10, 16, .55), rgba(10, 10, 16, .12) 60%), var(--pane-row-art) 50% 25% / cover; filter: url(#pane-row-tone); -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent 92%); mask-image: linear-gradient(90deg, #000 40%, transparent 92%); }
+html.pane-profile .pane-row-plain::after { display: none; }
+html.pane-profile .pane-row :is(.recent_game_content, .game_info, .game_info_stats) { background: none !important; }
+html.pane-profile .pane-row .game_capsule { opacity: 0; } /* still there to click */
+html.pane-profile .pane-row .game_name { position: absolute; left: 6px; bottom: 6px; padding: 0 !important; margin: 0 !important; }
+html.pane-profile .pane-row .game_name a { padding: 0; font-size: 19px; font-weight: 600; text-shadow: 0 1px 10px rgba(8, 8, 14, .9); }
+html.pane-profile .achievement_progress_bar_ctn { background: rgba(255, 255, 255, .2) !important; border: 0 !important; border-radius: 999px; overflow: hidden; }
+html.pane-profile .achievement_segmented_bar .segment.base { background: var(--ink) !important; }
+
+/* an item's name comes in its own colour, some too dark to read on glass */
+html.pane-glass .inventory_page_right h1 > span { color: color-mix(in srgb, var(--text-color, var(--ink)) 40%, var(--ink)) !important; }

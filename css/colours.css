@@ -1,0 +1,38 @@
+/* Pane — the colours you can pick in the theme's settings, on the Colours page. */
+:root {
+  /*
+   * @name Your own colour
+   * @description Used when the colour theme is "Your own colour".
+   */
+  --pane-colour-0-theme: #5a6edc;
+  /*
+   * @name Play button
+   * @description The Play button on a game's page and on Home. The word on it turns dark or light by itself.
+   */
+  --pane-colour-1-play: #f6f6fb;
+  /*
+   * @name Progress bars
+   * @description Achievement and download progress.
+   */
+  --pane-colour-2-bars: #f6f6fb;
+  /*
+   * @name Common achievement
+   * @description More than half of players have it.
+   */
+  --pane-colour-3-common: #d2966a;
+  /*
+   * @name Uncommon achievement
+   * @description 20% to 50% of players have it.
+   */
+  --pane-colour-4-uncommon: #cdd5e0;
+  /*
+   * @name Rare achievement
+   * @description 5% to 20% of players have it.
+   */
+  --pane-colour-5-rare: #f3c55a;
+  /*
+   * @name Ultra rare achievement
+   * @description Fewer than 5% of players have it.
+   */
+  --pane-colour-6-ultra: #8fdcff;
+}

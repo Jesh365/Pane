@@ -1,0 +1,4 @@
+html:root { --pane-side: 0px; --pane-chat-right: var(--pane-gap); }
+html:root[data-pane-chat] { --pane-side: calc(var(--pane-chat) + var(--pane-gap) * 2); --pane-chat-right: var(--pane-gap); }
+.pane-friends { display: none; }
+.h6ztqgqtW-M- { visibility: visible; }

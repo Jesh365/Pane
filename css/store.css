@@ -1,0 +1,226 @@
+/* Pane — the store: menu, search box, front page, search results and wishlist.
+   js/web.js adds the data-pane labels, and pane-store to the front page and search. */
+
+:root {
+  --ink: #f6f6fb; --soft: #d3d4dd; --base: #101015; --sheet: rgba(16, 16, 22, .46);
+  --pill: rgba(255, 255, 255, .14); --pill-hover: rgba(255, 255, 255, .24);
+  --good: rgba(111, 227, 165, .2); --good-ink: #a8f3ca;
+}
+
+/* ---------- Menu ---------- */
+[data-pane="menu"] { background: rgba(18, 18, 23, .86) !important; backdrop-filter: blur(24px) saturate(140%); box-shadow: none !important; transition: background .2s ease; }
+[data-pane="menu-shade"] { background: none !important; }
+[data-pane="menu-search"] { background: rgba(255, 255, 255, .16) !important; border: 0 !important; border-radius: 999px !important; overflow: hidden; }
+[data-pane="menu-search"] button { background: none !important; }
+[data-pane="menu-search"] input { background: none !important; border: 0 !important; outline: 0 !important; box-shadow: none !important; padding-left: 16px !important; color: var(--ink) !important; }
+[data-pane="menu-search"]:focus-within { background: rgba(255, 255, 255, .24) !important; }
+
+[data-pane="menu-card"] { border-radius: calc(18px * var(--pane-round, 1)) !important; overflow: hidden; }
+[data-pane="menu-button"] { border-radius: 999px !important; }
+[data-pane="menu-tag"] { padding: 3px 9px !important; border-radius: 999px !important; }
+
+/* Browse, Recommendations, search...: no strip across the page, only a pill of glass, like the tabs at the top of the window */
+[data-pane="menu"][data-pane-float] { border-color: transparent !important; background: none !important; backdrop-filter: none !important; box-shadow: none !important; pointer-events: none; }
+[data-pane-float] > * { pointer-events: auto; }
+[data-pane="menu-row"] {
+  box-sizing: border-box !important; width: max-content !important; min-width: 0 !important; max-width: calc(100% - 24px) !important; height: 42px !important; margin: 8px auto 0 !important; padding: 4px !important;
+  display: flex !important; align-items: center !important; justify-content: flex-start !important; gap: 0 !important; border-radius: 999px;
+  background: rgba(24, 24, 31, .66) !important; backdrop-filter: blur(26px) saturate(150%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .09), 0 10px 30px rgba(8, 8, 14, .3) !important;
+}
+[data-pane="menu-group"] { margin-left: 0 !important; }
+:is([data-pane="menu-group"], [data-pane="menu-row"] > div) { height: 34px !important; padding: 0 !important; align-items: center !important; }
+[data-pane="menu-row"] div:not([data-pane-search], [data-pane^="drop"], [data-pane="menu-find"] *):has(> button) { height: 34px !important; gap: 1px; }
+[data-pane="menu-row"] :is(button, a):not([data-pane="menu-find"] *) { box-sizing: border-box; height: 34px !important; margin: 0 !important; padding: 0 13px !important; border-radius: 999px !important; box-shadow: none !important; color: var(--soft) !important; font-size: 13px; font-weight: 500; transition: background-color .2s ease, color .2s ease !important; }
+[data-pane="menu-row"] :is(button, a):not([data-pane="menu-find"] *):is(:hover, :focus-visible, [aria-expanded="true"]) { background: rgba(255, 255, 255, .15) !important; color: var(--ink) !important; }
+[data-pane="menu-row"] button:not([data-pane="menu-find"] *) > div { color: inherit !important; }
+[data-pane="menu-row"] button:not([data-pane="menu-find"] *) > div > div { display: none !important; } /* the line under the open one: it's lit instead */
+/* its search box: a round button that grows, and takes the pill with it */
+[data-pane="menu-find"] { flex: none !important; width: 36px !important; height: 34px !important; min-width: 0 !important; margin: 0 3px !important; transition: width .45s cubic-bezier(.3, 1.25, .45, 1); }
+[data-pane="menu-find"]:is(:hover, :focus-within, [data-full]) { width: 290px !important; }
+[data-pane="menu-find"] > form { box-sizing: border-box !important; min-width: 0 !important; max-width: 100% !important; flex: 1 1 0 !important; width: 100% !important; height: 34px !important; margin: 0 !important; background: rgba(255, 255, 255, .1) !important; }
+[data-pane="menu-find"] > form > div { flex: 1 1 0 !important; width: auto !important; min-width: 0 !important; }
+[data-pane="menu-find"] input:not([type="hidden"]) { width: 100% !important; min-width: 0 !important; opacity: 0; transition: opacity .2s ease; }
+[data-pane="menu-find"]:is(:hover, :focus-within, [data-full]) input { opacity: 1; }
+[data-pane="menu-find"] > form > button { flex: none !important; width: 34px !important; height: 34px !important; margin-left: auto !important; }
+[data-pane="menu-find"] > :not(form) { left: auto !important; right: 0 !important; width: 378px !important; top: 42px !important; }
+[data-pane="menu-find"] > :not(form) > div { border-radius: calc(22px * var(--pane-round, 1)) !important; }
+[data-pane="menu-find"] > form :is(div, input) { max-width: 100% !important; }
+[data-pane="menu-group"] { justify-content: flex-start !important; flex: none !important; }
+[data-pane="menu-group"][data-wide] { width: 1700px !important; margin-right: calc(var(--names, 720px) + 42px - 1700px) !important; transition: margin-right .45s cubic-bezier(.3, 1.25, .45, 1); }
+[data-pane="menu-group"][data-wide]:has(> [data-pane="menu-find"]:is(:hover, :focus-within, [data-full])) { margin-right: calc(var(--names, 720px) + 296px - 1700px) !important; }
+[data-pane="menu-group"][data-wide] > div:not([data-pane="menu-find"]) { flex: none !important; }
+/* what opens under it: a sheet of glass, not a band across the page */
+[data-pane-float] > :nth-child(2) {
+  box-sizing: border-box; width: min(1240px, calc(100% - 24px)) !important; margin: 8px auto 0 !important; padding: 8px 20px 12px !important; border-radius: calc(24px * var(--pane-round, 1)) !important;
+  background: rgba(24, 24, 31, .94) !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(255, 255, 255, .08), 0 24px 70px rgba(6, 6, 12, .55) !important; animation: pane-sheet .24s cubic-bezier(.2, .85, .25, 1);
+}
+/* a sale's banner had a copy of its own top edge under the old strip. It reaches the top by itself now */
+html.pane-front .menu_takeover_background { display: none !important; }
+html.pane-front .home_page_body_ctn.has_takeover { margin-top: -46px; }
+@keyframes pane-sheet { from { opacity: 0; transform: translateY(-10px); } }
+@media (prefers-reduced-motion: reduce) { [data-pane="menu-find"], [data-pane-float] > :nth-child(2) { transition: none; animation: none; } }
+
+/* ---------- Search box panel ---------- */
+[data-pane="drop"] {
+  margin-top: 8px; padding: 12px !important; border-radius: calc(22px * var(--pane-round, 1)) !important; overflow: hidden;
+  background: rgba(24, 24, 30, .97) !important; /* it sits inside the menu's own glass, so it can't blur the page itself */
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .24), inset 0 0 0 1px rgba(255, 255, 255, .09), 0 20px 50px rgba(8, 8, 14, .5) !important;
+}
+[data-pane="drop"] [data-pane="melt"] { border-radius: calc(14px * var(--pane-round, 1)) !important; }
+[data-pane="drop"] a:not([data-pane]) { color: var(--ink) !important; }
+[data-pane="drop"] a:not([data-pane]):hover { color: #fff !important; text-decoration: underline; text-underline-offset: 3px; }
+[data-pane="drop-genre"] { overflow: hidden; border-radius: calc(14px * var(--pane-round, 1)) !important; }
+[data-pane="drop-genre"] > :last-child { left: 0 !important; right: 0 !important; width: auto !important; background: none !important; }
+[data-pane="drop-genre"] > :last-child * { color: #fff !important; text-transform: none !important; font-size: 12px; text-shadow: 0 1px 8px rgba(0, 0, 0, .8); }
+[data-pane="drop-more"] { border-radius: 999px !important; background: var(--pill) !important; }
+[data-pane="drop-more"]:hover { background: var(--pill-hover) !important; }
+
+/* ---------- Rows whose banner melts into the game's own colours ---------- */
+[data-pane="melt"] {
+  position: relative; isolation: isolate; overflow: hidden; border: 0 !important; border-radius: calc(18px * var(--pane-round, 1)) !important;
+  background: #1c1b24 !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 0 1px rgba(255, 255, 255, .06) !important;
+}
+[data-pane="melt"]::before { content: ""; position: absolute; inset: -40px; z-index: -2; pointer-events: none; background: var(--pane-soft, none) center / cover; opacity: .72; transition: opacity .2s ease; }
+[data-pane="melt"]:hover::before, [data-pane="melt"].focus::before { opacity: 1; } /* js/web.js makes the soft picture once, so rows don't each blur their own */
+[data-pane="melt"]::after {
+  content: ""; position: absolute; left: 0; top: 0; z-index: -1; pointer-events: none; height: 100%; aspect-ratio: 231 / 87; background: var(--pane-art) center / cover;
+  -webkit-mask-image: linear-gradient(90deg, #000 60%, transparent); mask-image: linear-gradient(90deg, #000 60%, transparent);
+}
+[data-pane="melt"] :is(.search_capsule, .tab_row_capsule, .tab_item_cap) img, [data-pane="melt"] .tab_row_capsule, [data-pane="melt-art"] img { opacity: 0 !important; } /* still there to click */
+[data-pane="melt-art"], [data-pane="melt"] :is(.search_capsule, .capsule_image_ctn) { background: none !important; }
+html.pane-front:not(.pane-scrolled) [data-pane="menu"]:not([data-pane-float], :hover, :focus-within) { background: rgba(18, 18, 23, .66) !important; } /* over the sale banner */
+/* clear until you scroll, or open one of its menus */
+html:not(.pane-scrolled, .pane-front) [data-pane="menu"]:not(:hover, :focus-within) { background: none !important; backdrop-filter: none; }
+
+/* ---------- Wishlist ---------- */
+[data-pane="wish"] {
+  position: relative; isolation: isolate; overflow: hidden; border: 0 !important; border-radius: calc(20px * var(--pane-round, 1)) !important;
+  background: #1c1b24 !important; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), inset 0 0 0 1px rgba(255, 255, 255, .06) !important;
+}
+/* the game's own colours fill the whole row... */
+[data-pane="wish"]::before {
+  content: ""; position: absolute; inset: -60px; z-index: -2; pointer-events: none;
+  background: var(--pane-soft, none) center / cover; opacity: .72;
+}
+/* ...and its banner sits on them edge to edge, melting away under the title */
+[data-pane="wish"]::after {
+  content: ""; position: absolute; inset: 0 auto 0 0; z-index: -1; pointer-events: none; height: 100%; aspect-ratio: 460 / 215;
+  background: linear-gradient(90deg, rgba(10, 10, 16, .45), transparent 22%), var(--pane-art) center / cover;
+  -webkit-mask-image: linear-gradient(90deg, #000 58%, transparent); mask-image: linear-gradient(90deg, #000 58%, transparent);
+}
+[data-pane="wish-art"] img { opacity: 0 !important; } /* still there to click */
+[data-pane="wish-rank"] { position: relative; z-index: 2; pointer-events: none; border: 0 !important; color: #fff; text-shadow: 0 1px 4px rgba(0, 0, 0, .8); }
+[data-pane="wish-rank"] > * { pointer-events: auto; }
+/* point at a banner and Steam plays the game's trailer there: from the edge of the row, over the banner's own spot, melting the same way */
+[data-pane="wish-art"], [data-pane="wish-art"] > div { position: static !important; }
+[data-pane="wish-art"] > div { width: 100%; height: 100%; }
+[data-pane="wish-art"] > div > div :is(video, img) {
+  position: absolute !important; inset: 0 auto 0 0 !important; z-index: 0 !important; width: auto !important; height: 100% !important; max-width: none !important; max-height: none !important;
+  aspect-ratio: 460 / 215; object-fit: cover !important; transform: none !important; margin: 0 !important; border-radius: 0 !important; box-shadow: none !important; opacity: 1 !important;
+  -webkit-mask-image: linear-gradient(90deg, #000 58%, transparent); mask-image: linear-gradient(90deg, #000 58%, transparent); animation: pane-trailer .45s ease both;
+}
+@keyframes pane-trailer { from { opacity: 0; } }
+[data-pane="wish"]::after { transition: opacity .35s ease; }
+[data-pane="wish"]:has([data-pane="wish-art"] > div > div :is(video, img))::after { opacity: 0; transition-delay: .3s; }
+[data-pane="wish"] { color: #d3d4dd !important; }
+[data-pane="pill"] { border: 0 !important; border-radius: 999px !important; box-shadow: none !important; }
+
+/* ---------- Front page and search: the page itself ---------- */
+html.pane-store { --glass: rgba(34, 34, 42, .58); --frost: blur(36px) saturate(135%) brightness(.56); --edge: inset 0 1px 0 rgba(255, 255, 255, .24), inset 0 0 0 1px rgba(255, 255, 255, .09), 0 14px 40px rgba(8, 8, 14, .28); }
+html.pane-store body { position: relative; isolation: isolate; }
+html.pane-store :is(.responsive_page_frame, .responsive_page_content, .responsive_page_template_content, .home_page_body_ctn, .main_content_ctn, .page_background_overlay, .page_content_ctn, .page_header_ctn, .home_tab_bg_ctn, footer, #footer) { background: none !important; }
+
+
+/* buttons */
+html.pane-store :is(.btnv6_white_transparent, .btnv6_blue_hoverfade, .btnv6_lightblue_blue, .btn_blue_steamui) { border: 0 !important; border-radius: 999px !important; background: var(--pill) !important; box-shadow: none !important; }
+html.pane-store :is(.btnv6_white_transparent, .btnv6_blue_hoverfade, .btnv6_lightblue_blue, .btn_blue_steamui) > span { padding-left: 14px; padding-right: 14px; background: none !important; color: var(--ink) !important; }
+html.pane-store :is(.btnv6_white_transparent, .btnv6_blue_hoverfade, .btnv6_lightblue_blue, .btn_blue_steamui):hover { background: var(--pill-hover) !important; }
+html.pane-store .btn_green_steamui { border: 0 !important; border-radius: 999px !important; background: var(--ink) !important; box-shadow: none !important; }
+html.pane-store .btn_green_steamui > span { padding-left: 18px; padding-right: 18px; background: none !important; color: #17161f !important; text-shadow: none !important; font-weight: 600; }
+html.pane-store .btn_green_steamui:hover { background: #fff !important; }
+html.pane-store .carousel_container > .arrow { display: grid; place-items: center; top: calc(50% - 34px) !important; margin: 0 !important; padding: 0 !important; width: 44px !important; height: 44px !important; border-radius: 50%; background: var(--pill) !important; }
+html.pane-store .carousel_container > .arrow.left { left: -54px !important; }
+html.pane-store .carousel_container > .arrow.right { right: -54px !important; }
+html.pane-store .carousel_container > .arrow:hover { background: var(--pill-hover) !important; }
+html.pane-store .carousel_container > .arrow > div { width: 11px !important; height: 22px !important; margin: 0 !important; background-size: contain !important; background-position: center !important; background-repeat: no-repeat !important; }
+html.pane-store .carousel_thumbs > div { border-radius: 999px !important; }
+
+/* the sale banner stays, and fades into the page */
+html.pane-front :is(#takeover_videos, .static_takeover_ctn, .page_background_holder) { -webkit-mask-image: linear-gradient(#000 55%, transparent 98%); mask-image: linear-gradient(#000 55%, transparent 98%); }
+/* wider than the banner itself: melt its sides too, instead of a hard edge */
+/* the page sits to one side (css/pages.css). The banner keeps its middle, but starts at the page's edge, and melts there */
+html.pane-front.pane-centred :is(#takeover_videos, .static_takeover_ctn) { left: calc(var(--pane-over) * -2) !important; width: calc(100% + var(--pane-over) * 4) !important; }
+html.pane-front.pane-centred :is(#takeover_videos, .static_takeover_ctn) :is(video, img) { -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
+html.pane-front.pane-centred .page_background_holder { -webkit-mask-image: radial-gradient(max(920px, 62vw) 600px at 50% 0, #000 45%, transparent); mask-image: radial-gradient(max(920px, 62vw) 600px at 50% 0, #000 45%, transparent); }
+@media (min-width: 1500px) {
+  html.pane-front :is(#takeover_videos, .static_takeover_ctn) :is(video, img) { -webkit-mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); mask-image: linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent); }
+}
+@media (min-width: 1960px) {
+  html.pane-front .page_background_holder { -webkit-mask-image: radial-gradient(920px 600px at 50% 0, #000 45%, transparent); mask-image: radial-gradient(920px 600px at 50% 0, #000 45%, transparent); }
+}
+
+/* featured, deals and everything else in a card */
+html.pane-front :is(.home_section_title, .home_page_content h2, .home_title) { text-transform: none !important; letter-spacing: 0 !important; font-weight: 600 !important; color: var(--ink) !important; }
+html.pane-front .home_section_subtitle { font-size: 15px !important; color: var(--soft) !important; }
+html.pane-front :is(.ctn_background, .home_discount_games_ctn, .home_content.single) { background: var(--sheet) !important; border-radius: calc(26px * var(--pane-round, 1)); }
+html.pane-front .hero_capsule { overflow: hidden; border-radius: calc(24px * var(--pane-round, 1)); box-shadow: 0 14px 40px rgba(8, 8, 14, .3); }
+html.pane-front :is(.hero_data, .deep_dive_key_tags, .creator_capsule_ctn) { background: rgba(22, 22, 28, .96) !important; }
+html.pane-front .hero_name { font-weight: 700 !important; letter-spacing: -.01em; }
+html.pane-front :is(.hero_tag, .deep_dive_tag, .tab_preview .tags a, .tab_preview_details a) { border-radius: 999px !important; background: var(--pill) !important; color: var(--ink) !important; padding-left: 10px !important; padding-right: 10px !important; }
+html.pane-front .hero_discount { right: 12px !important; bottom: 12px !important; border-radius: 999px; background: rgba(22, 22, 29, .9) !important; padding: 4px 8px 4px 5px; align-items: center; }
+
+html.pane-front .sale_capsule { overflow: hidden; border-radius: calc(18px * var(--pane-round, 1)); background: rgba(22, 22, 28, .76); }
+html.pane-front .sale_capsule .discount_block { box-sizing: border-box; align-items: center; height: 36px; padding: 0 10px; }
+html.pane-front .ds_flag { border-radius: 0 0 calc(10px * var(--pane-round, 1)) 0; background-color: rgba(22, 22, 29, .9) !important; color: var(--ink) !important; }
+html.pane-front :is(.home_seasonal_banner, .home_seasonal_banner_art) { border-radius: calc(20px * var(--pane-round, 1)); }
+html.pane-front .home_seasonal_banner_button { border-radius: 999px; }
+html.pane-front .home_gift_card_link { overflow: hidden; border-radius: 999px; background: var(--pill) !important; }
+html.pane-front .content_hub_capsule_ctn { overflow: hidden; border-radius: calc(18px * var(--pane-round, 1)); }
+html.pane-front .content_hub_capsule_ctn .label { background: none !important; color: #fff !important; text-transform: none !important; font-size: 15px; text-shadow: 0 1px 10px rgba(0, 0, 0, .8); }
+html.pane-front :has(> .WidgetHeaderCtn) { overflow: hidden; border-radius: calc(24px * var(--pane-round, 1)); } /* discovery queue */
+html.pane-front .home_content.single :is(.capsule_image_ctn, .screenshot) { overflow: hidden; border-radius: calc(14px * var(--pane-round, 1)); }
+html.pane-front :is(.capsule_row_ctn, .deep_dive_block .capsule_row_ctn) { overflow: hidden; border-radius: calc(18px * var(--pane-round, 1)); }
+
+/* the lists: New Releases, Top Sellers... */
+html.pane-front .home_tab_button { padding: 9px 17px !important; margin: 0 4px 0 0 !important; border: 0 !important; border-radius: 999px; color: var(--soft) !important; font-size: 14px !important; line-height: 20px !important; }
+html.pane-front .home_tab_button.active { background: rgba(255, 255, 255, .2); color: var(--ink) !important; }
+html.pane-front .home_tab_button:hover { color: #fff !important; }
+html.pane-front .tab_row_item :is(.tab_item_tags, .tab_item_tags *, .tab_item_release_date) { color: var(--soft) !important; }
+html.pane-front .tab_preview { border-radius: calc(22px * var(--pane-round, 1)); background: var(--sheet) !important; }
+html.pane-front .tab_preview_details { border-radius: calc(16px * var(--pane-round, 1)); background: none !important; }
+html.pane-front :is(.tab_preview_video, .tab_preview .screenshot) { border-radius: calc(14px * var(--pane-round, 1)); }
+
+/* ---------- Search results ---------- */
+html.pane-store .searchbar { border-radius: calc(20px * var(--pane-round, 1)); background: var(--sheet) !important; }
+html.pane-store .searchbar input#term { height: 34px; box-sizing: border-box; padding: 0 16px !important; border: 0 !important; border-radius: 999px !important; background: var(--pill) !important; color: var(--ink) !important; box-shadow: none !important; }
+html.pane-store :is(.searchbar .label, .searchbar_left, .search_results_filtered_warning, .search_results_count) { color: var(--soft) !important; }
+html.pane-store :is(.search_results_filtered_warning, .search_results_filtered_warning_persistent) { border-radius: calc(14px * var(--pane-round, 1)); }
+html.pane-store .dselect_container .trigger { border: 0 !important; border-radius: 999px !important; background: var(--pill) !important; color: var(--ink) !important; }
+html.pane-store .dropcontainer ul { overflow: hidden auto; border: 0 !important; border-radius: calc(14px * var(--pane-round, 1)); background: #1f1e26 !important; }
+html.pane-store .dropcontainer ul li:hover, html.pane-store .dropcontainer ul a:hover { background: var(--pill) !important; }
+html.pane-store .search_result_row { margin-bottom: 8px !important; }
+html.pane-store .search_result_row .search_price_discount_combined { box-sizing: content-box; padding-right: 12px; }
+html.pane-store .search_result_row .title { color: var(--ink) !important; font-weight: 500; }
+html.pane-store .search_result_row :is(.search_released, .search_price) { color: var(--soft) !important; }
+html.pane-store .rightcol :is(.block, .search_collapse_block) { overflow: hidden; margin-bottom: 12px; border-radius: calc(22px * var(--pane-round, 1)); background: rgba(24, 24, 31, .66) !important; box-shadow: var(--edge); }
+html.pane-store .rightcol .block_header { border: 0 !important; padding: 14px 16px 6px !important; background: none !important; }
+html.pane-store .rightcol .block_header div { color: var(--ink) !important; font-size: 14px !important; font-weight: 600; }
+html.pane-store .rightcol .block_content { padding: 0 12px 12px !important; background: none !important; }
+html.pane-store .rightcol input[type=text] { padding: 6px 14px !important; border: 0 !important; border-radius: 999px !important; background: var(--pill) !important; color: var(--ink) !important; }
+html.pane-store .range_container input { filter: grayscale(1) brightness(1.4); }
+html.pane-store .rightcol .block_rule { display: none; }
+html.pane-store .tab_filter_control_row { border-radius: calc(10px * var(--pane-round, 1)); }
+html.pane-store .tab_filter_control_row:hover { background: var(--pill) !important; }
+html.pane-store .tab_filter_control_row.checked { background: rgba(255, 255, 255, .18) !important; }
+html.pane-store :is(.tab_filter_control, .tab_filter_control_label, .tab_filter_control_count, .range_display) { color: var(--soft) !important; }
+html.pane-store .tab_filter_control_row.checked :is(.tab_filter_control_label, .tab_filter_control_count) { color: var(--ink) !important; }
+html.pane-store .tab_filter_control_checkbox { border-radius: calc(6px * var(--pane-round, 1)) !important; border-color: rgba(255, 255, 255, .34) !important; }
+html.pane-store .searchtag { border: 0 !important; border-radius: 999px !important; background: var(--pill) !important; color: var(--ink) !important; }
+
+/* ---------- The basket ---------- */
+
+html.pane-glass .i1XZFikuzME- + div { margin-top: 14px; }
+html.pane-glass .PriceWidgetFooter .StoreSalePriceWidgetContainer { background: none !important; }
+html.pane-glass .home_seasonal_banner_button { border-radius: 999px !important; }
+html.pane-glass .steamreplay .home_seasonal_banner_button { background: var(--ink) !important; color: #17161f !important; }
+html.pane-glass :is(.hover_tag_row, #global_hover, .app_hover_preview) .app_tag { border-radius: 999px !important; padding: 2px 8px !important; }

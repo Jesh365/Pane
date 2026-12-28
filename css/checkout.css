@@ -1,0 +1,78 @@
+/* Pane — checkout. Millennium keeps scripts off the pages where you pay, so this is written by hand and only changes colours and corners.
+   Nothing moves, nothing is hidden and nothing is loaded. If Steam changes a name in here, that part simply goes back to Steam's own look. */
+
+:root { --ink: #f6f6fb; --soft: #cecfd9; --pill: rgba(255, 255, 255, .14); --pill-hover: rgba(255, 255, 255, .24); --sheet: rgba(255, 255, 255, .06); --line: rgba(255, 255, 255, .1); --good: #a8f3ca; }
+
+/* ---------- Behind the page ---------- */
+
+html { background: radial-gradient(90% 70% at 25% 0, #27272e, transparent) fixed, #141418 !important; }
+body, body.v6, #global_header, .responsive_page_frame, .responsive_page_content, .responsive_page_template_content, .page_content_ctn, .page_background_overlay, .page_header_ctn, #footer, #footer_spacer { background: none !important; box-shadow: none !important; }
+body { color: var(--soft) !important; font-family: "Motiva Sans", Arial, sans-serif !important; }
+#footer, #footer a { color: rgba(246, 246, 251, .6) !important; }
+#store_header, #store_nav_area .store_nav_bg { background: none !important; box-shadow: none !important; }
+
+/* ---------- Words ---------- */
+
+:is(h1, h2, h3, h4), :is(.checkout_content_box, .rightcol, .cart_rightcol) :is(h2, h3) { color: var(--ink) !important; text-transform: none !important; letter-spacing: normal !important; }
+.checkout_content_box a:not([class*="btn"]) { color: var(--ink) !important; }
+:is(.checkout_notes, .checkout_footer_notes, .review_row_label, .checkout_review_item_desc_ext, .package_contents, .package_contents a, .checkout_pending_purchase_subtitle) { color: rgba(246, 246, 251, .66) !important; }
+:is(.review_row_value, .review_username, .review_steam_account_name, .review_payment_method_label, .checkout_review_item_desc, .checkout_review_item_price, .checkout_review_item_price .price, .checkout_subscription_row_right a, .pending_purchase_summary_retry_note) { color: var(--ink) !important; }
+.payment_method_review_method_label { color: var(--good) !important; }
+:is(.checkout_content .rule, .checkout_rule) { border-color: var(--line) !important; }
+
+/* ---------- Where you are: payment info, review and buy ---------- */
+
+.cart_tab_on { border-radius: 999px; background: var(--ink) !important; color: #17161f !important; text-shadow: none !important; font-weight: 600; }
+.cart_tab_inactive { border-radius: 999px; color: var(--ink) !important; }
+.cart_tab_off { color: rgba(246, 246, 251, .5) !important; }
+.cart_tab_left_on, .cart_tab_right_on, .cart_tab_spacer { background-image: none !important; }
+
+/* ---------- Boxes ---------- */
+
+:is(#payment_info_tab .payment_info_form_area, #shipping_info_entry, .checkout_content_box.method, .checkout_content_box.txn, .checkout_install_area, .cart_notice_section, .cart_area_body > div:not([class*="tab"]), .spotlight_block, .responsive_block_accordion) { border: 0 !important; border-radius: 16px !important; background: var(--sheet) !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06) !important; }
+.checkout_total { border-radius: 14px !important; background: rgba(255, 255, 255, .1) !important; color: var(--ink) !important; }
+.checkout_error { border-radius: 14px !important; }
+.cart_status_message { border-radius: 14px !important; background: rgba(255, 255, 255, .14) !important; color: var(--ink) !important; }
+.cart_status_message_arrow { display: none; }
+:is(.review_usercontainer, .checkout_review_item, .checkout_review_cart_item, .checkout_subscription_row) { border-radius: 12px !important; }
+:is(.review_useravatar, .review_useravatar img) { border: 0 !important; border-radius: 50% !important; background: none !important; }
+.webmoney_prompt_ctn { border-radius: 12px !important; box-shadow: none !important; }
+.checkout_steam_rewards_banner { border: 0 !important; border-radius: 16px !important; }
+.payment_method_notes_bubble { border: 0 !important; border-radius: 14px !important; background: #212127 !important; color: var(--soft) !important; }
+.payment_method_notes_bubble::after { border-color: transparent #212127 !important; }
+
+/* ---------- Filling things in ---------- */
+
+:is(input[type="text"], input[type="password"], input[type="email"], input[type="tel"], select, textarea), .checkout_main .dselect_container button.trigger, .dselect_container a.trigger {
+  border: 1px solid rgba(255, 255, 255, .12) !important; border-radius: 12px !important; background-color: rgba(10, 10, 14, .34) !important; box-shadow: none !important; color: var(--ink) !important; padding-inline: 11px !important;
+}
+:is(input, select, textarea, button.trigger):focus { border-color: rgba(255, 255, 255, .5) !important; outline: 0 !important; }
+select option { background: #1d1d22; color: var(--ink); }
+input:is([type="checkbox"], [type="radio"]) { accent-color: var(--ink); }
+.highlight_on { border-color: #ff9d8f !important; } /* something is missing here: keep it easy to spot */
+:is(.dropcontainer, .dselect_container .dropcontainer) ul { border: 0 !important; border-radius: 13px !important; background: #1d1d22 !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13), 0 12px 32px rgba(0, 0, 0, .42) !important; overflow: hidden auto !important; }
+.dropcontainer a { color: var(--soft) !important; }
+.dropcontainer a:is(.highlighted_selection, :hover) { background: rgba(255, 255, 255, .14) !important; color: var(--ink) !important; }
+
+/* ---------- Buttons ---------- */
+
+:is([class*="btnv6_"], [class*="btn_grey"], [class*="btn_blue"], [class*="btn_medium"], [class*="btn_small"], [class*="btn_darkblue"], .btn_checkout_blue, .btn_checkout_working) { border: 0 !important; border-radius: 999px !important; background: var(--pill) !important; box-shadow: none !important; color: var(--ink) !important; text-shadow: none !important; text-decoration: none !important; }
+:is([class*="btnv6_"], [class*="btn_grey"], [class*="btn_blue"], [class*="btn_medium"], [class*="btn_small"], [class*="btn_darkblue"], .btn_checkout_blue) > span { border-radius: 999px; background: none !important; color: inherit !important; text-shadow: none !important; }
+:is([class*="btnv6_"], [class*="btn_grey"], [class*="btn_blue"], [class*="btn_medium"], [class*="btn_small"], [class*="btn_darkblue"], .btn_checkout_blue):not(.btn_disabled):hover { background: var(--pill-hover) !important; }
+/* continue, and buy */
+:is([class*="btn_green"], [class*="btnv6_green"], .btn_checkout_green), :is([class*="btn_green"], [class*="btnv6_green"], .btn_checkout_green):hover { border: 0 !important; border-radius: 999px !important; background: var(--ink) !important; box-shadow: none !important; color: #17161f !important; text-shadow: none !important; text-decoration: none !important; }
+:is([class*="btn_green"], [class*="btnv6_green"], .btn_checkout_green) > span { background: none !important; color: #17161f !important; font-weight: 600; }
+:is([class*="btn_green"], [class*="btnv6_green"], .btn_checkout_green):hover { background: #fff !important; }
+.btn_disabled { opacity: .5; }
+:is(a, button, input, select):focus-visible { outline: 2px solid rgba(255, 255, 255, .7) !important; outline-offset: 2px; }
+
+/* ---------- Boxes that open over the page, tips and scroll bars ---------- */
+
+.newmodal { border-radius: 20px; background: #1d1d22; box-shadow: 0 0 0 1px rgba(255, 255, 255, .12), 0 24px 70px rgba(0, 0, 0, .6); overflow: hidden; }
+:is(.newmodal_header_border, .newmodal_header, .newmodal_content_border, .newmodal_content, .modal_top_bar) { background: none !important; box-shadow: none !important; color: var(--soft); }
+.newmodal_header { color: var(--ink) !important; text-transform: none !important; }
+:is(.tooltip, .community_tooltip, .store_tooltip) { padding: 6px 11px !important; border-radius: 11px !important; background: #1d1d22 !important; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13), 0 6px 20px rgba(0, 0, 0, .35) !important; color: var(--ink) !important; }
+html, body { scrollbar-color: auto !important; }
+::-webkit-scrollbar { width: 10px !important; height: 10px !important; background: transparent !important; }
+::-webkit-scrollbar-track, ::-webkit-scrollbar-corner { background: transparent !important; }
+::-webkit-scrollbar-thumb { border: 3px solid transparent; border-radius: 999px !important; background: rgba(255, 255, 255, .24) padding-box !important; }

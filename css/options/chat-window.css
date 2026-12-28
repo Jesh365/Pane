@@ -1,0 +1,2 @@
+/* Chats open in Steam's own window. js/chat.js reads this. */
+:root { --pane-chat-mode: window; }

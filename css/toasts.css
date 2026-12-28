@@ -1,0 +1,56 @@
+/* Pane — the pop-ups in the corner: a friend comes online, a message, a finished download, an achievement.
+   Steam fixes each one at 283 x 70 (some 90) and stacks them, so the card sits just inside that.
+   js/windows.js hands over the picture whose colours it takes. */
+
+html[data-pane-window] .CXb21c2ZXTU- { --pane-ink: #f6f6fb; --pane-soft: #d3d4dd; --pane-base: #1a1920; }
+
+
+
+.CXb21c2ZXTU- { position: absolute; inset: 3px; box-sizing: border-box; border-radius: calc(20px * var(--pane-round, 1)); overflow: hidden; isolation: isolate; background: var(--pane-base) !important; color: var(--pane-ink); }
+/* the picture, blurred until only its colour is left */
+.CXb21c2ZXTU-::before { opacity: 1 !important; inset: -30px !important; z-index: -1; background: var(--pane-art) center / cover no-repeat !important; filter: blur(22px) saturate(150%) url(#pane-tone); transition: none !important; }
+.CXb21c2ZXTU-::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .1); }
+.CXb21c2ZXTU-:hover::before { opacity: 1 !important; filter: blur(22px) saturate(150%) url(#pane-tone) brightness(1.25); }
+/* the big faint Steam logo behind the words */
+.FVX0fiKw0DU- { display: none !important; }
+
+.PqHuV1F7Sv8- { height: auto !important; min-height: 64px; box-sizing: border-box; padding: 9px 14px 9px 11px !important; background: none !important; transform: none !important; animation: none !important; }
+.PqHuV1F7Sv8- .XA47jRZ-kl4- { width: 42px !important; height: 42px !important; border-radius: 50%; overflow: hidden; background: rgba(255, 255, 255, .14); }
+.PqHuV1F7Sv8- .XA47jRZ-kl4- img { width: 100% !important; height: 100% !important; object-fit: cover; border: 0 !important; border-radius: 50%; box-shadow: none !important; }
+.PqHuV1F7Sv8- .akSBflrW75s- { display: none !important; }
+.PqHuV1F7Sv8- .XA47jRZ-kl4- svg { width: 20px !important; height: 20px !important; margin: 11px; padding: 0; transform: none; }
+/* status: a dot on the picture instead of a bar beside it */
+.PqHuV1F7Sv8- .ZQ9KB1rwRQg- { position: relative; z-index: 1; flex: none; align-self: flex-end !important; width: 10px !important; height: 10px !important; margin: 0 1px 1px -11px; border-radius: 50%; background: #8fc7ff !important; box-shadow: 0 0 0 2.500px var(--pane-base); -webkit-mask: none !important; mask: none !important; opacity: 1; }
+.PqHuV1F7Sv8- .ZQ9KB1rwRQg-.ingame { background: #6fe3a5 !important; }
+.PqHuV1F7Sv8- .ZQ9KB1rwRQg-.awayOrSnooze { background: #f4cb7c !important; }
+.PqHuV1F7Sv8- .ZQ9KB1rwRQg-.offline { background: #8d8ea6 !important; }
+
+.PqHuV1F7Sv8- ._5TOP1rhjK9g- { margin-inline-start: 12px; line-height: 17px; }
+.PqHuV1F7Sv8- .X7vR4UwyQ10- { display: none !important; }
+.PqHuV1F7Sv8- .cfYT-RvHPnk- > *, .PqHuV1F7Sv8- .YhW9H-T-Hto- { color: var(--pane-ink) !important; font-size: 13px !important; font-weight: 600 !important; letter-spacing: 0 !important; line-height: 18px; }
+.PqHuV1F7Sv8- :is(.iq-v-asRRbU-, .uxNRiRH0W-8-, .ts49d7c2wyQ-, .mADH00zHEAo-, .t-iP8FftaO0-, .LaiYugMwP9o-, .wBXWQ5Q8nYo-) { color: var(--pane-soft) !important; font-size: 12px !important; line-height: 16px !important; letter-spacing: 0 !important; }
+.PqHuV1F7Sv8- .iq-v-asRRbU- span { color: inherit; }
+/* "is now playing" and the game's name share a line */
+.PqHuV1F7Sv8- .iq-v-asRRbU-:has(.wBXWQ5Q8nYo-) { display: flex; gap: 4px; white-space: nowrap; }
+.PqHuV1F7Sv8- .wBXWQ5Q8nYo- { flex: 0 1 auto; min-width: 0; font-weight: 600; }
+.PqHuV1F7Sv8- .ho1ru92H8AU- { -webkit-line-clamp: 2; }
+.PqHuV1F7Sv8- :is(button, .DialogButton) { border-radius: 999px !important; background: var(--pane-ink) !important; color: #17161f !important; font-weight: 600; }
+
+/* ---------- Motion ----------
+   Achievements have their own pop-up (js/achievements.js). Every other one uses this: the card springs up, its picture pops
+   in, the words follow, and it sinks away just before Steam closes the window. */
+.CXb21c2ZXTU- { animation: pane-toast .5s cubic-bezier(.25, 1.35, .4, 1) both, pane-toast-out .28s ease-in calc(var(--toast-duration, 5000ms) + 250ms) forwards; }
+@keyframes pane-toast { from { opacity: 0; translate: 0 34px; scale: .86; } }
+@keyframes pane-toast-out { to { opacity: 0; translate: 0 18px; scale: .94; } }
+.PqHuV1F7Sv8- .XA47jRZ-kl4- { animation: pane-toast-face .55s cubic-bezier(.3, 1.6, .45, 1) .14s both; }
+@keyframes pane-toast-face { from { opacity: 0; scale: .3; rotate: -24deg; } }
+.PqHuV1F7Sv8- .ZQ9KB1rwRQg- { animation: pane-toast-dot .4s cubic-bezier(.3, 1.7, .45, 1) .5s both; }
+@keyframes pane-toast-dot { from { scale: 0; } }
+.PqHuV1F7Sv8- ._5TOP1rhjK9g- > * { animation: pane-toast-words .42s cubic-bezier(.2, .8, .3, 1) .2s both; }
+.PqHuV1F7Sv8- ._5TOP1rhjK9g- > :nth-child(2) { animation-delay: .28s; }
+.PqHuV1F7Sv8- ._5TOP1rhjK9g- > :nth-child(n + 3) { animation-delay: .34s; }
+@keyframes pane-toast-words { from { opacity: 0; translate: 16px 0; } }
+/* a glint crosses it as it lands */
+.PqHuV1F7Sv8- { position: relative; }
+.PqHuV1F7Sv8-::before { content: ""; position: absolute; inset: -10px; pointer-events: none; background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .3) 50%, transparent 60%) no-repeat; background-size: 230% 100%; background-position: 170% 0; animation: pane-toast-glint .9s ease .35s both; }
+@keyframes pane-toast-glint { to { background-position: -70% 0; } }

@@ -1,0 +1,2 @@
+/* The friends list starts minimised. js/pane.js reads this; the arrow on the list still opens it. */
+:root { --pane-friends-start: slim; }

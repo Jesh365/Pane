@@ -11,6 +11,8 @@
   const onWishlist = inStore && /^\/wishlist\b/.test(path);
   const onFront = inStore && path === '/';
   const onSearch = inStore && /^\/search\/?$/.test(path);
+  const onBasket = inStore && /^\/cart\b/.test(path);
+  const onCommons = !inStore && path === '/';
   const onProfile = !inStore && /^\/(id|profiles)\/[^/]+\/?$/.test(path);
   let root = null; // the page itself, once it exists
   const undo = []; // how to go back to Steam's own layout
@@ -398,6 +400,87 @@
     undo.push(() => { hero.remove(); bar?.remove(); root.classList.remove('pane-app'); });
   }
 
+  // ---------- Store: the basket ----------
+  // It takes the artwork of the first game in it. Steam's own buttons do the rest, and nothing here runs where you pay
+
+  let basketOf = 0;
+  function basket() {
+    root.classList.add('pane-cart');
+    // Steam puts that game's store background behind the list, cut off at the sides
+    const wall = [...document.querySelectorAll('#StoreTemplate section > div, #StoreTemplate section > div > div')].find((node) => /storepagebackground\/app\/\d+/.test(getComputedStyle(node).backgroundImage) || node.dataset.pane === 'wall');
+    if (!wall) return;
+    const id = Number(getComputedStyle(wall).backgroundImage.match(/storepagebackground\/app\/(\d+)/)?.[1]);
+    mark(wall, 'wall');
+    if (!id || id === basketOf) return;
+    basketOf = id;
+    safely(async () => {
+      const picture = await catalogue([id]), small = picture(id, 'library_hero');
+      const art = await firstThatLoads([picture(id, 'library_hero_2x'), small, usualHero(id), picture(id, 'header')]);
+      if (art && basketOf === id) { useArt(art, small || art); root.classList.add('pane-cart-art'); }
+    });
+  }
+
+  // ---------- Community: the front page ----------
+  // Its artwork is the game behind the most popular post, so it's its own page and not the last game you played
+
+  async function commons() {
+    const header = document.querySelector('.community_home_header');
+    if (!header) return;
+    const homes = [], move = (node, to) => { if (!node) return; const spot = document.createComment(''); node.before(spot); homes.push([spot, node]); to.append(node); };
+    const hero = el('section', 'pane-hero'), name = el('div', 'pane-commons-name');
+    name.append(el('h1', 'pane-title', words(header.querySelector('.community_home_title')) || 'Community'));
+    const about = el('div', 'pane-commons-about', words(header.querySelector('.community_home_subtitle')));
+    name.append(about);
+    const finders = el('div', 'pane-finders');
+    for (const box of header.querySelectorAll('.community_home_search_content')) {
+      const input = box.querySelector('input:not([type="submit"]):not([type="image"]):not([type="hidden"])'), title = words(box.querySelector('.community_home_search_title'));
+      if (!input) continue;
+      input.dataset.panePlain = ''; // always open here (js/search.js)
+      for (const node of [box, ...box.querySelectorAll('[data-pane-search]')]) { delete node.dataset.paneSearch; delete node.dataset.bare; }
+      if (title) { input.placeholder = title; input.setAttribute('aria-label', title); }
+      move(box, finders);
+    }
+    hero.append(name, finders);
+
+    // your hubs: what you've played and looked at lately, once each
+    const hubs = new Map();
+    for (const row of header.querySelectorAll('.appHubShortcut')) {
+      const link = row.querySelector('a[href*="/app/"]'), id = link?.href.match(/\/app\/(\d+)/)?.[1];
+      if (id && !hubs.has(id)) hubs.set(id, { id, href: link.href, title: words(row.querySelector('.appHubShortcut_Title')) || words(link), news: [...row.querySelector('.new_items_num')?.childNodes ?? []].filter((node) => node.nodeType === 3).map((node) => node.data.trim()).filter(Boolean).join(' ') });
+    }
+    const list = [...hubs.values()].slice(0, 5), shelf = el('nav', 'pane-shelf');
+    for (const hub of list) {
+      const card = el('a', 'pane-hubcard'), art = el('i'), text = el('span');
+      card.href = hub.href; hub.art = art;
+      text.append(el('b', '', hub.title), el('small', '', hub.news));
+      card.append(art, text);
+      shelf.append(card);
+    }
+    header.before(hero);
+    header.after(...(list.length ? [shelf] : []));
+    const tabs = document.querySelector('.community_home_tabs .apphub_sectionTabs');
+    if (tabs) move(document.querySelector('.community_home_sort_buttons'), tabs);
+    root.classList.add('pane-hub', 'pane-commons');
+    undo.push(() => {
+      for (const [spot, node] of homes.reverse()) spot.replaceWith(node);
+      hero.remove(); shelf.remove(); root.classList.remove('pane-hub', 'pane-commons');
+    });
+
+    // posts can arrive after the page does
+    const posts = () => [...new Set([...document.querySelectorAll('.apphub_Card a[href*="/app/"]')].map((link) => link.href.match(/\/app\/(\d+)/)?.[1]).filter(Boolean))].slice(0, 5);
+    for (let i = 0; i < 24 && !posts().length; i++) await new Promise((done) => setTimeout(done, 250));
+    const top = posts(), picture = await catalogue([...new Set([...top, ...list.map((hub) => hub.id)])]);
+    for (const { id, art } of list) safely(async () => { const url = await firstThatLoads([picture(id, 'header'), `${STORE}steam/apps/${id}/header.jpg`]); if (url) art.style.backgroundImage = `url("${url}")`; else art.classList.add('none'); });
+    for (const id of top) {
+      const small = picture(id, 'library_hero'), art = await firstThatLoads([picture(id, 'library_hero_2x'), small, usualHero(id)]);
+      if (!art) continue;
+      useArt(art, small || art);
+      const from = [...document.querySelectorAll('.apphub_Card a[href*="/app/"]')].find((link) => link.href.includes(`/app/${id}`)), title = words(from);
+      if (title) { const link = el('a', '', title); link.href = `/app/${id}`; about.replaceChildren('Popular right now: ', link); }
+      break;
+    }
+  }
+
   // ---------- Community: a game's hub ----------
 
   function hub() {
@@ -483,9 +566,26 @@
 
   const safely = (fn) => { try { const job = fn(); job?.catch?.((error) => console.warn('[Pane]', error)); } catch (error) { console.warn('[Pane]', error); } };
   const switchedOff = () => getComputedStyle(root).getPropertyValue(inStore ? '--pane-shop' : '--pane-community').trim() === 'off'; // the theme's settings
-  const layout = inStore ? (appid ? gamePage : onFront || onSearch ? storePage : null) : appid ? hub : onProfile ? profile : null;
+  const layout = inStore ? (appid ? gamePage : onFront || onSearch ? storePage : null) : appid ? hub : onProfile ? profile : onCommons ? commons : null;
 
   let waiting = false, lastTime = 0;
+  // the card beside a game you point at grows as its friends and tags arrive: near the bottom it moves up, so nothing drops off the edge
+  let fitting = 0;
+  function fitCard() {
+    for (const card of document.querySelectorAll('#global_hover, body > .hover')) {
+      const box = card.getBoundingClientRect(), moved = parseFloat(card.style.marginTop) || 0;
+      if (!box.height) { if (moved) card.style.marginTop = ''; continue; }
+      const over = box.bottom - moved + 14 - innerHeight;
+      const up = over > 0 ? -Math.round(Math.min(over, Math.max(0, box.top - moved - 90))) : 0;
+      if (up !== moved) card.style.marginTop = up ? `${up}px` : '';
+    }
+  }
+  function watchCard() {
+    clearInterval(fitting);
+    let left = 14;
+    fitting = setInterval(() => { safely(fitCard); if (!--left) clearInterval(fitting); }, 120);
+  }
+
   function keepUp() { // parts of the store that Steam fills in, and refills, as you go
     waiting = false;
     lastTime = performance.now();
@@ -497,6 +597,7 @@
     safely(rows);
     if (appid) safely(rail);
     if (onWishlist) safely(wishlist);
+    if (onBasket) safely(basket);
   }
 
   function start() {
@@ -508,6 +609,7 @@
       keepUp();
       addEventListener('load', () => { checked = new WeakMap(); keepUp(); }, { once: true }); // styles can arrive late
       const soon = () => { if (!waiting) { waiting = true; setTimeout(keepUp, Math.max(50, 180 - (performance.now() - lastTime))); } }; // straight away, but not over and over while something moves
+      document.addEventListener('mouseover', (event) => { if (event.target.closest?.('a, [data-ds-appid]')) watchCard(); }, { passive: true });
       new MutationObserver(soon).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
     }
     undo.push(() => { for (const node of document.querySelectorAll('[data-pane]')) { delete node.dataset.pane; delete node.dataset.paneFloat; } document.querySelector('[data-pane-over]')?.removeAttribute('data-pane-over'); });

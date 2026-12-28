@@ -116,6 +116,46 @@ html.pane-hub .guide_home_category_selection:hover { background: var(--pill-hove
 html.pane-hub .guide_home_category_selection .highlightState { display: none !important; }
 html.pane-hub .guide_home_category_selection img { filter: grayscale(1); mix-blend-mode: screen; opacity: .7 !important; -webkit-mask-image: linear-gradient(90deg, #000 40%, transparent); mask-image: linear-gradient(90deg, #000 40%, transparent); }
 
+/* ---------- The front page: the artwork of whatever's popular, your hubs, then the posts ---------- */
+html.pane-commons body::after { height: max(460px, 30vw); }
+html.pane-commons #ModalContentContainer { position: relative; }
+html.pane-commons .pane-hero { max-width: 960px; box-sizing: border-box; height: clamp(230px, 17vw, 470px); margin: 0 auto; padding: 0 6px 26px; justify-content: space-between; align-items: flex-end; gap: 28px; }
+html.pane-commons .pane-title { max-width: none; margin: 0; font-size: clamp(32px, 2.4vw, 54px); text-shadow: 0 2px 22px rgba(8, 8, 14, .6); }
+html.pane-commons .pane-commons-about { margin-top: 8px; font-size: 15px; line-height: 20px; color: var(--ink); text-shadow: 0 1px 10px rgba(8, 8, 14, .8); }
+html.pane-commons .pane-commons-about a { color: #fff; font-weight: 600; text-decoration: none; }
+html.pane-commons .pane-commons-about a:hover { text-decoration: underline; text-underline-offset: 3px; }
+html.pane-commons .community_home_header { display: none; }
+html.pane-commons .pane-finders { flex: none; display: flex; flex-direction: column; gap: 8px; width: 270px; }
+html.pane-commons .pane-finders .community_home_search_title { display: none; }
+html.pane-commons .pane-finders :is(.community_home_search_apps, .community_home_search_players) { height: 40px; box-sizing: border-box; margin: 0; padding: 0 8px 0 16px; border: 0 !important; border-radius: 999px !important; background: rgba(24, 24, 31, .55) !important; backdrop-filter: blur(24px) saturate(140%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .13) !important; }
+html.pane-commons .pane-finders :is(.community_home_search_apps, .community_home_search_players):focus-within { background: rgba(48, 48, 58, .7) !important; }
+html.pane-commons .pane-finders form { display: flex; align-items: center; height: 40px; margin: 0; }
+html.pane-commons .pane-finders input:not([type="image"], [type="submit"]) { flex: 1; min-width: 0; height: 40px !important; padding: 0 !important; border: 0 !important; background: none !important; box-shadow: none !important; outline: none; font: 14px/20px "Motiva Sans", Arial, sans-serif !important; font-style: normal !important; color: var(--ink) !important; clip-path: none !important; }
+html.pane-commons .pane-finders input::placeholder { color: var(--soft) !important; opacity: 1 !important; font-style: normal; }
+html.pane-commons .pane-finders input:is([type="image"], [type="submit"]) { flex: none; width: 26px; height: 26px; object-fit: contain; border-radius: 50%; filter: grayscale(1); mix-blend-mode: screen; opacity: .85; }
+/* your hubs */
+html.pane-commons .pane-shelf { max-width: 948px; margin: 0 auto 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 12px; }
+html.pane-commons .pane-hubcard { max-width: 310px; overflow: hidden; border-radius: calc(18px * var(--pane-round, 1)); background: rgba(22, 22, 29, .62); backdrop-filter: blur(24px) saturate(130%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08); text-decoration: none; transition: scale .25s cubic-bezier(.3, 1.5, .5, 1), background-color .2s ease; }
+html.pane-commons .pane-hubcard:hover { scale: 1.025; background: rgba(52, 52, 62, .7); }
+html.pane-commons .pane-hubcard i { display: block; aspect-ratio: 460 / 215; background: rgba(255, 255, 255, .07) center / cover no-repeat; }
+html.pane-commons .pane-hubcard span { display: block; padding: 9px 13px 11px; }
+html.pane-commons .pane-hubcard :is(b, small) { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+html.pane-commons .pane-hubcard b { font-size: 14px; font-weight: 600; line-height: 19px; color: var(--ink); }
+html.pane-commons .pane-hubcard small { font-size: 12px; line-height: 17px; color: var(--soft); }
+/* the tabs, with popular or recent at the end of the row */
+html.pane-commons .community_home_tabs { padding: 0 0 14px; }
+html.pane-commons .apphub_sectionTabs { display: flex; flex-wrap: nowrap; align-items: center; gap: 4px; height: auto; margin: 0; padding: 0; border: 0; }
+html.pane-commons .apphub_sectionTab { padding: 8px 11px; }
+html.pane-commons :is(.apphub_CardContentPreviewImageBorder .apphub_CardContentMain, .apphub_CardContentPreviewVideo) { overflow: hidden; border-radius: calc(15px * var(--pane-round, 1)); }
+html.pane-commons .apphub_sectionTabs > div[style*="clear"] { display: none; }
+html.pane-commons .community_home_sort_options { padding: 0; height: 0; overflow: hidden; }
+html.pane-commons .community_home_sort_buttons { float: none; margin-left: auto; padding: 3px; display: flex; gap: 2px; font-size: 0; border-radius: 999px; background: rgba(22, 22, 29, .5); }
+html.pane-commons .community_home_sort_buttons a { border: 0 !important; border-radius: 999px !important; background: none !important; box-shadow: none !important; }
+html.pane-commons .community_home_sort_buttons a > span { padding: 0 11px; white-space: nowrap; border-radius: 999px; background: none !important; font-size: 13px; line-height: 28px; font-weight: 400; text-transform: none; color: var(--soft) !important; }
+html.pane-commons .community_home_sort_buttons a.btn_darkblue_white_innerfade { background: var(--pill-hover) !important; }
+html.pane-commons .community_home_sort_buttons a:is(:hover, .btn_darkblue_white_innerfade) > span { color: #fff !important; }
+@media (prefers-reduced-motion: reduce) { html.pane-commons .pane-hubcard { transition: none; } }
+
 /* ---------- Profiles ---------- */
 html.pane-profile :is(.responsive_page_frame, .responsive_page_content, .responsive_page_template_content, .profile_page, .profile_header_bg, .profile_header_bg_texture, .profile_header, .profile_content, .profile_content_inner, #footer) { background: none !important; }
 html.pane-profile .profile_header_bg_texture, html.pane-profile .profile_content { border: 0 !important; box-shadow: none !important; }

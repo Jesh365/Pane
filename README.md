@@ -16,13 +16,29 @@ Frosted glass for the Steam desktop client, coloured by the game you're playing.
 
 - **Library:** the last game you played at the top of Home, friends docked on the right, and both side columns fold away to icons
 - **Game pages:** tall artwork, size on disk, and links to Nexus Mods and PCGamingWiki. Every stat, link and section has its own switch, and you can drag the sections into the order you want
-- **Chats**, with friends and with groups, open beside your friends instead of in another window
-- **Find and add people** from the top of your friends list: by name, friend code or profile link
-- **Prefer no friends list?** Hide it, and a friends button appears at the top instead
-- **Store, community and wishlist** in the same glass. A game's store page is laid out like its library page, and wishlist trailers melt into their row
+- **Friends:** chats and group chats open beside your friends, and you can find and add people from the same panel
+- **Downloads:** the game you're downloading fills the page and colours the window
+- **Store, basket and wishlist** in the same glass. A game's store page is laid out like its library page, and wishlist trailers melt into their row
+- **Community:** a front page with its own artwork, and your games' hubs a click away
 - **Everything else too:** menus, Settings, dialogs, notifications, Big Picture and sign-in
 
 ![Home](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/home.jpg)
+
+### Friends, group chats and adding people
+
+![A group chat beside the friends list, and searching for people](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/friends.jpg)
+
+**Chats** open beside your friends instead of in another window. Group chats do too: see who's writing, switch channels, see who's in the chat, and type @ to mention someone.
+
+**Search** at the top of the list finds a friend as you type. To add someone new, paste a friend code, a Steam ID or a profile link, or search all of Steam by name. Your own friend code is there to copy.
+
+**Prefer no friends list?** Hide it, and a friends button appears at the top, beside the music.
+
+### Downloads
+
+![The downloads page](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/downloads.jpg)
+
+The artwork of whatever is downloading runs across the window, with its speed drawn over it. Progress, time left and pause sit on one bar, and the games waiting underneath get bigger artwork.
 
 ### The store
 
@@ -33,6 +49,16 @@ Sale banners, games and the menu all line up under the tabs at the top, with fri
 A game's store page is laid out like the one in your library: artwork first, then the price and everything else on one bar.
 
 ![A game in the store](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/store-game.jpg)
+
+The basket takes the artwork of the first game in it.
+
+![The basket](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/basket.jpg)
+
+### Community
+
+The front page has its own look instead of borrowing one from your last game. It takes its artwork from the game people are posting about most, and puts the hubs of your own games at the top.
+
+![The community front page](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/community.jpg)
 
 ### Starting and closing Steam
 
@@ -58,6 +84,8 @@ A game's store page is laid out like the one in your library: artwork first, the
 | Rainy Window | Piano, and the weather | Rain |
 
 Turn on **Auto change** in the same menu and it moves to a different track every few minutes. Leave it off and it keeps playing the one you picked.
+
+<img src="https://raw.githubusercontent.com/Jesh365/Pane/main/preview/music.jpg" alt="The music menu, with its tracks, Auto change and volume" width="600">
 
 The effects can stay around the button, run along the whole bar at the top, or be turned off. The music fades down while a trailer plays with sound, stops when you start a game, and comes back afterwards.
 

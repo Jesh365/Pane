@@ -39,6 +39,8 @@ html.pane-glass:not(.pane-framed) > body::before {
 [data-pane-over] { z-index: 500 !important; }
 /* the page lines up with the tabs at the top of the window (js/pages.js). Artwork that fills the page still does */
 html.pane-centred:not(.pane-framed) { overflow-x: clip; }
+html.pane-glass:not(.pane-framed) #footer.compact { bottom: 34px !important; } /* clear of where the page fades out */
+html.pane-glass #footer.compact .responsive_optin_link { display: none !important; } /* "View mobile website" */
 html.pane-centred:not(.pane-framed) #footer.compact { margin-left: calc(14px - var(--pane-over, 0px) * 2) !important; } /* the small one in the corner stays there */
 html.pane-centred:not(.pane-framed) > body { padding-left: calc(var(--pane-over, 0px) * 2) !important; }
 html.pane-glass:not(.pane-framed) body { position: relative; isolation: isolate; background: none !important; }
@@ -138,6 +140,8 @@ html.pane-glass .hover :is(h4, .hover_title) { color: var(--ink) !important; }
 html.pane-glass .hover :is(div, span, p) { text-shadow: none !important; }
 html.pane-glass .hover :is(.hover_arrow_left, .hover_arrow_right, .shadow_ul, .shadow_top, .shadow_ur, .shadow_left, .shadow_right, .shadow_bl, .shadow_bottom, .shadow_br) { display: none !important; }
 html.pane-glass .hover :is(.screenshot, .hover_screenshots) { overflow: hidden; border-radius: calc(12px * var(--pane-round, 1)); }
+html.pane-glass .hover .hover_tag_row { height: 24px !important; margin: 5px 0 8px !important; } /* Steam makes the row 19 high, for its smaller tags. One line of them, whole */
+html.pane-glass .hover .hover_tag_row .app_tag { display: inline-block; height: 24px !important; box-sizing: border-box; line-height: 20px !important; vertical-align: top; }
 html.pane-glass .hover .app_tag { border-radius: 999px !important; background: var(--pill) !important; color: var(--ink) !important; }
 
 /* the little flag on a picture: in library, on wishlist */

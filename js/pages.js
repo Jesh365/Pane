@@ -184,6 +184,9 @@
         }
         const hello = () => view().PostMessageToParent?.('Pane.Page', JSON.stringify({ page: location.origin + location.pathname, size: [innerWidth, innerHeight].map((n) => Math.round(n * devicePixelRatio)) }));
         hello();
+        // the window may not be listening yet, and a page you go back to still has the colours it had
+        for (const wait of [350, 1200, 3500]) setTimeout(hello, wait);
+        addEventListener('pageshow', (event) => { if (event.persisted) hello(); });
         let waiting = 0;
         addEventListener('resize', () => { centre(); clearTimeout(waiting); waiting = setTimeout(hello, 120); });
       }

@@ -241,7 +241,7 @@
     if (Array.isArray(message.size)) { pageSize = message.size.map(Number); sendArt(); }
     safely(tick)();
   }
-  const unfollow = attempt(() => steam.MainWindowBrowserManager.m_history.listen(() => setTimeout(safely(tick), 0))); // straight away when you change page
+  const unfollow = attempt(() => steam.MainWindowBrowserManager.m_history.listen(() => { setTimeout(safely(tick), 0); if (onDownloads(path())) setTimeout(safely(tick), 220); })); // straight away when you change page
 
   function connect() {
     const now = attempt(() => steam.MainWindowBrowserManager.m_browser);
@@ -263,6 +263,15 @@
       ask(art);
     }
     return true;
+  }
+
+  // ---------- Downloads ----------
+  // The window takes the colours and artwork of what's downloading: the one at the top, or the next one up
+  const onDownloads = (where) => /^\/(library\/)?downloads/.test(where);
+  function downloading() {
+    const top = document.querySelector('.-XITyBpX2sc-'), rows = [top, document.querySelector('.PROq4LY5wsU-')];
+    const id = Number(attempt(() => steam.downloadsStore.LocalDownloadOverview.update_appid)) || rows.map((node) => Number(node?.querySelector('img[src*="/assets/"], img[src*="/customimages/"]')?.src.match(/\/(?:assets|customimages)\/(\d+)/)?.[1])).find(Boolean);
+    return id ? attempt(() => steam.appStore.GetAppOverviewByAppID(id)) : null;
   }
 
   // ---------- Last played game on Home ----------
@@ -850,7 +859,7 @@
     if ((root.dataset.panePlace ?? '') !== place) root.dataset.panePlace = place;
     const onHome = !place && !!document.querySelector('.td8i5i5b0Hw-') && !/^\/(browser|downloads|console)/.test(where);
     const id = Number(where.match(/^\/library\/app\/(\d+)/)?.[1]);
-    const view = onHome ? 'home' : id ? 'game' : 'other';
+    const view = onHome ? 'home' : id ? 'game' : !place && onDownloads(where) ? 'downloads' : 'other';
     if (root.dataset.paneView !== view) {
       root.dataset.paneView = view;
       fadeArt(1);
@@ -862,7 +871,7 @@
     connect();
     const address = attempt(() => steam.MainWindowBrowserManager.DisplayURL, '');
     if (/^https?:/.test(address)) { const site = /^https:\/\/((store|help)\.steampowered\.com|steamcommunity\.com)(\/|$)/.test(address) ? 'steam' : 'other'; if (root.dataset.paneSite !== site) root.dataset.paneSite = site; }
-    if (!inBrowser || !followPage()) followArt((id && attempt(() => steam.appStore.GetAppOverviewByAppID(id))) || recent);
+    if (!inBrowser || !followPage()) followArt((id && attempt(() => steam.appStore.GetAppOverviewByAppID(id))) || (view === 'downloads' && downloading()) || recent);
     if (onHome) drawHome(recent);
   }
 

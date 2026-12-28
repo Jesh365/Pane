@@ -219,6 +219,52 @@ html.pane-store .searchtag { border: 0 !important; border-radius: 999px !importa
 
 /* ---------- The basket ---------- */
 
+html.pane-cart [data-pane="wall"] { background: none !important; }
+html.pane-cart body { position: relative; isolation: isolate; }
+html.pane-cart-art body::after {
+  content: ""; position: absolute; inset: 0 0 auto 0; height: max(480px, 27vw); z-index: -1; pointer-events: none; animation: pane-cart-in .7s ease;
+  background: linear-gradient(rgba(10, 10, 16, .35), transparent 120px, transparent 40%, rgba(10, 10, 16, .55) 82%), linear-gradient(90deg, rgba(10, 10, 16, .5), rgba(10, 10, 16, .1) 60%, rgba(10, 10, 16, .3)), var(--pane-art, none) 50% 22% / cover no-repeat;
+  -webkit-mask-image: linear-gradient(rgba(0, 0, 0, .35), #000 110px, #000 42%, transparent); mask-image: linear-gradient(rgba(0, 0, 0, .35), #000 110px, #000 42%, transparent);
+}
+@keyframes pane-cart-in { from { opacity: 0; } }
+html.pane-cart-art .cE9cj0nbqpY- { padding-top: clamp(70px, 8vw, 210px) !important; }
+html.pane-cart .OgjhAXUXuQw- { display: none !important; } /* "Home > Your Shopping Cart", right above the same words */
+html.pane-cart .X7xBVzjXbzw- { margin-bottom: 18px; font-size: clamp(28px, 1.500vw, 38px) !important; font-weight: 700 !important; line-height: 1.15 !important; color: #fff !important; text-shadow: 0 2px 18px rgba(8, 8, 14, .6); }
+/* what's in it */
+html.pane-cart :is(.i-xXuvHLioU-, .A5wvDuCfNCI-, .i1XZFikuzME-, .nfxC9n3FRVE-, .QQkFoqopsZU-) { border: 0 !important; border-radius: calc(22px * var(--pane-round, 1)) !important; background: rgba(22, 22, 29, .6) !important; backdrop-filter: blur(28px) saturate(130%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .08) !important; }
+html.pane-cart .i-xXuvHLioU- { padding: 16px !important; }
+html.pane-cart ._7RJqaqzA6VI- { width: 264px !important; height: auto !important; flex: none; }
+html.pane-cart ._7RJqaqzA6VI- :is(a, img) { display: block; width: 264px !important; height: auto !important; border-radius: calc(14px * var(--pane-round, 1)); }
+html.pane-cart .fDgifICDL4M- { font-size: 18px !important; font-weight: 600 !important; line-height: 24px !important; }
+html.pane-cart .T7ZPZdCVy-E- { padding-left: 4px; justify-content: space-between; }
+html.pane-cart .-nS4ZC0Bruo- { font-size: 17px !important; font-weight: 600; line-height: 20px !important; }
+/* the button that matters is the bright one */
+html.pane-cart .WPxeXV5lR1E- { border-radius: 999px !important; background: var(--ink) !important; color: #17161f !important; font-weight: 600 !important; }
+html.pane-cart .WPxeXV5lR1E-:hover { background: #fff !important; }
+html.pane-cart .WPxeXV5lR1E- * { color: inherit !important; }
+html.pane-cart .bJV2ai-gAcA- .WPxeXV5lR1E- { min-height: 40px; display: flex; align-items: center; justify-content: center; }
+html.pane-cart ._16QRYa6K5mY- { align-items: center; }
+html.pane-cart ._16QRYa6K5mY- > a { min-height: 40px; box-sizing: border-box; display: flex; align-items: center; border-radius: 999px !important; }
+html.pane-cart .i1XZFikuzME- { padding: 18px !important; }
+html.pane-cart .n9HLAjXXhvI- { font-size: 22px !important; font-weight: 700 !important; }
+/* progress to a trading card */
+html.pane-cart .A5wvDuCfNCI- { padding: 16px 18px !important; }
+html.pane-cart .VlQcoF92VJw- { height: 6px !important; border-radius: 999px !important; overflow: hidden; }
+html.pane-cart .erBUyVew8E8- { height: 6px !important; border-radius: 999px !important; background: var(--ink) !important; }
+/* on the right: the licence in words, without the drawing of a computer, and who made it */
+html.pane-cart .nfxC9n3FRVE- { padding: 16px 18px !important; min-height: 0 !important; }
+html.pane-cart .nfxC9n3FRVE- > img { display: none !important; }
+html.pane-cart .nfxC9n3FRVE- > div { margin: 0 !important; padding: 0 !important; }
+html.pane-cart .FN7MZpXIvZw- { margin-bottom: 8px; font-size: 14px !important; line-height: 20px !important; }
+html.pane-cart .QQkFoqopsZU- { padding: 18px !important; }
+html.pane-cart .GUBh1f-cK8M- { font-size: 17px !important; font-weight: 600 !important; }
+html.pane-cart :is(.SqMwSnlmbjM-) { display: none !important; }
+html.pane-cart ._0X0RpadN2Zw- { background: none !important; padding-left: 0 !important; }
+html.pane-cart .V2HYPb0XakI- { border-radius: calc(12px * var(--pane-round, 1)) !important; }
+html.pane-cart .FollowButton { border-radius: 999px !important; padding-inline: 13px !important; }
+/* a discount on a discount: the old one crossed out, then the pill */
+html.pane-glass .StoreSalePriceWidgetContainer .W7t0dZE-IP8- { display: inline-flex !important; flex-direction: row !important; align-items: center; gap: 6px; width: auto !important; height: 24px !important; box-sizing: border-box; margin: 0 !important; padding: 0 9px !important; border-radius: 999px !important; font-size: 13px !important; font-weight: 600 !important; line-height: 24px !important; }
+html.pane-glass .StoreSalePriceWidgetContainer .W7t0dZE-IP8- .MH69xixbsuo- { width: auto !important; height: auto !important; padding: 0 !important; background: none !important; font-size: 11px !important; font-weight: 500 !important; opacity: .7; }
 html.pane-glass .i1XZFikuzME- + div { margin-top: 14px; }
 html.pane-glass .PriceWidgetFooter .StoreSalePriceWidgetContainer { background: none !important; }
 html.pane-glass .home_seasonal_banner_button { border-radius: 999px !important; }

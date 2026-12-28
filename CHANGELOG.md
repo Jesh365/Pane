@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.5.0
+
+- Downloads: the page takes its artwork and colours from the game that's downloading. That artwork is much bigger, the speed is drawn over it, and progress, time left and pause share one bar
+- Bigger artwork for the games waiting in the queue
+- Basket: the artwork and colours of the first game in it, with tidier cards
+- Community front page: rebuilt, with artwork from the game people are posting about most, your own games' hubs at the top, and tabs for each kind of post. It no longer takes its look from your last game
+- Fixed: the tags on a store game's pop-up card were cut off, and near the bottom of the window the card ran off the edge
+- Fixed: the page and the window around it could end up in two different colours
+
 ## 2.4.0
 
 - Search at the top of your friends list: find a friend or a group chat as you type

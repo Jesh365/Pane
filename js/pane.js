@@ -517,6 +517,14 @@
     return button;
   }
 
+  // Steam's own menu for a friend, the one its friends list opens: chat, profile, invite, nickname, favourites, notifications and the rest
+  function friendMenu(friend, event) {
+    const hover = attempt(() => steam.g_FriendsUIApp.m_DesktopApp.FriendHoverStore.GetHover(friend));
+    if (typeof hover?.OnContextMenu !== 'function') return; // this Steam keeps it somewhere else
+    event.preventDefault(); event.stopPropagation();
+    hover.OnContextMenu({ chatContext: 'friendslist' }, event);
+  }
+
   function friendRow(f) {
     const button = el('button');
     button.type = 'button';
@@ -536,6 +544,7 @@
       button.append(count);
     }
     button.addEventListener('click', () => openChat(f.friend));
+    button.addEventListener('contextmenu', (event) => friendMenu(f.friend, event));
     return button;
   }
 

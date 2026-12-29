@@ -2,7 +2,7 @@
   "name": "Pane",
   "description": "Frosted glass for Steam, coloured by the game you're playing. Its artwork is the backdrop, friends stay docked on the right, and everything else gets out of the way.",
   "author": "Jesh365",
-  "version": "2.5.0",
+  "version": "2.7.2",
   "github": {
     "owner": "Jesh365",
     "repo_name": "Pane"
@@ -57,6 +57,11 @@
     {
       "MatchRegexString": "https://steamcommunity\\.com/search/users/.*",
       "TargetJs": "js/people.js"
+    },
+    {
+      "MatchRegexString": "https://(store\\.steampowered|steamcommunity)\\.com/.*",
+      "TargetCss": "css/places.css",
+      "TargetJs": "js/places.js"
     },
     {
       "MatchRegexString": "https://steamcommunity\\.com/.*",
@@ -329,9 +334,9 @@
         "no": {
           "TargetCss": {
             "affects": [
-              "https://store\\.steampowered\\.com/.*"
+              "https://((store|help|login|partner|support)\\.steampowered\\.com|steamcommunity\\.com)/.*"
             ],
-            "src": "css/options/games-plain.css"
+            "src": "css/options/animations-off.css"
           }
         }
       }

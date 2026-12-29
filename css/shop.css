@@ -144,3 +144,16 @@ html.pane-app .page_title_area:has(#hltb-store-data) { display: block; }
 html.pane-app .page_title_area .breadcrumbs:has(> #hltb-store-data) { display: contents !important; }
 html.pane-app .page_title_area .breadcrumbs:has(> #hltb-store-data) > :not(#hltb-store-data) { display: none !important; }
 html.pane-app .page_title_area #hltb-store-data { position: absolute; right: 0; bottom: 74px; }
+
+/* ---------- Your discovery queue ---------- */
+/* still an arrow, as Steam has it, in the theme's white with its corners rounded. The shape is cut out of a plain box: its ends keep their size, the middle stretches */
+html.pane-app .next_in_queue_area { flex: none; width: auto !important; min-width: 0 !important; height: auto !important; }
+html.pane-app .next_in_queue_area :is(.btn_next_in_queue, .next_in_queue_content)::before, html.pane-app .next_in_queue_area :is(.btn_next_in_queue, .next_in_queue_content)::after, html.pane-app .next_in_queue_area::before, html.pane-app .next_in_queue_area::after { display: none !important; }
+html.pane-app .btn_next_in_queue { display: inline-flex !important; flex-flow: row nowrap !important; align-items: center; justify-content: center; text-shadow: none !important; box-sizing: border-box; width: auto !important; height: 40px !important; margin-top: -4px; padding: 0 36px 0 20px !important; border: 0 !important; border-radius: 0 !important; background: var(--ink) !important; color: #17161f !important; cursor: pointer; transition: background-color .16s ease, translate .16s ease; -webkit-mask-box-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='40' viewBox='0 0 120 40'%3E%3Cpath d='M14 0H82Q90 0 96.5 4.6L111.5 15.4Q118 20 111.5 24.6L96.5 35.4Q90 40 82 40H14Q0 40 0 26V14Q0 0 14 0Z'/%3E%3C/svg%3E") 0 40 0 16 fill / 0 40px 0 16px stretch; }
+html.pane-app .btn_next_in_queue:hover { background: #fff !important; translate: 3px 0; }
+html.pane-app .next_in_queue_content { flex: none !important; text-shadow: none !important; width: auto !important; height: auto !important; padding: 0 !important; background: none !important; color: inherit !important; }
+html.pane-app .next_in_queue_content > span { display: flex; align-items: baseline; gap: 7px; color: inherit !important; font-size: 15px !important; font-weight: 600; line-height: 20px !important; white-space: nowrap; }
+html.pane-app .next_in_queue_content br { display: none; }
+html.pane-app .next_in_queue_content .queue_sub_text { color: inherit !important; font-size: 13px !important; font-weight: 400; opacity: .62; }
+html.pane-app .queue_controls_description { height: auto !important; padding: 0 0 6px !important; background: none !important; color: var(--soft) !important; line-height: 20px !important; }
+html.pane-app .queue_menu_arrow img { filter: brightness(0) invert(1); opacity: .85; }

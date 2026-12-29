@@ -188,8 +188,21 @@
     }
     if (next) lastGame = next;
   }
+  // Steam makes a menu's window ahead of time, hides it, and shows the same one again and again. It has to drop down every time,
+  // so it's rolled up while nobody can see it (css/everywhere.css), and let go in the first frame that's really on screen
+  function unrolls(doc) {
+    const { documentElement: html, defaultView: view } = doc;
+    if (html.__paneUnrolls) return;
+    html.__paneUnrolls = true;
+    const letGo = () => view.requestAnimationFrame(() => { doc.hidden ? letGo() : delete html.dataset.paneShut; }); // frames only come when it's showing
+    const change = () => { if (doc.hidden) html.dataset.paneShut = ''; if ('paneShut' in html.dataset) letGo(); };
+    doc.addEventListener('visibilitychange', change);
+    change();
+  }
+
   function dress(popup) {
     const doc = sort(popup);
+    if (/^contextmenu_/i.test(popup.m_strName)) attempt(() => unrolls(doc));
     replaceIn(doc);
     share(doc);
     if (doc.documentElement.dataset.paneWindow !== 'toast') attempt(() => glide(doc));

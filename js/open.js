@@ -1,5 +1,5 @@
 // Pane — moving between Steam's web pages. A game you click opens out of its picture, whole: the finished page grows from it in one go.
-// Back and forward slide the page over. Any other link is a quick dissolve instead of a flash.
+// Back and forward slide the page over, and the next game in your queue slides up from the right. Any other link is a quick dissolve instead of a flash.
 // It's all done by the graphics card on two still pictures of the pages, so a busy page can't make it stutter. The click itself is left alone.
 (() => {
   if (!/^(store|help)\.steampowered\.com$|^steamcommunity\.com$/.test(location.hostname) || window !== top || window.__paneOpen) return;
@@ -93,6 +93,21 @@
     if (!id || id === appIn(location.href) || event.target.closest('button, input, select, [role="button"]')) return;
     if (!off()) attempt(() => lift(link, id));
   });
+  // Your discovery queue: its arrow sends a form, not a link. The button nods along until the next game is here
+  const QUEUE = 'pane-queue';
+  addEventListener('click', (event) => {
+    const next = !event.button && event.target.closest?.('.btn_next_in_queue');
+    if (!next || calm() || own('--pane-slide') === 'off') return;
+    attempt(() => sessionStorage.setItem(QUEUE, String(Date.now())));
+    next.getAnimations().forEach((one) => one.cancel());
+    const nod = next.animate([{ translate: '0 0' }, { translate: '9px 0', easing: 'ease-in-out' }, { translate: '0 0' }], { duration: 620, iterations: 14, easing: 'cubic-bezier(.3, 1.4, .5, 1)' });
+    addEventListener('pageshow', () => nod.cancel(), { once: true });
+  }, true);
+  function queued() {
+    const at = Number(attempt(() => sessionStorage.getItem(QUEUE), 0));
+    attempt(() => sessionStorage.removeItem(QUEUE));
+    return at && Date.now() - at < 12000 && window.navigation?.activation?.navigationType !== 'traverse' && !calm();
+  }
   addEventListener('pagehide', () => { if (going) clearTimeout(going.late); });
   addEventListener('pageshow', (event) => { if (event.persisted) clear(); }); // you came back to it
 
@@ -117,7 +132,7 @@
     revealing = true;
     let holding = held();
     for (let i = 0; i < 24 && !holding.length; i++) { await wait(16); holding = held(); } // the pictures of the last page aren't up yet, or there are none
-    const note = opened(), way = travelled();
+    const note = opened(), way = travelled(), line = queued();
     if (!holding.length) { revealing = false; return; }
     const began = performance.now(), game = !!appIn(location.href);
     while (!quick && performance.now() - began < 2200) { // dressed, and with its artwork up: then it can go in one go
@@ -134,6 +149,14 @@
       move(NEW, [{ clipPath: 'inset(0 round 90px)' }, { clipPath: 'inset(0 round 0px)' }], { duration: time });
       move(CARD, [{ transform: 'none', opacity: 1 }, { transform: `scale(${Math.min(5, .8 / size).toFixed(3)})`, opacity: 0 }], { duration: time * .5 });
       move(OLD, [{ transform: 'none', opacity: 1 }, { transform: 'scale(1.05)', opacity: 0 }], { duration: time });
+    } else if (line) { // both pages step back a little, move along together, and the new one steps up to you
+      const time = 780, glide = 'cubic-bezier(.62, .02, .2, 1)', back = 'scale(.9)', round = 'inset(0 round 34px)';
+      last = move(NEW, [
+        { transform: `translate3d(96%, 0, 0) ${back}`, clipPath: round, offset: 0 }, { transform: `translate3d(96%, 0, 0) ${back}`, clipPath: round, offset: .16, easing: glide },
+        { transform: `translate3d(0, 0, 0) ${back}`, clipPath: round, offset: .8, easing: 'cubic-bezier(.3, 0, .1, 1)' }, { transform: 'translate3d(0, 0, 0) scale(1)', clipPath: 'inset(0 round 0px)', offset: 1 }], { duration: time, easing: 'linear' });
+      move(OLD, [
+        { transform: 'translate3d(0, 0, 0) scale(1)', clipPath: 'inset(0 round 0px)', opacity: 1, offset: 0, easing: 'ease-out' }, { transform: `translate3d(0, 0, 0) ${back}`, clipPath: round, opacity: 1, offset: .16, easing: glide },
+        { transform: `translate3d(-96%, 0, 0) ${back}`, clipPath: round, opacity: 1, offset: .8 }, { transform: `translate3d(-96%, 0, 0) ${back}`, clipPath: round, opacity: 0, offset: 1 }], { duration: time, easing: 'linear' });
     } else if (way) {
       const time = 440, ease = 'cubic-bezier(.3, .7, .1, 1)';
       last = move(NEW, [{ transform: `translate3d(${way > 0 ? 100 : -26}%, 0, 0)`, opacity: way > 0 ? 1 : .2 }, { transform: 'none', opacity: 1 }], { duration: time, easing: ease });

@@ -15,12 +15,12 @@
 .pc-who small { font-size: 12px; line-height: 16px; color: var(--pane-soft); }
 .pc-who > button > svg { opacity: .7; transition: rotate .3s var(--pane-spring); }
 .pc-who.open > button > svg { rotate: 180deg; }
-.pc-whos, .pc-list { position: absolute; z-index: 20; box-sizing: border-box; padding: 6px; overflow: hidden auto; border-radius: calc(16px * var(--pane-round, 1)); background: var(--pane-solid); box-shadow: var(--pane-menu-edge), 0 18px 50px rgba(0, 0, 0, .5); animation: pc-open .18s cubic-bezier(.2, .9, .3, 1); }
+.pc-whos, .pc-list { position: absolute; z-index: 20; box-sizing: border-box; padding: 6px; overflow: hidden auto; border-radius: calc(16px * var(--pane-round, 1)); background: var(--pane-solid); box-shadow: var(--pane-menu-edge), 0 18px 50px rgba(0, 0, 0, .5); transform-origin: 50% 0; animation: pc-open .6s linear(0, 0.26, 0.546, 0.803, 1, 1.127, 1.187, 1.196, 1.17, 1.126, 1.077, 1.033, 1, 0.978, 0.968, 0.967, 0.971, 0.979, 0.987, 0.994, 1, 1.004, 1.005, 1.006, 1.005, 1.004, 1.002, 1.001, 1), pane-in .12s ease; }
 .pc-whos { top: calc(100% + 4px); left: 0; right: 0; max-height: 440px; }
 .pc-whos h4 { margin: 8px 10px 4px; font-size: 12px; font-weight: 600; color: var(--pane-soft); }
 :is(.pc-whos, .pc-list) button { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; padding: 8px 10px; border: 0; border-radius: calc(10px * var(--pane-round, 1)); background: none; text-align: left; font-size: 13px; line-height: 18px; }
 :is(.pc-whos, .pc-list) button:hover { background: rgba(255, 255, 255, .13); }
-@keyframes pc-open { from { opacity: 0; transform: translateY(-6px) scale(.98); } }
+@keyframes pc-open { from { transform: translateY(-14px) scaleY(.7); } }
 
 .pc-find { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 999px; background: rgba(255, 255, 255, .1); color: var(--pane-soft); cursor: text; transition: background-color .16s ease; }
 .pc-find:is(:hover, :focus-within) { background: rgba(255, 255, 255, .16); }

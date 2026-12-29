@@ -32,6 +32,8 @@ Frosted glass for the Steam desktop client, coloured by the game you're playing.
 
 **Search** at the top of the list finds a friend as you type. To add someone new, paste a friend code, a Steam ID or a profile link, or search all of Steam by name. Your own friend code is there to copy.
 
+**Right-click** anyone for Steam's own friend menu: voice chat, profile, trading, nickname, notifications and the rest.
+
 **Prefer no friends list?** Hide it, and a friends button appears at the top, beside the music.
 
 ### Downloads
@@ -53,6 +55,10 @@ A game's store page is laid out like the one in your library: artwork first, the
 The basket takes the artwork of the first game in it.
 
 ![The basket](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/basket.jpg)
+
+### Your calendar
+
+The games coming out for you, first, week by week. Jump to a month from the bar at the top, or type in it to find a game.
 
 ### Community
 

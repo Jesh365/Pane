@@ -12,6 +12,7 @@
   --pane-line: rgba(255, 255, 255, .09);
   --pane-solid: #1b1a1f;
   --pane-spring: cubic-bezier(.3, 1.35, .45, 1);
+  --pane-land: linear(0, 0.012, 0.039, 0.078, 0.127, 0.186, 0.254, 0.33, 0.414, 0.506, 0.605, 0.711, 0.825, 0.945, 0.985, 0.963, 0.946, 0.934, 0.927, 0.925, 0.928, 0.936, 0.95, 0.968, 0.991, 0.994, 0.988, 0.984, 0.982, 0.983, 0.986, 0.992, 1); /* drops, lands and bounces twice */
   --pane-dark: #17161f;
   --pane-edge: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .08);
 }
@@ -129,10 +130,17 @@ input:is([type="checkbox"], [type="radio"], [type="range"]), progress { accent-c
 @keyframes pane-in { from { opacity: 0; } }
 @keyframes pane-down { from { opacity: 0; translate: 0 -16px; } }
 @keyframes pane-up { from { opacity: 0; translate: 0 34px; } }
-@keyframes pane-settle { from { translate: 0 -5px; } }
-/* menus fade in while their lines settle. The menu itself keeps its size and place, because Steam measures it as it opens */
-.JFSzUCtMXFw-, .AWM2T-sfNd0-._DialogInputContainer { animation: pane-in .13s ease both; }
-.YdiQsZuXg2E- { animation: pane-settle .18s cubic-bezier(.2, .8, .3, 1) both; }
+/* menus and lists drop down and bounce as they land. The menu keeps its size and place, because Steam measures it as it opens:
+   it's uncovered from the top while its lines come down with the edge */
+@keyframes pane-unroll { from { clip-path: inset(0 0 100% 0 round calc(14px * var(--pane-round, 1))); } to { clip-path: inset(0 0 0 0 round calc(14px * var(--pane-round, 1))); } }
+@keyframes pane-land { from { translate: 0 -45%; } }
+.JFSzUCtMXFw-, .GreenEnvelopeMenu, .AWM2T-sfNd0-._DialogInputContainer { animation: pane-unroll .52s var(--pane-land), pane-in .1s ease; }
+.YdiQsZuXg2E-, .JFSzUCtMXFw- > .n2n5yuvfD-s- { animation: pane-land .52s var(--pane-land); }
+html[data-pane-shut] :is(.JFSzUCtMXFw-, .GreenEnvelopeMenu, .AWM2T-sfNd0-._DialogInputContainer) { animation: none !important; clip-path: inset(0 0 100% 0) !important; } /* its window isn't showing yet: js/everywhere.js */
+html[data-pane-shut] :is(.YdiQsZuXg2E-, .n2n5yuvfD-s-) { animation: none !important; }
+/* no room underneath: the list opens upwards */
+.DialogMenuPosition[style*="bottom:"] .AWM2T-sfNd0-._DialogInputContainer { animation-name: pane-unroll-up, pane-in; }
+@keyframes pane-unroll-up { from { clip-path: inset(100% 0 0 0 round calc(14px * var(--pane-round, 1))); } to { clip-path: inset(0 0 0 0 round calc(14px * var(--pane-round, 1))); } }
 html[data-pane-window="dialog"] .DialogContent_InnerWidth { animation: pane-in .22s ease both; }
 .DialogButton { transition: background-color .18s ease, color .18s ease, scale .18s ease, opacity .18s ease; }
 .DialogButton:active:not(:disabled) { scale: .97; }

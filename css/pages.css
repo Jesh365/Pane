@@ -176,3 +176,15 @@ html[data-pane-way="back"]::view-transition-old(root) { z-index: 2; }
 .pane-lift > b { position: absolute; overflow: hidden; border-radius: 14px; background: #1b1a21 center / cover no-repeat; box-shadow: 0 26px 70px rgba(0, 0, 0, .6), 0 0 0 1px rgba(255, 255, 255, .16); view-transition-name: pane-card; }
 .pane-lift > b > s { position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, rgba(255, 255, 255, .2) 50%, transparent 70%); transform: translateX(-100%); animation: pane-sheen 1.300s ease-in-out .5s infinite; }
 @keyframes pane-sheen { to { transform: translateX(100%); } }
+
+/* ---------- Drop-downs bounce into place ---------- */
+
+:root { --pane-bounce: linear(0, 0.26, 0.546, 0.803, 1, 1.127, 1.187, 1.196, 1.17, 1.126, 1.077, 1.033, 1, 0.978, 0.968, 0.967, 0.971, 0.979, 0.987, 0.994, 1, 1.004, 1.005, 1.006, 1.005, 1.004, 1.002, 1.001, 1); }
+@keyframes pane-drop { from { transform: translateY(-14px) scaleY(.7); } }
+@keyframes pane-drop-in { from { opacity: 0; } }
+:is([data-pane-list], ._-1PRvvg35hk-, [data-pane="menu-find"]:focus-within [data-pane="drop"], .popup_block, .popup_block_new, .dropdownvisible, .DialogMenuPosition.visible > *) { transform-origin: 50% 0; animation: pane-drop var(--pane-drop-time, .65s) var(--pane-bounce); }
+.DialogMenuPosition[data-pane-list] { animation: none; } /* what's in it does the bouncing */
+/* no room underneath: it opens upwards */
+.DialogMenuPosition.visible[style*="bottom:"] > * { transform-origin: 50% 100%; animation-name: pane-drop-up; }
+@keyframes pane-drop-up { from { transform: translateY(14px) scaleY(.7); } }
+@media (prefers-reduced-motion: reduce) { :root { --pane-drop-time: .01ms !important; } }

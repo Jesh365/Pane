@@ -163,6 +163,43 @@
     }
   }
 
+  // Its drop-downs open when you point at a name, and close when you leave. Clicking the name keeps that one open
+  function hovering() {
+    let on = null, opened = null, timer = 0;
+    const isOpen = (button) => button?.isConnected && button.getAttribute('aria-expanded') === 'true';
+    const later = (step, time) => { clearTimeout(timer); timer = setTimeout(() => { if (!switchedOff()) step(); }, time); };
+    const close = () => { if (isOpen(opened)) opened.click(); opened = null; };
+    const show = (button) => {
+      const sheet = document.querySelector('[data-pane-float] > :nth-child(2)'); // one's open already: it changes to this one, with a smaller bounce
+      button.click();
+      opened = button;
+      const style = getComputedStyle(document.documentElement);
+      if (!sheet || style.getPropertyValue('--pane-drop-time') || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      requestAnimationFrame(() => { if (sheet.isConnected) sheet.animate([{ transform: 'translateY(-5px) scaleY(.9)' }, { transform: 'none' }], { duration: 560, easing: style.getPropertyValue('--pane-bounce').trim() || 'ease-out' }); });
+    };
+    const away = () => { if (on === 'away') return; on = 'away'; clearTimeout(timer); if (opened) later(close, 280); };
+    document.addEventListener('mousemove', ({ target }) => { // not mouseover: a page can load with the pointer already here
+      const strip = target.closest?.('[data-pane="menu"][data-pane-float]');
+      if (!strip) return away();
+      const row = target.closest('[data-pane="menu-row"]');
+      if (row && target.closest('[data-pane="menu-find"], a')) return away();
+      const button = row && target.closest('button[aria-expanded]');
+      const now = button || (row ? 'row' : 'sheet');
+      if (now === on) return;
+      on = now;
+      clearTimeout(timer);
+      if (button && !isOpen(button)) later(() => show(button), 110);
+    }, { passive: true });
+    document.documentElement.addEventListener('mouseleave', away);
+    addEventListener('click', (event) => {
+      if (!event.isTrusted) return;
+      clearTimeout(timer);
+      const button = event.target.closest?.('[data-pane="menu-row"] button[aria-expanded]');
+      if (button && button === opened && isOpen(button)) { event.preventDefault(); event.stopImmediatePropagation(); } // it's open already: a click would shut it
+      if (button) opened = null;
+    }, true);
+  }
+
   // ---------- Store: rows whose banner melts away under the text ----------
   // the wishlist's look, for search suggestions, search results and the lists on the front page
 
@@ -471,7 +508,7 @@
     for (let i = 0; i < 24 && !posts().length; i++) await new Promise((done) => setTimeout(done, 250));
     const top = posts(), picture = await catalogue([...new Set([...top, ...list.map((hub) => hub.id)])]);
     for (const { id, art } of list) safely(async () => { const url = await firstThatLoads([picture(id, 'header'), `${STORE}steam/apps/${id}/header.jpg`]); if (url) art.style.backgroundImage = `url("${url}")`; else art.classList.add('none'); });
-    for (const id of top) {
+    for (const id of new Set([...top, ...list.map((hub) => hub.id)])) {
       const small = picture(id, 'library_hero'), art = await firstThatLoads([picture(id, 'library_hero_2x'), small, usualHero(id)]);
       if (!art) continue;
       useArt(art, small || art);
@@ -607,6 +644,7 @@
     onScroll();
     if (inStore) {
       keepUp();
+      safely(hovering);
       addEventListener('load', () => { checked = new WeakMap(); keepUp(); }, { once: true }); // styles can arrive late
       const soon = () => { if (!waiting) { waiting = true; setTimeout(keepUp, Math.max(50, 180 - (performance.now() - lastTime))); } }; // straight away, but not over and over while something moves
       document.addEventListener('mouseover', (event) => { if (event.target.closest?.('a, [data-ds-appid]')) watchCard(); }, { passive: true });

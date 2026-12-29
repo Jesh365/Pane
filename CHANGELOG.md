@@ -1,5 +1,30 @@
 # Changelog
 
+## 2.7.2
+
+- The store's own menu (Browse, Recommendations, Categories...) opens when you point at it and closes when you move away. Click a name to keep it open
+
+## 2.7.1
+
+- Fixed: the menus under the tabs at the top now bounce every time you open them
+
+## 2.7.0
+
+- Menus and drop-down lists drop down and bounce as they land, all over Steam: the tabs at the top, right-click menus, the store's own menu, and lists on store and community pages. "Animations" in the settings turns it off
+- Discovery queue: press the arrow and the page slides along to the next game, like moving down a queue
+- Steam Replay is lined up with the tabs
+
+## 2.6.0
+
+- Right-click someone in your friends panel for Steam's own friend menu: message, voice chat, profile, trading, nickname, favourites, notifications and the rest
+- Your calendar: what's coming is at the top, with a bar to jump to a month or to what's just come out, and a box to find a game. Days with nothing out show a crossed-out controller
+- News, charts, the points shop, the workshop, the market and Steam Replay all have the theme's look now
+- So do the pages in your own menu: activity, friends, groups, content, badges and inventory
+- The discovery queue's gold arrow is now a white one with rounded corners
+- Broadcasts have artwork behind them, like the rest of the community front page
+- Fixed: the top of some pages was hidden behind the tabs
+- Fixed: some pages had a background that started partway across the window
+
 ## 2.5.0
 
 - Downloads: the page takes its artwork and colours from the game that's downloading. That artwork is much bigger, the speed is drawn over it, and progress, time left and pause share one bar

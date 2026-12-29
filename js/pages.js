@@ -144,6 +144,11 @@
     const px = (name) => parseFloat(root.style.getPropertyValue(name)), x = px('--pane-x'), w = px('--pane-w');
     let over = 0;
     if (w > 0 && innerWidth <= w - x + 2 && innerWidth > w * .5) over = Math.max(0, Math.min(w / 2 - x - root.clientWidth / 2, (root.clientWidth - 1280) / 2));
+    if (/^\/replay\b/.test(location.pathname)) { // its pictures fill the whole width. The menu and what you read still line up with the tabs
+      root.style.setProperty('--pane-show', `${Math.round(Math.min(over, Math.max(0, (root.clientWidth - 1920) / 2)))}px`);
+      root.style.setProperty('--pane-show-menu', `${Math.round(over)}px`);
+      over = 0;
+    }
     over = Math.round(over * devicePixelRatio) / devicePixelRatio; // whole dots on the screen, so edges stay sharp
     if (over === (window.__paneOver ?? 0)) return;
     window.__paneOver = over; // the other scripts take it off the page's width

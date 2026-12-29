@@ -41,6 +41,7 @@
     set('paneNofriends', now['Friends list'] === 'Hidden');
     const icons = { Circles: 'circles', 'Installed are circles': 'installed', 'Installed are squares': 'uninstalled' }[now['Game icons']];
     set('paneIcons', !!icons, icons);
+    set('paneRing', now['Ring round installed games'] !== 'no');
     set('paneFaces', now['Profile pictures'] === 'Rounded squares', 'square');
     set('paneRooms', now['Group chat pictures'] === 'Circles', 'circles');
     set('paneTiles', now['Dock icons'] === 'Plain', 'plain');

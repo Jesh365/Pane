@@ -7,6 +7,7 @@
 //   js/music.js         the start-up and closing sounds, and ambient music
 //   js/effects.js       what comes out of the music button
 //   js/opening.js       how Steam opens and closes
+//   js/takeoff.js       Steam makes way for a game as it starts
 //   js/achievements.js  the achievement pop-up
 //   js/tabs.js          Settings and Millennium as tabs, and windows of their own
 //   js/goodbye.js       the goodbye when Steam closes
@@ -18,7 +19,7 @@
   if (!steam.g_PopupManager || steam.__paneStarted) return;
   steam.__paneStarted = true;
   const plain = document.querySelector('link[href*="options/windows-plain.css"]'); // "Steam's own" is chosen for its other windows
-  for (const file of ['settings.js', 'parts.js', 'care.js', 'colour.js', 'music.js', 'effects.js', 'opening.js', 'achievements.js', 'search.js', 'preview.js', 'config.js', 'tabs.js', 'goodbye.js', ...(plain ? [] : ['glass.js', 'everywhere.js'])]) {
+  for (const file of ['settings.js', 'parts.js', 'care.js', 'colour.js', 'music.js', 'effects.js', 'opening.js', 'takeoff.js', 'achievements.js', 'search.js', 'preview.js', 'config.js', 'tabs.js', 'goodbye.js', ...(plain ? [] : ['glass.js', 'everywhere.js'])]) {
     const script = steam.document.createElement('script');
     script.async = false; // in this order
     script.src = new URL(file, import.meta.url).href;

@@ -94,6 +94,8 @@ The front page has its own look instead of borrowing one from your last game. It
 
 **Closing or restarting:** the same in reverse. The view closes in on you with a goodbye, you turn back into Steam's logo, and it all shrinks away to a small circle. It adds about three seconds.
 
+**Starting a game:** Steam goes down to the taskbar while the game's artwork comes up over the screen, and it fades into the game when it's ready. Steam comes back when you finish playing.
+
 **Around Steam:** games glide from one to the next in your library, a game in the store opens out of its picture, and the back and forward arrows slide the page over. You can switch each of these off, or all animations at once.
 
 ### Sounds and music

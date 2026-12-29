@@ -134,7 +134,7 @@
   // it stops for a game, and carries on after
   const running = new Set();
   const games = attempt(() => window.SteamClient.GameSessions.RegisterForAppLifetimeNotifications((note) => {
-    if (note.bRunning) running.add(note.nInstanceID || note.unAppID); else running.delete(note.nInstanceID || note.unAppID);
+    if (note.bRunning) running.add(note.unAppID); else running.delete(note.unAppID);
     const quiet = running.size > 0 && option('Stop the music in games') !== 'no';
     if (quiet && state.on && !state.held) { state.held = true; hush(2); tell(); } else if (!quiet && state.held) { state.held = false; if (state.on) begin(3); }
   }));

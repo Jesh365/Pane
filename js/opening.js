@@ -110,8 +110,8 @@
   // ---------- A clear window ----------
 
   const CLEAR = 4194304 | 256 | 16384 | 262144 | 33554432 | 8192 | 8; // see-through, no shadow, corners or taskbar button, above the rest
-  async function clearWindow(rect, size) {
-    const page = original.open.call(window, `about:blank?createflags=${CLEAR}&browserType=4&minwidth=50&minheight=50`, `pane_stage_${Date.now()}_${Math.random()}`,
+  async function clearWindow(rect, size, more = 0) {
+    const page = original.open.call(window, `about:blank?createflags=${CLEAR | more}&browserType=4&minwidth=50&minheight=50`, `pane_stage_${Date.now()}_${Math.random()}`,
       `width=${Math.round(rect.w / size)},height=${Math.round(rect.h / size)},left=${Math.round(rect.x / size)},top=${Math.round(rect.y / size)},resizeable,status=0,toolbar=0,menubar=0,location=0`);
     const view = page?.SteamClient?.Window;
     if (!view?.ShowWindow || !view.RestoreWindowSizeAndPosition) { attempt(() => page.close()); throw new Error('no clear window'); }
@@ -346,7 +346,7 @@
 
   window.__paneOpening = {
     get busy() { return !!act && !act.over; }, // the big window leaves its own welcome to this
-    build, hello, openHole, inStep, leave,
+    build, hello, openHole, inStep, leave, clearWindow,
     canLeave: () => option('Goodbye') !== 'no' && !still() && attempt(() => !main().window.document.hidden, false),
     stop() { act?.stop?.(); store.GetRestoreDetails = original.get; store.SetRestoreDetails = original.set; window.open = original.open; attempt(() => watching.Unregister?.() ?? watching.unregister?.()); },
   };

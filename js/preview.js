@@ -62,7 +62,7 @@
   }
   function GameList({ v, covers, at = 0, thin }) {
     return h('div', { className: 'pv-list pv-glass' }, h('div', { className: `pv-find${v('Search boxes fold away') === 'yes' ? ' shut' : ''}`, 'data-at': 'Search boxes fold away' }, svg(I.find, 9), h('span', null, 'Search')),
-      h('div', { className: 'pv-names', 'data-at': 'Games open out' }, h('s', { style: { transform: `translateY(${at * 100}%)` } }), Array.from({ length: thin ?? 11 }, (_, i) => h('p', { key: i }, h('i', { 'data-at': i < 5 ? 'Game icons' : undefined, style: { backgroundImage: css(covers[i % Math.max(1, covers.length)]?.url), borderRadius: (({ Circles: 1, 'Installed are circles': i % 3 !== 2, 'Installed are squares': i % 3 === 2 })[v('Game icons')] ? '50%' : 'calc(3px * var(--pv-round))'), opacity: i % 3 === 2 ? .7 : 1 } }), h('span', null, covers[i]?.name ?? 'Another game')))));
+      h('div', { className: 'pv-names', 'data-at': 'Games open out' }, h('s', { style: { transform: `translateY(${at * 100}%)` } }), Array.from({ length: thin ?? 11 }, (_, i) => h('p', { key: i }, h('i', { 'data-at': i < 3 ? 'Game icons' : i < 5 ? 'Ring round installed games' : undefined, style: { outline: v('Ring round installed games') !== 'no' && i % 3 !== 2 ? '1px solid #8fe3ad' : 'none', outlineOffset: 0, backgroundImage: css(covers[i % Math.max(1, covers.length)]?.url), borderRadius: (({ Circles: 1, 'Installed are circles': i % 3 !== 2, 'Installed are squares': i % 3 === 2 })[v('Game icons')] ? '50%' : 'calc(3px * var(--pv-round))'), opacity: i % 3 === 2 ? .7 : 1 } }), h('span', null, covers[i]?.name ?? 'Another game')))));
   }
   const WHO = [['Robin', 'Playing', 'In a game', '#7a6bd0'], ['Sam', 'Online', '', '#4f9a8c'], ['Mika', 'Online', 'Away', '#b0744a'], ['Jules', 'Online', '', '#a85a7c'], ['Noor', 'Online', '', '#5a7fb8']];
   function Friends({ v, short }) {
@@ -142,10 +142,16 @@
     if (!on) return h('div', { className: 'pv-greet none' }, h('p', null, bye ? 'Steam just closes' : 'Steam opens straight onto your library'));
     return h('div', { className: `pv-greet ${now}`, 'data-at': bye ? 'Goodbye' : 'Welcome' }, h('div', { className: 'pv-firstbox', 'data-at': 'Skip the first window' }), h('div', { className: 'pv-hole' }, h('i', { style: { backgroundImage: css(look.art) } })), h('div', { className: 'pv-badge' }, svg(I.play, 26)), h('p', null, bye ? 'See you soon' : 'Welcome back'));
   }
+  function Starting({ look, v, layout }) { // a game starts: Steam goes down, the artwork comes up, and then it's the game
+    const { step } = useSteps([1300, 1900, 1500], 'start'), art = v('Artwork as games start') !== 'no', down = v('Minimise Steam for games') !== 'no';
+    return h('div', { className: `pv-start at${step}${art ? ' art' : ''}${down ? ' down' : ''}`, 'data-at': 'Show me a game starting' }, h('div', { className: 'pv-steam', 'data-at': 'Minimise Steam for games' }, h(GamePage, { v, look, layout }), h(TopBar, { v })),
+      h('div', { className: 'pv-game' }, 'Your game'), h('div', { className: 'pv-curtain', 'data-at': 'Artwork as games start', style: { backgroundImage: css(look.art) } }, look.logo ? h('img', { src: look.logo, alt: '' }) : h('b', null, look.name)), h('div', { className: 'pv-taskbar', 'data-at': 'Steam comes back after' }, h('i'), h('i'), h('i', { className: 'on' })));
+  }
   function Motion({ v, look, layout }) {
     const { focus } = React.useContext(Scene), moves = v('Animations') === 'yes';
     const about = /^(Welcome|Play the welcome now|Skip the first window)$/.test(focus) ? 'in' : focus === 'Goodbye' ? 'out' : focus === 'Slide between pages' ? 'slide' : focus === 'Games open out' ? 'games' : 'art';
     const { step, round } = useSteps(about === 'slide' ? [1500, 1500] : [1700, 1700], about), other = look.covers.find((one) => one.name !== look.name) ?? look.covers[0];
+    if (/^(Artwork as games start|Minimise Steam for games|Steam comes back after|Show me a game starting)$/.test(focus)) return h(Starting, { look, v, layout });
     if (about === 'in' || about === 'out') return h(Greeting, { key: about, look, v, bye: about === 'out', first: focus === 'Skip the first window' && v(focus) !== 'yes' });
     const on = moves && v(about === 'slide' ? 'Slide between pages' : 'Games open out') === 'yes';
     if (about === 'slide') return h(React.Fragment, null, h(TopBar, { v }), h('div', { className: `pv-slide${on ? ' go' : ''}${step ? ' over' : ''}` }, h('div', null, h(GamePage, { v, look, layout, list: false })), h('div', { className: 'pv-two' }, h('div', { className: 'pv-shop' }, h('i', { className: 'pv-banner', style: { backgroundImage: css(other?.url || look.art) } }), h('div', { className: 'pv-row' }, [0, 1, 2, 3, 4].map((i) => h(Cover, { key: i, i, game: look.covers[i] })))))));

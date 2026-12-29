@@ -2,7 +2,7 @@
   "name": "Pane",
   "description": "Frosted glass for Steam, coloured by the game you're playing. Its artwork is the backdrop, friends stay docked on the right, and everything else gets out of the way.",
   "author": "Jesh365",
-  "version": "2.9.1",
+  "version": "2.10.0",
   "github": {
     "owner": "Jesh365",
     "repo_name": "Pane"
@@ -245,6 +245,16 @@
         "Circles": {},
         "Installed are circles": {},
         "Installed are squares": {}
+      }
+    },
+    "Ring round installed games": {
+      "tab": "Look",
+      "section": "Library",
+      "description": "A light green outline on the small pictures of games that are ready to play.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
       }
     },
     "Last played game on Home": {
@@ -572,6 +582,46 @@
       "tab": "Motion",
       "section": "Starting and closing",
       "description": "The choices you're shown the first time you use Pane.",
+      "default": "no",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Artwork as games start": {
+      "tab": "Motion",
+      "section": "Starting a game",
+      "description": "The game's artwork comes up over the screen, and fades into the game when it's ready. Click it to skip it.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Minimise Steam for games": {
+      "tab": "Motion",
+      "section": "Starting a game",
+      "description": "Steam goes down to the taskbar as the game starts.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Steam comes back after": {
+      "tab": "Motion",
+      "section": "Starting a game",
+      "description": "When you finish playing, Steam's window opens again.",
+      "default": "yes",
+      "values": {
+        "yes": {},
+        "no": {}
+      }
+    },
+    "Show me a game starting": {
+      "tab": "Motion",
+      "section": "Starting a game",
+      "description": "See it with the last game you played, without starting the game.",
       "default": "no",
       "values": {
         "yes": {},

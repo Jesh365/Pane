@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.10.0
+
+- Starting a game: Steam goes down to the taskbar while the game's artwork comes up over the screen, and it fades into the game when it's ready. Steam comes back when you finish playing. Each part can be switched off under Motion, and a button there shows it to you
+- A light green ring round the installed games in your list, which can be switched off under Look
+- Fixed: the music didn't come back after some games
+
 ## 2.9.1
 
 - Steam, View, Friends, Games and Help at the top left open when you point at them, like the tabs

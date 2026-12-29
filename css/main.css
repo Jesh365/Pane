@@ -1106,6 +1106,9 @@ html[data-pane-icons="circles"] .-RwMs73Mz64-:nth-child(n) .GGW11AtKLLk-,
 html[data-pane-icons="installed"] .-RwMs73Mz64-:nth-child(n):not(.GCqm8FcnQTc-) .GGW11AtKLLk-,
 html[data-pane-icons="uninstalled"] .-RwMs73Mz64-:nth-child(n).GCqm8FcnQTc- .GGW11AtKLLk- { --icon-round: 50%; }
 
+/* a light green ring round the games that are installed */
+html[data-pane-ring] .-RwMs73Mz64-:not(.GCqm8FcnQTc-) .GGW11AtKLLk- { outline: 1.25px solid #8fe3ad; outline-offset: 0; }
+
 /* friends' pictures and group chats' pictures, each with a shape of its own ("Profile pictures" and "Group chat pictures") */
 html[data-pane-faces="square"] :is(.pane-people button:not(.pane-group) .pane-face, .pane-chat header .pane-face, .pane-chat .pane-sender, .pane-chat .pane-suggest, .pane-peek-people, .pane-launch .friend .face) :is(img, .pane-blank),
 html[data-pane-faces="square"] .pane-launch .friend .face { border-radius: calc(9px * var(--pane-round, 1)); }

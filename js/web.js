@@ -33,6 +33,24 @@
     image.onerror = () => resolve(null);
     image.src = url;
   });
+  // some games have a plain grey picture, or an empty one, where their logo should be: then their name is better
+  const isLogo = (url) => new Promise((resolve) => {
+    const image = new Image();
+    image.crossOrigin = 'anonymous';
+    image.onerror = () => resolve(true); // can't look at it: trust it
+    image.onload = () => {
+      try {
+        const canvas = Object.assign(document.createElement('canvas'), { width: 48, height: 48 }), brush = canvas.getContext('2d', { willReadFrequently: true });
+        brush.drawImage(image, 0, 0, 48, 48);
+        const { data } = brush.getImageData(0, 0, 48, 48);
+        const low = [255, 255, 255, 255], high = [0, 0, 0, 0];
+        for (let i = 0; i < data.length; i++) { const k = i % 4; if (data[i] < low[k]) low[k] = data[i]; if (data[i] > high[k]) high[k] = data[i]; }
+        const seen = high[3] > 30, varies = [0, 1, 2, 3].some((k) => high[k] - low[k] > 24);
+        resolve(seen && varies);
+      } catch { resolve(true); }
+    };
+    image.src = `${url}${url.includes('?') ? '&' : '?'}look`; // its own copy: the one on show may be kept without leave to read it
+  });
   function stat(name, value) {
     if (!name || !value || !value.textContent.trim()) return null;
     const box = el('div', 'pane-stat');
@@ -74,8 +92,8 @@
     const title = el('div', 'pane-title', name);
     title.setAttribute('aria-hidden', 'true'); // Steam's own heading is still there for screen readers
     hero.append(title);
-    showLogo = (url) => {
-      if (!url || !title.isConnected) return;
+    showLogo = async (url) => {
+      if (!url || !title.isConnected || !(await isLogo(url)) || !title.isConnected) return;
       const image = el('img', 'pane-logo');
       image.alt = '';
       image.src = url;
@@ -119,6 +137,11 @@
 
   // ---------- Store: the menu (Browse, Recommendations, search) ----------
 
+  // with no room for the names, Steam puts one Menu button there and the wishlist beside it
+  function narrow() {
+    const strip = document.querySelector('[data-pane="menu"][data-pane-float]'), row = strip?.querySelector(':scope > [data-pane="menu-row"]');
+    if (row) strip.toggleAttribute('data-pane-narrow', [...row.querySelectorAll('button')].filter((one) => !one.closest('[data-pane="menu-find"]')).length < 3);
+  }
   function menu() {
     if (document.querySelector('[data-pane="menu"]')) return;
     for (const input of document.querySelectorAll('form input')) {
@@ -145,8 +168,8 @@
           const most = names.querySelectorAll('button').length;
           mark(group, 'menu-group');
           const fitNames = async () => {
-            group.toggleAttribute('data-wide', innerWidth > 1080);
-            if (innerWidth <= 1080) return;
+            group.toggleAttribute('data-wide', innerWidth > 930);
+            if (innerWidth <= 930) return;
             for (let i = 0; i < 25; i++) { await new Promise((done) => setTimeout(done, 40)); if (names.querySelectorAll('button').length >= Math.max(4, most)) break; }
             const width = [...names.querySelectorAll('button')].reduce((sum, button) => sum + button.offsetWidth + 1, 0);
             if (width) group.style.setProperty('--names', `${width}px`);
@@ -170,7 +193,7 @@
     const later = (step, time) => { clearTimeout(timer); timer = setTimeout(() => { if (!switchedOff()) step(); }, time); };
     const close = () => { if (isOpen(opened)) opened.click(); opened = null; };
     const show = (button) => {
-      const sheet = document.querySelector('[data-pane-float] > :nth-child(2)'); // one's open already: it changes to this one, with a smaller bounce
+      const sheet = document.querySelector('[data-pane-float]:not([data-pane-narrow]) > :nth-child(2)'); // one's open already: it changes to this one, with a smaller bounce
       button.click();
       opened = button;
       const style = getComputedStyle(document.documentElement);
@@ -325,7 +348,47 @@
       }
       list ??= row.closest('section');
     }
+    if (list) mark(list, 'wishes');
     sortByColour(list ?? document.querySelector('section') ?? document.body);
+  }
+
+  // ---------- When a sale ends ----------
+  // Steam's catalogue knows. It's asked about the games on show, and nothing about you
+
+  const ends = new Map(); // game -> when its discount ends, in seconds, or 0
+  async function askEnds(ids) {
+    const fresh = [...new Set(ids)].filter((id) => !ends.has(id)).slice(0, 60);
+    if (!fresh.length) return;
+    for (const id of fresh) ends.set(id, 0);
+    try {
+      const query = { ids: fresh.map((id) => ({ appid: Number(id) })), context: { language: 'english', country_code: 'US' }, data_request: { include_all_purchase_options: true } };
+      const answer = await fetch(`https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(JSON.stringify(query))}`, { credentials: 'omit' });
+      for (const item of (await answer.json()).response.store_items) ends.set(String(item.appid), Number(item.best_purchase_option?.active_discounts?.[0]?.discount_end_date) || 0);
+    } catch { /* then it isn't shown */ }
+  }
+  function left(id) {
+    const minutes = Math.floor(((ends.get(String(id)) || 0) - Date.now() / 1000) / 60);
+    if (minutes < 1 || minutes > 60 * 24 * 60 || root.classList.contains('pane-nosale')) return '';
+    if (minutes < 60) return `Ends in ${minutes} min`;
+    if (minutes < 48 * 60) return `Ends in ${Math.floor(minutes / 60)} ${minutes < 120 ? 'hour' : 'hours'}`;
+    return `Ends in ${Math.floor(minutes / 1440)} days`;
+  }
+  function countdowns() {
+    const rows = [...document.querySelectorAll('[data-pane="wish"]')].map((row) => ({ row, id: row.querySelector('a[href*="/app/"]')?.href.match(/\/app\/(\d+)/)?.[1] })).filter(({ id }) => id);
+    const draw = () => {
+      for (const { row, id } of rows) {
+        const cut = [...row.querySelectorAll('div, span')].find((node) => !node.childElementCount && /^-\d+%$/.test(node.textContent.trim()));
+        const text = cut ? left(id) : '';
+        let tag = row.querySelector(':scope > .pane-ends-tag');
+        if (!text) { tag?.remove(); continue; }
+        if (!tag) { tag = el('span', 'pane-ends-tag'); row.append(tag); }
+        if (tag.textContent !== text) tag.textContent = text;
+        const price = (cut.closest('[role="link"]') ?? cut.parentElement).getBoundingClientRect(), box = row.getBoundingClientRect(), bottom = `${Math.round(box.bottom - price.top + 5)}px`;
+        if (tag.style.bottom !== bottom) tag.style.bottom = bottom;
+      }
+    };
+    draw();
+    askEnds(rows.map(({ id }) => id)).then(draw);
   }
 
   // ---------- Store: a game's page ----------
@@ -372,6 +435,7 @@
       bar.append(button);
       const price = priceOf(offer.box);
       if (price) bar.append(price);
+      if (price?.querySelector('.pane-cut') && appid) askEnds([String(appid)]).then(() => { const text = left(appid); if (text) { const box = stat('Offer', el('div', '', text)); box.classList.add('pane-ends'); price.after(box); setInterval(() => { box.lastElementChild.textContent = left(appid) || 'Ended'; }, 60000); } });
     }
     const played = document.querySelector('.hours_played');
     if (played) move(played, stat('Play time', el('div', '', words(played))));
@@ -628,12 +692,13 @@
     lastTime = performance.now();
     if (switchedOff() || document.hidden) return;
     safely(menu);
+    safely(narrow);
     safely(searchBox);
     safely(picks);
     safely(cards);
     safely(rows);
     if (appid) safely(rail);
-    if (onWishlist) safely(wishlist);
+    if (onWishlist) { safely(wishlist); safely(countdowns); }
     if (onBasket) safely(basket);
   }
 
@@ -650,7 +715,7 @@
       document.addEventListener('mouseover', (event) => { if (event.target.closest?.('a, [data-ds-appid]')) watchCard(); }, { passive: true });
       new MutationObserver(soon).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['src'] });
     }
-    undo.push(() => { for (const node of document.querySelectorAll('[data-pane]')) { delete node.dataset.pane; delete node.dataset.paneFloat; } document.querySelector('[data-pane-over]')?.removeAttribute('data-pane-over'); });
+    undo.push(() => { for (const node of document.querySelectorAll('[data-pane]')) { delete node.dataset.pane; delete node.dataset.paneFloat; delete node.dataset.paneNarrow; } document.querySelector('[data-pane-over]')?.removeAttribute('data-pane-over'); });
     setTimeout(() => { if (switchedOff()) for (const step of undo.splice(0)) safely(step); }, 1000); // settings can arrive a moment after the page
     if (!layout || switchedOff()) return;
     listen();

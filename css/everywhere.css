@@ -138,6 +138,11 @@ input:is([type="checkbox"], [type="radio"], [type="range"]), progress { accent-c
 .YdiQsZuXg2E-, .JFSzUCtMXFw- > .n2n5yuvfD-s- { animation: pane-land .52s var(--pane-land); }
 html[data-pane-shut] :is(.JFSzUCtMXFw-, .GreenEnvelopeMenu, .AWM2T-sfNd0-._DialogInputContainer) { animation: none !important; clip-path: inset(0 0 100% 0) !important; } /* its window isn't showing yet: js/everywhere.js */
 html[data-pane-shut] :is(.YdiQsZuXg2E-, .n2n5yuvfD-s-) { animation: none !important; }
+/* and it folds away when it closes */
+html[data-pane-fold] :is(.JFSzUCtMXFw-, .GreenEnvelopeMenu, .AWM2T-sfNd0-._DialogInputContainer) { pointer-events: none; animation: pane-roll-up .15s cubic-bezier(.5, 0, .9, .6) forwards !important; }
+html[data-pane-fold] :is(.YdiQsZuXg2E-, .JFSzUCtMXFw- > .n2n5yuvfD-s-) { animation: pane-lift .15s cubic-bezier(.5, 0, .9, .6) forwards !important; }
+@keyframes pane-roll-up { from { clip-path: inset(0 0 0 0 round calc(14px * var(--pane-round, 1))); } to { clip-path: inset(0 0 100% 0 round calc(14px * var(--pane-round, 1))); opacity: .5; } }
+@keyframes pane-lift { to { translate: 0 -30%; } }
 /* no room underneath: the list opens upwards */
 .DialogMenuPosition[style*="bottom:"] .AWM2T-sfNd0-._DialogInputContainer { animation-name: pane-unroll-up, pane-in; }
 @keyframes pane-unroll-up { from { clip-path: inset(100% 0 0 0 round calc(14px * var(--pane-round, 1))); } to { clip-path: inset(0 0 0 0 round calc(14px * var(--pane-round, 1))); } }
@@ -169,3 +174,9 @@ html[data-pane-still] *, html[data-pane-still] *::before, html[data-pane-still] 
 
 /* "Colour from the artwork": the main button in dialogs */
 html[data-pane-accent] .PopupFullWindow button.DialogButton.Primary { background: var(--pane-accent, #f6f6fb) !important; }
+
+/* ---------- Evening: a little warmer and dimmer (js/care.js) ---------- */
+html[data-pane-evening]:not([data-pane-window="clear"], [data-pane-window="toast"], [data-pane-overlay])::after { content: ""; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; background: rgba(66, 26, 0, calc(.2 * var(--pane-evening, 0))); }
+
+/* ---------- Performance: Light. No blur, and nothing that moves all the time ---------- */
+html[data-pane-light] *, html[data-pane-light] *::before, html[data-pane-light] *::after { backdrop-filter: none !important; }

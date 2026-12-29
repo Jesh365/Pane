@@ -7,7 +7,7 @@
   const attempt = (fn, fallback = null) => { try { return fn() ?? fallback; } catch { return fallback; } };
   const setting = (name, fallback) => attempt(() => steam.__paneSettings.get(name, fallback), fallback);
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
-  const wanted = () => setting('Living artwork', 'yes') !== 'no' && !calm.matches && !('paneStill' in root.dataset);
+  const wanted = () => setting('Living artwork', 'yes') !== 'no' && !calm.matches && !('paneStill' in root.dataset) && !attempt(() => steam.__paneCare.light(), false);
   const number = (name, fallback) => { const n = Number(setting(name, fallback)); return Number.isFinite(n) ? n : fallback; };
 
   const VERTEX = `#version 300 es
@@ -288,7 +288,7 @@
   function settle() { state.follow = setting('Follow the mouse', 'yes') === 'no' ? 0 : 1; state.air = number('How much in the air', 100) / 100; state.kind = pickAir(state.tint, state.light ?? .3); }
   function changed(event) {
     const names = event.detail?.changed ?? [];
-    if (names.some((name) => ['Living artwork', 'Animations', 'Your Steam backgrounds'].includes(name))) { undress(); fine = 1; broken = false; const now = window.__pane?.now?.(); if (now) dress(now.scene, now.found, now.appid); return; }
+    if (names.some((name) => ['Living artwork', 'Animations', 'Your Steam backgrounds', 'Performance'].includes(name))) { undress(); fine = 1; broken = false; const now = window.__pane?.now?.(); if (now) dress(now.scene, now.found, now.appid); return; }
     settle(); wake();
   }
 

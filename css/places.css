@@ -232,3 +232,10 @@ html.pane-at-inventory .games_list_tab_icon img { border-radius: 9px; }
 html.pane-at-inventory :is(#tabcontent_inventory, .tabcontent_inventory) { border: 0 !important; border-radius: var(--card) !important; background: var(--quiet) !important; box-shadow: var(--hair) !important; }
 html.pane-at-inventory :is(#tabcontent_inventory, .tabcontent_inventory) .item { border-radius: calc(10px * var(--pane-round, 1)); overflow: hidden; }
 html.pane-at-inventory input.filter_search_box { padding-inline: 14px !important; }
+
+/* ---------- Narrower windows ---------- */
+
+@media (max-width: 1260px) {
+  [data-pane="cal-title"], [data-pane="wishes"] { box-sizing: border-box !important; padding-inline: 20px !important; }
+  html.pane-at-charts [data-pane="menu"] { margin-bottom: 12px; }
+}

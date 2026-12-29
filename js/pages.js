@@ -135,8 +135,62 @@
     if (Array.isArray(art?.at) && art.at.length === 4 && art.at.every(Number.isFinite)) { // where this page sits in Steam's window
       art.at.forEach((n, i) => root.style.setProperty(`--pane-${'xywh'[i]}`, `${n / devicePixelRatio}px`));
     }
+    // js/care.js: the evening's colours, a slower PC, and whether you want to know when a sale ends
+    const warm = Number(art?.evening) || 0;
+    root.classList.toggle('pane-evening', warm > 0);
+    root.style.setProperty('--pane-evening', Math.min(1, warm));
+    root.classList.toggle('pane-light', art?.light === 1);
+    root.classList.toggle('pane-nosale', art?.sale === 0);
     if (art?.tiny) dyeStrip(art);
     centre();
+  }
+
+  // ---------- Pictures on their way ----------
+  // a soft shimmer runs through a picture's place until it arrives
+
+  const waitingFor = new WeakSet();
+  function shimmer() {
+    for (const image of document.images) {
+      if (waitingFor.has(image) || image.complete || !image.src || image.src.startsWith('data:') || image.loading === 'lazy' && image.getBoundingClientRect().top > innerHeight * 1.5) continue;
+      if (image.offsetWidth < 60 || image.offsetHeight < 40 || image.offsetWidth > 1300) continue;
+      waitingFor.add(image);
+      image.dataset.paneWait = '';
+      const done = () => { delete image.dataset.paneWait; waitingFor.delete(image); };
+      image.addEventListener('load', done, { once: true });
+      image.addEventListener('error', done, { once: true });
+      setTimeout(done, 12000);
+    }
+  }
+
+  // ---------- Things that close ----------
+  // Steam takes a menu or a list away at once. A copy of it folds up in its place
+
+  const FOLDS = '[data-pane-float]:not([data-pane-narrow]) > :nth-child(2), .DialogMenuPosition.visible';
+  function folding() {
+    const open = new Map(); // what's open, and where it was
+    const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches || getComputedStyle(root).getPropertyValue('--pane-drop-time');
+    const look = () => { for (const node of document.querySelectorAll(FOLDS)) if (node.offsetHeight && !node.closest('.pane-folding-shell')) { // never one of our own copies
+      const { left, top, width, height } = node.getBoundingClientRect(); open.set(node, { left, top, width, height, up: !!node.style.bottom }); } };
+    new MutationObserver(() => {
+      for (const [node, box] of open) {
+        if (node.isConnected) continue;
+        open.delete(node);
+        if (calm() || !box.width || document.hidden) continue;
+        const copy = node.cloneNode(true);
+        for (const one of [copy, ...copy.querySelectorAll('[id]')]) one.removeAttribute('id');
+        copy.setAttribute('aria-hidden', 'true'); copy.inert = true;
+        copy.className += ' pane-folding';
+        const shell = document.createElement('div'); // the look of a sheet comes from where it sits
+        shell.className = 'pane-folding-shell';
+        const float = node.matches('.DialogMenuPosition') ? copy : (() => { const strip = document.createElement('div'); strip.dataset.pane = 'menu'; strip.dataset.paneFloat = ''; strip.append(document.createElement('div'), copy); return strip; })();
+        shell.append(float);
+        Object.assign(copy.style, { position: 'fixed', left: `${box.left}px`, top: `${box.top}px`, bottom: 'auto', right: 'auto', width: `${box.width}px`, height: `${box.height}px`, margin: '0', translate: 'none', visibility: 'visible', transformOrigin: box.up ? '50% 100%' : '50% 0', animation: 'none' });
+        document.body.append(shell);
+        copy.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: `translateY(${box.up ? 10 : -10}px) scaleY(.72)` }], { duration: 170, easing: 'cubic-bezier(.5, 0, .9, .6)', fill: 'forwards' }).finished.catch(() => {}).then(() => shell.remove());
+      }
+      look();
+    }).observe(document.body, { childList: true, subtree: true });
+    addEventListener('scroll', look, { passive: true });
   }
   // The page is centred on Steam's window, like the tabs above it, not on what's left beside the friends list. In a narrow
   // window there's no room to spare for that, so it moves over less, or not at all.
@@ -173,9 +227,31 @@
     };
     image.src = tiny;
   }
+  // the friends list is folded away beside this page, and you're pointing at someone: their name slides out over the page (js/drawer.js)
+  let slid = null;
+  function drawer({ name = '', line = '', y = 0 }) {
+    if (!name) { if (slid) { slid.open = false; slid.sheet.classList.remove('out'); } return; }
+    if (!slid) {
+      const [sheet, title, small] = ['div', 'b', 'small'].map((tag) => document.createElement(tag));
+      sheet.className = 'pane-drawer right'; sheet.setAttribute('aria-hidden', 'true'); sheet.append(title, small);
+      slid = { sheet, title, small, open: false };
+    }
+    const { sheet, title, small } = slid;
+    if (!sheet.isConnected) document.body.append(sheet);
+    sheet.classList.toggle('jump', !slid.open);
+    title.textContent = String(name).slice(0, 80); small.textContent = String(line).slice(0, 80); small.hidden = !line;
+    sheet.style.right = '7px';
+    sheet.style.transform = `translateY(${Math.round(Number(y) / devicePixelRatio - (parseFloat(root.style.getPropertyValue('--pane-y')) || 0) - sheet.offsetHeight / 2)}px)`;
+    sheet.offsetWidth;
+    sheet.classList.remove('jump');
+    slid.open = true;
+    sheet.classList.add('out');
+  }
+
   function askForArt() {
     paint(remember.get()); // what it was last time, until the window answers
     const hear = (name, data) => {
+      if (name === 'Pane.Drawer') { try { drawer(JSON.parse(data)); } catch { /* not ours */ } return; }
       if (name !== 'Pane.Art') return;
       try { const art = JSON.parse(data); remember.set(art); paint(art); } catch { /* not ours */ }
     };
@@ -220,9 +296,15 @@
   root.classList.toggle('pane-framed', framed);
   if (!framed) {
     askForArt(); addCurves();
+    const settle = () => { try { folding(); shimmer(); } catch (error) { console.warn('[Pane]', error); } };
+    document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', settle, { once: true }) : settle();
     const tell = (on) => { try { view()?.PostMessageToParent?.('Pane.Page', JSON.stringify({ page: location.origin + location.pathname, sound: on })); } catch { /* not inside Steam */ } };
     hearVideos(document, tell);
     addEventListener('pagehide', () => tell(false));
+    addEventListener('keydown', (event) => { // the quick launcher (js/launch.js)
+      if (!event.isTrusted || event.repeat || !(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || (event.code !== 'KeyK' && event.code !== 'Space')) return;
+      try { view().PostMessageToParent('Pane.Page', JSON.stringify({ page: location.origin + location.pathname, launch: true })); event.preventDefault(); } catch { /* not inside Steam */ }
+    }, true);
   }
   if (!framed) { const settled = () => centre(); addEventListener('load', settled, { once: true }); document.addEventListener('DOMContentLoaded', settled, { once: true }); } // the scroll bar's there by now
   const ready = takeSheets();
@@ -231,10 +313,11 @@
   // only what's new is looked at. Now and then, when nothing else is going on, the whole page is, for whatever was hidden before
   const fresh = new Set();
   let whole = 0;
-  const everything = () => { whole = 0; if (document.hidden) return; if (!framed) wallpapers(); discounts(); glass.soften(document); };
+  const everything = () => { whole = 0; if (document.hidden) return; if (!framed) { wallpapers(); shimmer(); } discounts(); glass.soften(document); };
   const later = () => { whole ||= setTimeout(() => (window.requestIdleCallback ?? setTimeout)(everything, { timeout: 2500 }), 2500); };
   const keepUp = () => {
     const parts = [...fresh].filter((node) => node.isConnected); fresh.clear();
+    if (!framed) shimmer();
     if (parts.length > 60) { everything(); return; }
     for (const part of parts) if (!parts.some((other) => other !== part && other.contains(part))) { discounts(part); glass.soften(document, undefined, part); }
     later();

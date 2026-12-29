@@ -1,5 +1,6 @@
 // Pane — Steam keeps one hidden page behind all of its windows. The first window to open asks that page to run:
 //   js/settings.js      passes on the theme's settings, so a change shows straight away
+//   js/care.js         evening colours, slower PCs, and what to do when Steam changes
 //   js/colour.js       the colour themes, and the soft backdrop made from a game's artwork
 //   js/preview.js      the small Steam beside the settings, which shows what each one does
 //   js/config.js       the window where you change settings and arrange a game's page
@@ -17,7 +18,7 @@
   if (!steam.g_PopupManager || steam.__paneStarted) return;
   steam.__paneStarted = true;
   const plain = document.querySelector('link[href*="options/windows-plain.css"]'); // "Steam's own" is chosen for its other windows
-  for (const file of ['settings.js', 'colour.js', 'music.js', 'effects.js', 'opening.js', 'achievements.js', 'search.js', 'preview.js', 'config.js', 'tabs.js', 'goodbye.js', ...(plain ? [] : ['glass.js', 'everywhere.js'])]) {
+  for (const file of ['settings.js', 'parts.js', 'care.js', 'colour.js', 'music.js', 'effects.js', 'opening.js', 'achievements.js', 'search.js', 'preview.js', 'config.js', 'tabs.js', 'goodbye.js', ...(plain ? [] : ['glass.js', 'everywhere.js'])]) {
     const script = steam.document.createElement('script');
     script.async = false; // in this order
     script.src = new URL(file, import.meta.url).href;

@@ -188,3 +188,45 @@ html[data-pane-way="back"]::view-transition-old(root) { z-index: 2; }
 .DialogMenuPosition.visible[style*="bottom:"] > * { transform-origin: 50% 100%; animation-name: pane-drop-up; }
 @keyframes pane-drop-up { from { transform: translateY(14px) scaleY(.7); } }
 @media (prefers-reduced-motion: reduce) { :root { --pane-drop-time: .01ms !important; } }
+
+/* closing: a copy folds up where it was (js/pages.js) */
+.pane-folding-shell { position: fixed; inset: 0; z-index: 2147482000; pointer-events: none; }
+.pane-folding-shell .pane-folding * { animation: none !important; }
+
+/* ---------- Pictures on their way ---------- */
+@keyframes pane-shimmer { from { background-position: 180% 0; } to { background-position: -80% 0; } }
+img[data-pane-wait] { border-radius: calc(12px * var(--pane-round, 1)); background: linear-gradient(100deg, transparent 32%, rgba(255, 255, 255, .13) 50%, transparent 68%) 180% 0 / 220% 100% no-repeat, rgba(255, 255, 255, .07) !important; animation: pane-shimmer 1.5s ease-in-out infinite; }
+/* Steam's spinners: a line of light instead */
+:is(.LoadingThrobber, .LoadingWrapper .LoadingThrobber) { filter: grayscale(1) brightness(1.6); opacity: .7; }
+img[src*="/throbber"], img[src*="/loading_throbber"], img[src*="login/throbber"] { width: 120px !important; height: 6px !important; object-fit: none; object-position: -999px -999px; border-radius: 99px; background: linear-gradient(100deg, transparent 25%, rgba(255, 255, 255, .75) 50%, transparent 75%) 180% 0 / 220% 100% no-repeat, rgba(255, 255, 255, .13); animation: pane-shimmer 1.2s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { img[data-pane-wait], img[src*="throbber"] { animation: none; } }
+
+/* ---------- Evening, and slower PCs (js/care.js) ---------- */
+html.pane-evening:not(.pane-framed)::after { content: ""; position: fixed; inset: 0; z-index: 2147483000; pointer-events: none; background: rgba(66, 26, 0, calc(.2 * var(--pane-evening, 0))); }
+html.pane-light *, html.pane-light *::before, html.pane-light *::after { backdrop-filter: none !important; }
+html.pane-light [data-pane="menu-row"] { background: rgba(24, 24, 31, .94) !important; }
+html.pane-light .pane-buy { background: rgba(24, 24, 31, .92) !important; }
+
+/* panels that drop from a button, like the wishlist's options */
+[popover].Panel[style*="--parentWidth"] {
+  border: 0 !important; border-radius: calc(22px * var(--pane-round, 1)) !important; overflow: hidden auto; background: var(--pane-solid, #1b1a1f) !important; color: #f6f6fb;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .2), inset 0 0 0 1px rgba(255, 255, 255, .1), 0 24px 70px rgba(6, 6, 12, .55) !important;
+  transform-origin: 50% 0; opacity: 0; transform: translateY(-8px) scaleY(.9); transition: opacity .16s ease, transform .16s cubic-bezier(.5, 0, .9, .6), overlay .16s allow-discrete, display .16s allow-discrete;
+}
+[popover].Panel[style*="--parentWidth"]:popover-open { opacity: 1; transform: none; animation: pane-drop var(--pane-drop-time, .65s) var(--pane-bounce); }
+
+/* a pixel or two too wide is no reason for a scroll bar along the bottom */
+@media (min-width: 980px) { html.pane-glass:not(.pane-framed) { overflow-x: clip; } }
+
+/* ---------- Names, when a column is folded away (js/drawer.js, drawn here by js/pages.js) ---------- */
+
+/* the same glass as the pills at the top. It opens from the column's side, like a drawer */
+.pane-drawer { position: fixed; top: 0; z-index: 940; box-sizing: border-box; pointer-events: none; display: flex; flex-direction: column; justify-content: center; min-height: 34px; max-width: 340px; padding: 7px 18px; border-radius: calc(17px * var(--pane-round, 1)); white-space: nowrap; font-family: "Motiva Sans", Arial, sans-serif; color: #f6f6fb;
+  background: rgba(24, 24, 31, .66); backdrop-filter: blur(26px) saturate(150%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .22), inset 0 0 0 1px rgba(255, 255, 255, .09);
+  --shut: inset(0 100% 0 0 round calc(17px * var(--pane-round, 1))); clip-path: var(--shut); visibility: hidden; transition: clip-path .14s cubic-bezier(.4, 0, .8, .5), visibility 0s .14s, transform .13s cubic-bezier(.2, .8, .3, 1); }
+.pane-drawer.right { --shut: inset(0 0 0 100% round calc(17px * var(--pane-round, 1))); }
+.pane-drawer.out { clip-path: inset(0 0 0 0 round calc(17px * var(--pane-round, 1))); visibility: visible; transition: clip-path .22s cubic-bezier(.15, .85, .25, 1), visibility 0s, transform .13s cubic-bezier(.2, .8, .3, 1); }
+.pane-drawer.jump, .pane-drawer.jump > * { transition: none !important; }
+.pane-drawer > * { overflow: hidden; text-overflow: ellipsis; translate: -22px 0; transition: translate .14s ease; } .pane-drawer.right > * { translate: 22px 0; } .pane-drawer.out > * { translate: 0 0; transition: translate .32s cubic-bezier(.2, 1.2, .4, 1); }
+.pane-drawer b { font-size: 14px; line-height: 18px; font-weight: 500; } .pane-drawer small { font-size: 12px; line-height: 16px; color: #d3d4dd; } .pane-drawer small[hidden] { display: none; }
+@media (prefers-reduced-motion: reduce) { .pane-drawer, .pane-drawer > * { transition: none !important; } }

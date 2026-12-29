@@ -1038,6 +1038,7 @@ html[data-pane-library] .pane-own-library { box-sizing: border-box; padding: 42p
 .pane-tab-out:nth-child(n):hover { opacity: 1 !important; background: rgba(255, 255, 255, .22); scale: 1.12; }
 .pane-tab-out:active { scale: .9; }
 .pane-tab-name { display: inline-flex; align-items: center; height: 100%; }
+._7Ncqx72nJZs-:has(> .pane-tab-label), ._7Ncqx72nJZs-:has(> .pane-tab-name) { display: flex; align-items: center; height: 100%; }
 .pane-group .pane-blank { border-radius: calc(11px * var(--pane-round, 1)); }
 
 /* the last game's artwork belongs to the library. Settings and Millennium have a plain backdrop */
@@ -1089,3 +1090,24 @@ html[data-pane-off~="address"][data-pane-site="steam"] .AG1LMhd36Ls- ._2qaCGzBcy
 .HXrEg6CEJKI-[data-pane-arranged] > :is(.kfyQ13Ys17s-, ._55I3oyLe33U-, .LcjeGTqjtIs-) { display: block !important; position: static !important; float: none !important; width: auto !important; height: 0 !important; margin: 0 !important; padding: 0 !important; overflow: visible !important; }
 .HXrEg6CEJKI-[data-pane-arranged] > :is(.kfyQ13Ys17s-, ._55I3oyLe33U-, .LcjeGTqjtIs-) > * { position: absolute; box-sizing: border-box; }
 .HXrEg6CEJKI- [data-pane-void] { display: none !important; }
+
+/* the game list's icons: rounded squares, or circles ("Game icons" in the settings). Steam's picture sits inside the box with this name */
+.-RwMs73Mz64- .GGW11AtKLLk- { --icon-round: calc(5px * var(--pane-round, 1)); border-radius: var(--icon-round) !important; }
+.-RwMs73Mz64- .GGW11AtKLLk- img { border-radius: var(--icon-round) !important; object-fit: cover; }
+/* the slim column: as big as the faces on the other side. Steam sets each row's place itself, so the whole list is scaled: 22px becomes 32px */
+html[data-pane-games="slim"] .uht8-6ZJUF0- .ReactVirtualized__Grid { position: absolute !important; left: 0; top: 0; width: calc(100% / 1.4545) !important; height: calc(100% / 1.4545) !important; transform: scale(1.4545); transform-origin: 0 0; } /* scaled, not zoomed: Steam measures a row to put its name beside it */
+html[data-pane-games="slim"] .uht8-6ZJUF0- .ReactVirtualized__Grid__innerScrollContainer { max-width: none !important; }
+html[data-pane-games="slim"] .-RwMs73Mz64- .UKRxXJKPRQ4- { padding-left: 5.5px; }
+html[data-pane-games="slim"] .-RwMs73Mz64- .GGW11AtKLLk- { --icon-round: calc(6px * var(--pane-round, 1)); }
+html[data-pane-games="slim"] .uht8-6ZJUF0- .ODPRTCMa5g0- .GGW11AtKLLk- { box-shadow: 0 0 0 1.5px var(--pane-ink); }
+html[data-pane-games="slim"] .MSDmMwRUhl8- { padding-left: 5px; } html[data-pane-games="slim"] .MSDmMwRUhl8- .YLKRbLP83xg- { margin-left: 7px; }
+/* circles for all of them, or only for the games that are installed, or that aren't */
+html[data-pane-icons="circles"] .-RwMs73Mz64-:nth-child(n) .GGW11AtKLLk-,
+html[data-pane-icons="installed"] .-RwMs73Mz64-:nth-child(n):not(.GCqm8FcnQTc-) .GGW11AtKLLk-,
+html[data-pane-icons="uninstalled"] .-RwMs73Mz64-:nth-child(n).GCqm8FcnQTc- .GGW11AtKLLk- { --icon-round: 50%; }
+
+/* friends' pictures and group chats' pictures, each with a shape of its own ("Profile pictures" and "Group chat pictures") */
+html[data-pane-faces="square"] :is(.pane-people button:not(.pane-group) .pane-face, .pane-chat header .pane-face, .pane-chat .pane-sender, .pane-chat .pane-suggest, .pane-peek-people, .pane-launch .friend .face) :is(img, .pane-blank),
+html[data-pane-faces="square"] .pane-launch .friend .face { border-radius: calc(9px * var(--pane-round, 1)); }
+html[data-pane-faces="square"] :is(.pane-chat .pane-sender, .pane-chat .pane-suggest) :is(img, .pane-blank) { border-radius: calc(7px * var(--pane-round, 1)); }
+html[data-pane-rooms="circles"] .pane-people .pane-group :is(.pane-face, .pane-face img, .pane-face b, .pane-blank) { border-radius: 50%; }

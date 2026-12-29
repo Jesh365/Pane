@@ -227,7 +227,7 @@
     const spot = pageSize && [...document.querySelectorAll('.AG1LMhd36Ls- div')].map((node) => node.getBoundingClientRect())
       .find((box) => Math.abs(box.width * dpr - pageSize[0]) < 4 && Math.abs(box.height * dpr - pageSize[1]) < 4);
     const at = spot ? [spot.x, spot.y, innerWidth, innerHeight].map((n) => Math.round(n * dpr)) : null;
-    attempt(() => browser.PostMessage('Pane.Art', JSON.stringify({ tiny, solid, ratio, at })));
+    attempt(() => browser.PostMessage('Pane.Art', JSON.stringify({ tiny, solid, ratio, at, ...attempt(() => steam.__paneCare.web(), {}) })));
   }
   window.addEventListener('pane-art', sendArt);
 
@@ -235,6 +235,7 @@
     if (name !== 'Pane.Page') return;
     const message = attempt(() => JSON.parse(data));
     if (!message || !/^https:\/\/([\w-]+\.steampowered|steamcommunity)\.com\//.test(message.page)) return;
+    if (message.launch === true) { window.dispatchEvent(new Event('pane-launch')); return; }
     if (typeof message.sound === 'boolean') { attempt(() => steam.__paneMusic.duck('page', message.sound)); return; }
     if (fromSteam(message.art)) pageArt = { page: message.page, art: message.art };
     if (Number.isInteger(message.appid) && message.appid > 0) sendLogo(message.appid);
@@ -899,6 +900,7 @@
   window.__pane = {
     drawFriends: safely(drawFriends),
     now: () => showing,
+    gameAt, heroOf, openChat, steamDo, path,
     stop() {
       timers.forEach(clearInterval);
       attempt(() => unfollow());

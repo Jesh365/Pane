@@ -24,6 +24,24 @@ Frosted glass for the Steam desktop client, coloured by the game you're playing.
 
 ![Home](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/home.jpg)
 
+### Find anything
+
+![The quick launcher](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/launcher.jpg)
+
+Press **Ctrl+K** or **Ctrl+Space** anywhere in Steam, or the magnifying glass at the top. Type a game, a friend, a setting or a page. Enter opens it and Ctrl+Enter plays the game. Initials work too, so "rdr2" finds Red Dead Redemption 2.
+
+### In your library
+
+![The card you get when you rest on a cover](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/hover.jpg)
+
+**Rest on a cover** for your hours, your achievements, which friends play it, and a Play button. **Click it** and the cover grows into the artwork on the game's page.
+
+**Collections** are small stacks of covers that fan out when you point at them.
+
+**What should I play?** spins through your covers and stops at one: a game you've never played, one that's installed, or anything at all.
+
+![What should I play?](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/picker.jpg)
+
 ### Friends, group chats and adding people
 
 ![A group chat beside the friends list, and searching for people](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/friends.jpg)
@@ -49,6 +67,8 @@ Sale banners, games and the menu all line up under the tabs at the top, with fri
 ![The store](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/store.jpg)
 
 A game's store page is laid out like the one in your library: artwork first, then the price and everything else on one bar.
+
+When something's on sale, the page and your wishlist say when the offer ends.
 
 ![A game in the store](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/store-game.jpg)
 
@@ -108,6 +128,14 @@ A badge drops in, opens into a card with the game's artwork, and folds away agai
 A bar with the game's artwork, a clock and a way back to your game. Rounded windows lit in the game's colour, and a dock of coloured icons that grow towards the mouse.
 
 ![The in-game overlay](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/overlay.jpg)
+
+### Day, night and slower PCs
+
+**Evening colours** make everything a little warmer and dimmer from the evening until the morning.
+
+**Performance** is automatic: if Steam is struggling to keep up, the blur and the moving artwork step back. You can also choose Light or Full yourself.
+
+**When Steam updates** and changes a part of itself that Pane is made for, that part goes back to Steam's own look until Pane catches up.
 
 ## Install
 

@@ -59,7 +59,7 @@
     return [...SHARED, ...chosenOptions];
   }
 
-  let working = Promise.resolve(), ready = false;
+  let working = Promise.resolve(), ready = false, all = '';
   function takeSheets() {
     working = working.then(async () => {
       const links = sheets(document).filter(isSteams);
@@ -68,6 +68,8 @@
           try { const answer = await fetch(link.href); return answer.ok ? { href: link.href, css: await answer.text() } : null; } catch { return null; }
         }));
         for (const sheet of found) if (sheet) learn(sheet.css);
+        all += found.map((sheet) => sheet?.css ?? '').join('\n');
+        attempt(() => window.__paneCare.check(all));
         for (const sheet of found) {
           if (!sheet?.css.includes('{')) continue;
           try { made.set(sheet.href, URL.createObjectURL(new Blob([convert(sheet.css, sheet.href)], { type: 'text/css' }))); } catch (error) { console.warn('[Pane]', error); }
@@ -198,6 +200,19 @@
     const change = () => { if (doc.hidden) html.dataset.paneShut = ''; if ('paneShut' in html.dataset) letGo(); };
     doc.addEventListener('visibilitychange', change);
     change();
+    // and it folds away again: Steam's own wish to hide the window waits for that
+    const windows = view.SteamClient?.Window, hide = windows?.HideWindow, front = windows?.BringToFront;
+    if (typeof hide !== 'function' || typeof front !== 'function') return;
+    let leaving = 0;
+    const stay = () => { clearTimeout(leaving); leaving = 0; delete html.dataset.paneFold; };
+    windows.BringToFront = function (...rest) { if (leaving) { stay(); } return front.apply(this, rest); };
+    windows.HideWindow = function (...rest) {
+      if (leaving) return;
+      const go = () => { leaving = 0; attempt(() => hide.apply(this, rest)); delete html.dataset.paneFold; };
+      if (doc.hidden || 'paneStill' in html.dataset || view.matchMedia('(prefers-reduced-motion: reduce)').matches) { go(); return; }
+      html.dataset.paneFold = '';
+      leaving = setTimeout(go, 150);
+    };
   }
 
   function dress(popup) {

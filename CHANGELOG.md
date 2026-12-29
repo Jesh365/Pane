@@ -1,5 +1,53 @@
 # Changelog
 
+## 2.9.1
+
+- Steam, View, Friends, Games and Help at the top left open when you point at them, like the tabs
+- The names that slide out of a folded column open at once, keep up with the mouse, and are made of the same glass as everything else
+- Fixed: friends' names often didn't slide out at all, and games' only after a wait
+
+## 2.9.0
+
+- With a side column folded away, pointing at a game or a friend slides out a small drawer with their name. It shows your hours, or what your friend is up to, and follows you from one to the next
+
+## 2.8.3
+
+- Fixed: with the game list folded away, a game's name popped up in the wrong place. It now slides out beside its icon
+
+## 2.8.2
+
+- The icons in your list of games are rounded squares or circles, or one shape for installed games and the other for the rest: Look > Game icons
+- With the list folded away, they're as big as your friends' pictures on the other side
+- Friends' pictures and group chats' pictures can each be circles or rounded squares: Friends and chat > The column
+
+## 2.8.1
+
+- Fixed: closing one of the store's menus left pieces of it sliding down the page
+
+## 2.8.0
+
+New
+- Quick launcher: press Ctrl+K or Ctrl+Space anywhere in Steam, or the magnifying glass at the top, and type a game, a friend, a setting or a page. Enter opens it, Ctrl+Enter plays it
+- Hover card: rest on a cover for your hours, achievements, which friends play it, and a Play button
+- What should I play? A button on Home that spins through your games and picks one you've never played, one that's installed, or anything
+- Click a cover and it grows into the artwork on the game's page
+- Collections are small stacks of covers that fan out when you point at them
+- Sale countdown on your wishlist and on a game's page
+- Evening colours: a little warmer and dimmer at night
+- Performance: Light takes away the blur and the moving artwork. Automatic does that by itself if Steam is struggling
+- Four quick choices the first time you use Pane
+
+Better
+- Menus and lists fold away when they close, as well as bouncing open
+- Pictures shimmer softly while they load
+- If a Steam update renames the parts of a window Pane is made for, that window goes back to Steam's own look instead of breaking
+- The wishlist's Options panel has the theme's look
+
+Fixed
+- A grey box where a game's logo should be, for games that never uploaded a proper one. Their name shows instead
+- The store's menu was a jumble in narrow windows
+- Text touching the edge of the window on small screens
+
 ## 2.7.2
 
 - The store's own menu (Browse, Recommendations, Categories...) opens when you point at it and closes when you move away. Click a name to keep it open

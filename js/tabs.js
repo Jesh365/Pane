@@ -320,6 +320,7 @@
           if (target) return original.jsxs(type, { ...props, children: [h(Configure, { key: 'pane', target }), ...React.Children.toArray(props.children)] }, ...rest);
         } else if (props?.onSelected && !props.disabled && props.children === configureWord() && window.__paneConfig && pointedAt.row?.isConnected) props = { ...props, onSelected: () => configure(pointedAt()) };
         if (type === parts.TabRow) type = Row;
+        else if (type === parts.Menu && / Root Menu$/.test(props?.title ?? '')) props = { ...props, bSuperNavBehavior: true }; // Steam, View, Friends, Games and Help open when you point at them, like the tabs
         else if (type === parts.Tab && TABS[props?.title]) props = { ...props, name: withOut(props.name, TABS[props.title]) };
         else if (props?.children?.type === parts.Settings && props.onDismiss && props.strTitle) { // Steam's Settings window
           if (ownWindow) { if (!wrapped.has(props.onDismiss)) wrapped.set(props.onDismiss, () => { ownWindow = false; props.onDismiss(); }); return original[key](type, { ...props, onDismiss: wrapped.get(props.onDismiss) }, ...rest); }

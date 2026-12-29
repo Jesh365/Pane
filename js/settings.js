@@ -39,6 +39,10 @@
     set('paneAccent', now['Colour from the artwork'] === 'yes');
     set('paneClock', now['Clock'] && now['Clock'] !== 'Large', (now['Clock'] ?? '').toLowerCase());
     set('paneNofriends', now['Friends list'] === 'Hidden');
+    const icons = { Circles: 'circles', 'Installed are circles': 'installed', 'Installed are squares': 'uninstalled' }[now['Game icons']];
+    set('paneIcons', !!icons, icons);
+    set('paneFaces', now['Profile pictures'] === 'Rounded squares', 'square');
+    set('paneRooms', now['Group chat pictures'] === 'Circles', 'circles');
     set('paneTiles', now['Dock icons'] === 'Plain', 'plain');
     const off = { arrows: 'Pop-out arrows', announcements: 'Announcements button', notifications: 'Notifications button', bigpicture: 'Big Picture button', bottom: 'Bottom bar', lastonline: 'Last online' };
     const gone = Object.keys(off).filter((key) => now[off[key]] === 'no');
@@ -79,6 +83,7 @@
 
   window.__paneSettings = {
     theme, name, look, tellAll,
+    get version() { return attempt(() => millennium().activeTheme.data.version, ''); },
     get: (key, fallback) => now[key] ?? fallback,
     on: (key, fallback = true) => (now[key] === undefined ? fallback : now[key] === 'yes'),
     number: (key, fallback) => { const n = Number(now[key]); return now[key] === undefined || !Number.isFinite(n) ? fallback : n; },

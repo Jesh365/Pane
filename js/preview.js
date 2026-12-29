@@ -62,14 +62,14 @@
   }
   function GameList({ v, covers, at = 0, thin }) {
     return h('div', { className: 'pv-list pv-glass' }, h('div', { className: `pv-find${v('Search boxes fold away') === 'yes' ? ' shut' : ''}`, 'data-at': 'Search boxes fold away' }, svg(I.find, 9), h('span', null, 'Search')),
-      h('div', { className: 'pv-names', 'data-at': 'Games open out' }, h('s', { style: { transform: `translateY(${at * 100}%)` } }), Array.from({ length: thin ?? 11 }, (_, i) => h('p', { key: i }, h('i', { style: { backgroundImage: css(covers[i % Math.max(1, covers.length)]?.url) } }), h('span', null, covers[i]?.name ?? 'Another game')))));
+      h('div', { className: 'pv-names', 'data-at': 'Games open out' }, h('s', { style: { transform: `translateY(${at * 100}%)` } }), Array.from({ length: thin ?? 11 }, (_, i) => h('p', { key: i }, h('i', { 'data-at': i < 5 ? 'Game icons' : undefined, style: { backgroundImage: css(covers[i % Math.max(1, covers.length)]?.url), borderRadius: (({ Circles: 1, 'Installed are circles': i % 3 !== 2, 'Installed are squares': i % 3 === 2 })[v('Game icons')] ? '50%' : 'calc(3px * var(--pv-round))'), opacity: i % 3 === 2 ? .7 : 1 } }), h('span', null, covers[i]?.name ?? 'Another game')))));
   }
   const WHO = [['Robin', 'Playing', 'In a game', '#7a6bd0'], ['Sam', 'Online', '', '#4f9a8c'], ['Mika', 'Online', 'Away', '#b0744a'], ['Jules', 'Online', '', '#a85a7c'], ['Noor', 'Online', '', '#5a7fb8']];
   function Friends({ v, short }) {
     const kind = v('Friends list'), slim = kind === 'Avatars only', width = slim ? 34 : Number(v('Friends list width')) * .5;
-    const person = ([name, , line, colour], i, off) => h('p', { key: name, className: off ? 'off' : '' }, h('i', { style: { background: colour } }, name[0]), h('span', null, name, off ? h(Part, { as: 'small', at: 'Last online', on: v('Last online') === 'yes' }, line) : line && h('small', null, line)));
+    const person = ([name, , line, colour], i, off) => h('p', { key: name, className: off ? 'off' : '' }, h('i', { 'data-at': 'Profile pictures', style: { background: colour, borderRadius: v('Profile pictures') === 'Rounded squares' ? 'calc(6px * var(--pv-round))' : '50%' } }, name[0]), h('span', null, name, off ? h(Part, { as: 'small', at: 'Last online', on: v('Last online') === 'yes' }, line) : line && h('small', null, line)));
     return h(Part, { at: 'Friends list', on: kind !== 'Hidden', className: `pv-friends pv-glass${slim ? ' slim' : ''}`, style: { width } }, h('b', { 'data-at': 'Friends list width' }, 'Friends'), h('h6', null, 'Playing'), person(WHO[0], 0), h('h6', null, 'Online'), WHO.slice(1, short ? 3 : 5).map((one, i) => person(one, i)),
-      !short && h(Part, { at: 'Group chats', on: v('Group chats') === 'yes' }, h('h6', null, 'Group chats'), h('p', null, h('i', { className: 'group' }, svg(I.people, 9)), h('span', null, 'Friday squad'))),
+      !short && h(Part, { at: 'Group chats', on: v('Group chats') === 'yes' }, h('h6', null, 'Group chats'), h('p', null, h('i', { className: 'group', 'data-at': 'Group chat pictures', style: { borderRadius: v('Group chat pictures') === 'Circles' ? '50%' : 'calc(6px * var(--pv-round))' } }, svg(I.people, 9)), h('span', null, 'Friday squad'))),
       !short && h(Part, { at: 'Offline friends', on: v('Offline friends') === 'yes' }, h('h6', null, 'Offline'), person(['Kit', '', '3 days ago', '#666a78'], 0, true), person(['Ash', '', '1 week ago', '#5d6270'], 1, true)));
   }
   const Bottom = ({ v }) => h(Part, { at: 'Bottom bar', on: v('Bottom bar') === 'yes', className: 'pv-bottom' }, h('span', null, svg(I.plus, 8), 'Add a Game'), h('span', null, svg(I.down, 8), 'Manage Downloads'));
@@ -243,6 +243,19 @@
 
   const luma = (colour) => { const m = /^#?([0-9a-f]{6})/i.exec(colour); if (!m) return 1; const [r, g, b] = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16) / 255); return r * .213 + g * .715 + b * .072; };
   const SAME = { 'Play button': 'Colour from the artwork' }; // two settings for one thing
+  // things that only show for a moment in Steam, so they only show here while you point at their setting
+  function Moments({ v, look, focus }) {
+    const cover = (i) => ({ backgroundImage: css(look.covers[i]?.url) }), on = (name) => v(name) !== 'no', box = (name, cls, ...inside) => h('div', { key: name, className: `pv-moment ${cls}${on(name) ? '' : ' ghost'}`, 'data-at': name }, ...inside);
+    if (focus === 'Quick launcher') return box(focus, 'launch', h('b', null, svg(I.find, 12), 'red dead'), [0, 1, 2].map((i) => h('p', { key: i, className: i ? '' : 'on' }, h('i', { style: cover(i) }), h('span', null, look.covers[i]?.name ?? 'A game'))));
+    if (focus === 'Hover card') return box(focus, 'peek', h('i', { style: { backgroundImage: css(look.art) } }), h('b', null, look.name), h('p', null, h('span', null, h('b', null, '26 hours'), 'played'), h('span', null, h('b', null, '64%'), 'achievements')), h('div', null, h('u', null, 'Play'), h('u', null, 'See its page')));
+    if (focus === 'Collections as stacks') return box(focus, 'fan', [0, 1, 2, 3, 4].map((i) => h('i', { key: i, style: { ...cover(i), '--i': i - 2 } })), h('b', null, 'Favourites'));
+    if (focus === 'Sale countdown') return box(focus, 'sale', h('i', { style: cover(1) }), h('span', null, h('b', null, look.covers[1]?.name ?? 'A game'), h('em', null, on(focus) ? 'Ends in 2 days' : '')), h('u', null, '-40%'));
+    if (focus === 'Evening colours') return box(focus, 'evening', h('span', null, on(focus) ? 'At night' : 'Off'));
+    if (focus === 'Performance') return h('div', { className: 'pv-moment speed', 'data-at': focus }, h('b', null, v(focus)), { Automatic: 'Turns the blur down if Steam struggles', Full: 'Blur and movement, always', Light: 'No blur, and the artwork keeps still' }[v(focus)]);
+    if (focus === 'Set up Pane again') return h('div', { className: 'pv-moment setup', 'data-at': focus }, h('b', null, 'Welcome to Pane'), h('div', null, ['#5a3a72', '#33343c', '#27406e', '#1d6a86', '#27664a', '#6d3c8a'].map((c) => h('i', { key: c, style: { background: c } }))), h('u', null, 'Next'));
+    return null;
+  }
+
   function Preview({ page, value: v, colours, focus: pointed, layout }) {
     const focus = SAME[pointed] ?? pointed;
     const [game] = useState(games), [mixed, setMixed] = useState(null), [tick, again] = useState(0), [scale, setScale] = useState(0), box = useRef(null);
@@ -260,7 +273,7 @@
     const Now = SCENES[page] ?? SCENES['Game page'];
     return h('div', { ref: box, className: 'pv', 'data-glass': v('Glass'), 'data-moves': v('Animations'), 'aria-hidden': true, inert: '', style: { height: 420 * scale } },
       h('div', { className: 'pv-scene', style: { ...vars, transform: `scale(${scale})` }, 'data-plain': none && page === 'Colours' ? '' : undefined }, h('div', { className: 'pv-back' }),
-        h(Scene.Provider, { value: { focus } }, h(Now, { key: page, v, look, layout, colour, bar: h(TopBar, { v }) }))));
+        h(Scene.Provider, { value: { focus } }, h(Now, { key: page, v, look, layout, colour, bar: h(TopBar, { v }) }), h(Moments, { v, look, focus }))));
   }
   window.__panePreview = { Preview, has: (page) => page in SCENES };
 })();

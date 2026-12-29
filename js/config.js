@@ -27,11 +27,11 @@
   const RESET = 'M4.500 4.500v5h5M5.200 9.300a7.500 7.500 0 11-.6 4.700', SEARCH = 'M17.500 11a6.500 6.500 0 11-13 0 6.500 6.500 0 0113 0zM16 16l4 4', DOWN = 'M7 10l5 5 5-5', TICK = 'M5 12.500l4.500 4.500L19 7.500';
   // Pane's colours sit with the settings they belong to
   const BELONG = { '--pane-colour-0-theme': ['Colours', 'Theme'], '--pane-colour-1-play': ['Colours', 'Buttons and bars'], '--pane-colour-2-bars': ['Colours', 'Buttons and bars'] };
-  const PRESS = { 'Play the welcome now': 'Play', 'Show me one now': 'Show me' }; // flipping these does something straight away
+  const PRESS = { 'Play the welcome now': 'Play', 'Show me one now': 'Show me', 'Set up Pane again': 'Start' }; // flipping these does something straight away
   const NEEDS = { // these do nothing until another setting says so
     'Colour strength': (v) => v('Colour theme') !== 'From your games', 'Your own colour': (v) => v('Colour theme') === 'Your own colour',
     'Backdrop brightness': (v) => v('Backdrop') !== 'Plain', 'Friends list width': (v) => v('Friends list') === 'Names',
-    'Group chats': (v) => v('Friends list') !== 'Hidden', 'Offline friends': (v) => v('Friends list') !== 'Hidden', 'Last online': (v) => v('Friends list') !== 'Hidden' && v('Offline friends') === 'yes',
+    'Group chats': (v) => v('Friends list') !== 'Hidden', 'Group chat pictures': (v) => v('Friends list') !== 'Hidden' && v('Group chats') === 'yes', 'Offline friends': (v) => v('Friends list') !== 'Hidden', 'Last online': (v) => v('Friends list') !== 'Hidden' && v('Offline friends') === 'yes',
     'Games open out': (v) => v('Animations') === 'yes', 'Slide between pages': (v) => v('Animations') === 'yes', 'Music effects': (v) => v('Music button') === 'yes' && v('Animations') === 'yes', 'Stop the music in games': (v) => v('Music button') === 'yes', 'Fade for trailers': (v) => v('Music button') === 'yes',
     'Living artwork': (v) => v('Animations') === 'yes', ...Object.fromEntries(['Artwork movement', 'Follow the mouse', 'In the air', 'Your Steam backgrounds'].map((name) => [name, (v) => v('Animations') === 'yes' && v('Living artwork') === 'yes'])), 'How much in the air': (v) => v('Animations') === 'yes' && v('Living artwork') === 'yes' && v('In the air') !== 'Nothing',
     'Their volume': (v) => v('Start-up and closing sounds') === 'yes',
@@ -375,5 +375,8 @@
   // which themes have anything to change, so the ones that don't get no button
   const has = {};
   backend.themes().then((list) => { for (const one of list ?? []) has[one.native] = !!(one.data?.Conditions || one.data?.RootColors); }).catch(() => {});
-  window.__paneConfig = { Config, Finder, able: (kind, id) => (kind === 'plugin' ? !!panels()[id] : has[id] !== false) };
+  // js/setup.js and js/launch.js change settings the same way this window does
+  const conditions = () => attempt(() => core().activeTheme.data.Conditions, {});
+  const put = (name, value) => { const item = conditions()[name]; if (item) { live(mine(), name, item, value); save(mine(), name, value); } };
+  window.__paneConfig = { conditions, put, Config, Finder, able: (kind, id) => (kind === 'plugin' ? !!panels()[id] : has[id] !== false) };
 })();

@@ -6,43 +6,70 @@ Frosted glass for the Steam desktop client, coloured by the game you're playing.
 
 <sub>Names, faces and play times in these pictures are made up.</sub>
 
-## What it does
+**[Install](#install)** · [Library](#your-library) · [Friends](#friends-and-chats) · [Store](#the-store) · [Community](#community) · [Motion](#how-it-moves) · [Music](#sounds-and-music) · [Achievements](#achievements) · [Overlay](#in-game-overlay) · [Settings](#settings) · [Privacy](#scripts-and-privacy)
 
-**Your games are the backdrop.** The artwork of the game you're looking at fills the window and tints everything in front of it. Buttons can take their colour from it too.
+## At a glance
 
-**And they move.** Skies and smoke flow, lights glow, embers, dust, snow or rain drift past in the game's colours, and it all shifts a little as you move the mouse. It rests while you play and when Steam isn't in front.
+- **Your games are the backdrop.** The artwork of the game you're looking at fills the window and tints everything in front of it, and it moves
+- **Friends stay on the right** on every page, with chats and group chats beside them
+- **All of Steam matches:** library, store, community, your profile, downloads, chats, menus, Settings, dialogs, notifications, the in-game overlay, Big Picture and sign-in
+- **Everything flows.** Pages slide over to each other, menus and columns open with a small bounce, and covers grow into their game's page
+- **Find anything** with Ctrl+K: a game, a friend, a setting or a page
+- **Music and sounds** made for this theme, with an off switch
+- **Over 100 settings,** with a small Steam beside them that shows what each one does
+- **It repairs itself** when a Steam update renames its parts
 
-![Living artwork](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/living.webp)
+## Your library
 
-- **Library:** the last game you played at the top of Home, friends docked on the right, and both side columns fold away to icons
-- **Game pages:** tall artwork, size on disk, and links to Nexus Mods and PCGamingWiki. Every stat, link and section has its own switch, and you can drag the sections into the order you want
-- **Friends:** chats and group chats open beside your friends, and you can find and add people from the same panel
-- **Downloads:** the game you're downloading fills the page and colours the window
-- **Store, basket and wishlist** in the same glass. A game's store page is laid out like its library page, and wishlist trailers melt into their row
-- **Community:** a front page with its own artwork, and your games' hubs a click away
-- **Everything else too:** menus, Settings, dialogs, notifications, Big Picture and sign-in
+![Home in the library](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/home.jpg)
 
-![Home](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/home.jpg)
+**Home** starts with the last game you played. Your collections are small stacks of covers that fan out when you point at them.
+
+**The list of games** has a light green ring round everything that's installed. Icons can be rounded squares or circles, or one shape for installed games and the other for the rest.
+
+### Columns that fold away
+
+![The game list and friends list opening and closing](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/columns.webp)
+
+The game list and the friends list each fold down to their pictures. They open on a spring, and the page and every cover move along with them.
+
+![Both columns folded away, with a game's name and a friend's name slid out](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/folded.jpg)
+
+With a column folded away, point at a picture and the name slides out, with your hours or what your friend is up to.
+
+### Game pages
+
+![A game's page](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/game.jpg)
+
+Tall artwork, with your play time, achievements, players online, size on disk and How Long to Beat on one bar. Below it are links to the store, guides, discussions, Nexus Mods, PCGamingWiki and more.
+
+Every stat, link and section has its own switch, and you can drag the sections into the order you want.
+
+### Rest on a cover
+
+![The card you get when you rest on a cover](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/hover.jpg)
+
+You get your hours, your achievements, which friends play it, and a Play button. Click the cover and it grows into the artwork on the game's page.
+
+### What should I play?
+
+![What should I play?](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/picker.jpg)
+
+It spins through your covers and stops at one: a game you've never played, one that's installed, or anything at all.
 
 ### Find anything
 
 ![The quick launcher](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/launcher.jpg)
 
-Press **Ctrl+K** or **Ctrl+Space** anywhere in Steam, or the magnifying glass at the top. Type a game, a friend, a setting or a page. Enter opens it and Ctrl+Enter plays the game. Initials work too, so "rdr2" finds Red Dead Redemption 2.
+Press **Ctrl+K** or **Ctrl+Space** anywhere in Steam, or the magnifying glass at the top. Enter opens what you picked and Ctrl+Enter plays the game. Initials work too, so "rdr2" finds Red Dead Redemption 2.
 
-### In your library
+### Downloads
 
-![The card you get when you rest on a cover](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/hover.jpg)
+![The downloads page](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/downloads.jpg)
 
-**Rest on a cover** for your hours, your achievements, which friends play it, and a Play button. **Click it** and the cover grows into the artwork on the game's page.
+The artwork of whatever is downloading runs across the window, with its speed drawn over it. Progress, time left and pause sit on one bar, and the games waiting underneath get bigger artwork.
 
-**Collections** are small stacks of covers that fan out when you point at them.
-
-**What should I play?** spins through your covers and stops at one: a game you've never played, one that's installed, or anything at all.
-
-![What should I play?](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/picker.jpg)
-
-### Friends, group chats and adding people
+## Friends and chats
 
 ![A group chat beside the friends list, and searching for people](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/friends.jpg)
 
@@ -52,39 +79,49 @@ Press **Ctrl+K** or **Ctrl+Space** anywhere in Steam, or the magnifying glass at
 
 **Right-click** anyone for Steam's own friend menu: voice chat, profile, trading, nickname, notifications and the rest.
 
-**Prefer no friends list?** Hide it, and a friends button appears at the top, beside the music.
+**Prefer no friends list?** Hide it, and a friends button appears at the top, beside the music. Or open it in a window of its own.
 
-### Downloads
-
-![The downloads page](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/downloads.jpg)
-
-The artwork of whatever is downloading runs across the window, with its speed drawn over it. Progress, time left and pause sit on one bar, and the games waiting underneath get bigger artwork.
-
-### The store
-
-Sale banners, games and the menu all line up under the tabs at the top, with friends still beside them.
+## The store
 
 ![The store](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/store.jpg)
 
-A game's store page is laid out like the one in your library: artwork first, then the price and everything else on one bar.
-
-When something's on sale, the page and your wishlist say when the offer ends.
+Sale banners, games and the menu all line up under the tabs at the top. The store's menus open when you point at them.
 
 ![A game in the store](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/store-game.jpg)
 
-The basket takes the artwork of the first game in it.
+**A game's page** is laid out like the one in your library: its artwork and logo first, then the price, reviews and release date on one bar. When it's on sale, that bar and your wishlist say when the offer ends.
 
-![The basket](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/basket.jpg)
+**Your discovery queue** slides along to the next game.
+
+**Your wishlist** plays each game's trailer melted into its row.
 
 ### Your calendar
 
-The games coming out for you, first, week by week. Jump to a month from the bar at the top, or type in it to find a game.
+![The calendar of games coming out](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/calendar.jpg)
 
-### Community
+The games coming out for you, week by week. Jump to a month from the bar at the top, or type in it to find a game.
 
-The front page has its own look instead of borrowing one from your last game. It takes its artwork from the game people are posting about most, and puts the hubs of your own games at the top.
+### The basket
+
+![The basket](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/basket.jpg)
+
+It takes the artwork of the first game in it.
+
+News, charts, the points shop, the workshop, the market and Steam Replay have the same look.
+
+## Community
 
 ![The community front page](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/community.jpg)
+
+The front page takes its artwork from the game people are posting about most, and puts the hubs of your own games at the top. Your profile, activity, friends, groups, badges and inventory match too.
+
+## How it moves
+
+### Living artwork
+
+![Living artwork](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/living.webp)
+
+Skies and smoke flow, lights glow, embers, dust, snow or rain drift past in the game's colours, and it all shifts a little as you move the mouse. It rests while you play and when Steam isn't in front.
 
 ### Starting and closing Steam
 
@@ -92,15 +129,21 @@ The front page has its own look instead of borrowing one from your last game. It
 
 **Starting:** Steam's logo turns into your picture with a greeting, the small box grows into Steam's window, and the view opens out onto your library. The greeting changes with the time of day, so you might get "Coffee first, then games" in the morning or "One more game?" long after midnight. A click skips it.
 
-**Closing or restarting:** the same in reverse. The view closes in on you with a goodbye, you turn back into Steam's logo, and it all shrinks away to a small circle. It adds about three seconds.
+**Closing or restarting:** the same in reverse, down to a small circle. It adds about three seconds.
 
-**Starting a game:** Steam goes down to the taskbar while the game's artwork comes up over the screen, and it fades into the game when it's ready. Steam comes back when you finish playing.
+### Starting a game
 
-**From page to page:** the library, store, community and your profile slide over to each other. Web pages load out of sight and come in when they're ready.
+Steam goes down to the taskbar while the game's artwork comes up over the screen, and it fades into the game when it's ready. Steam comes back when you finish playing.
 
-**Around Steam:** games glide from one to the next in your library, a game in the store opens out of its picture, and the back and forward arrows slide the page over. You can switch each of these off, or all animations at once.
+### From page to page
 
-### Sounds and music
+The library, store, community, your profile and Settings slide over to each other. Web pages load out of sight and come in when they're ready, so you don't watch them being put together.
+
+In your library one game glides to the next, and a game in the store opens out of its picture. Menus and lists drop down with a small bounce.
+
+You can switch each of these off, or all animations at once.
+
+## Sounds and music
 
 **Starting and closing** have three short sounds of their own: one as you're greeted, one as Steam opens out, and one for the goodbye. They have their own volume and an off switch.
 
@@ -117,29 +160,31 @@ Turn on **Auto change** in the same menu and it moves to a different track every
 
 <img src="https://raw.githubusercontent.com/Jesh365/Pane/main/preview/music.jpg" alt="The music menu, with its tracks, Auto change and volume" width="600">
 
-The effects can stay around the button, run along the whole bar at the top, or be turned off. The music fades down while a trailer plays with sound, stops when you start a game, and comes back afterwards.
+The effects can stay around the button, run along the whole bar at the top, or be turned off. They carry on over the store and community pages too. The music fades down while a trailer plays with sound, stops when you start a game, and comes back afterwards.
 
 All of it was made for this theme.
 
-### Achievements
+## Achievements
 
 A badge drops in, opens into a card with the game's artwork, and folds away again. Rarer achievements get their own colour. You choose the position, size, time and background. The sound is Steam's own for common ones. Rarer ones build on it with bells, then a warm chord, then a rising shimmer. There's also a soft chime, or no sound at all.
 
 ![Achievement pop-ups in four rarities](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/achievements.jpg)
 
-### In-game overlay
+## In-game overlay
 
 A bar with the game's artwork, a clock and a way back to your game. Rounded windows lit in the game's colour, and a dock of coloured icons that grow towards the mouse.
 
 ![The in-game overlay](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/overlay.jpg)
 
-### Day, night and slower PCs
+## Looking after itself
 
 **Evening colours** make everything a little warmer and dimmer from the evening until the morning.
 
-**Performance** is automatic: if Steam is struggling to keep up, the blur and the moving artwork step back. You can also choose Light or Full yourself.
+**Slower PCs:** if Steam is struggling to keep up, the blur and the moving artwork step back by themselves. You can also choose Light or Full yourself.
 
-**When Steam updates** and renames its own parts, Pane finds them again and repairs itself. If a part has really changed and can't be found, it goes back to Steam's own look until Pane is updated.
+**Steam updates:** Steam sometimes renames all of its own parts at once, which is what usually breaks a theme. Pane finds them again by how they look and where they sit, and carries on. Steam's window may open once more, by itself, the first time.
+
+If Steam has really redesigned something, that part goes back to Steam's own look until Pane is updated. The store and community websites change separately, so they can need an update too.
 
 ## Install
 
@@ -151,7 +196,7 @@ Pane needs **Allow JavaScript insertions** switched on in Millennium's settings.
 
 ## Settings
 
-In Millennium, open **Themes** and press **Settings** beside Pane. A small Steam on the right shows what each setting does as you change it, with one of your own games in it. Every setting has a reset, and the search box finds any of them. If you use a picture of your own as the backdrop, keep a copy, as updates replace the theme's folder.
+In Millennium, open **Themes** and press **Settings** beside Pane. The first time you use it, four quick choices get you started. A small Steam on the right shows what each setting does as you change it, with one of your own games in it. Every setting has a reset, and the search box finds any of them. If you use a picture of your own as the backdrop, keep a copy, as updates replace the theme's folder.
 
 ![The settings window](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/settings.jpg)
 
@@ -168,7 +213,7 @@ Themes that use scripts can do a lot, so you should know what these do. They are
 
 ## If something looks wrong
 
-Steam changes often, and an update can break a theme until it catches up. Store pages, Community pages, Steam's other windows, chats and the achievement pop-up can each go back to Steam's own in the settings.
+Pane repairs itself when a Steam update only renames things, but a redesign can still break something. Store pages, Community pages, Steam's other windows, chats and the achievement pop-up can each go back to Steam's own in the settings.
 
 Please [open an issue](https://github.com/Jesh365/Pane/issues) with a screenshot, your Steam version (Help > About Steam) and which page it was.
 

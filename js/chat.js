@@ -4,6 +4,7 @@
 // Steam's own chat window still opens for: voice, people who aren't your friends,
 // anyone Steam has warned you about, the in-game overlay, and whenever the main window is hidden.
 (() => {
+  if (window.localStorage?.getItem('pane-mend') && import.meta.url.startsWith('http')) { const { url } = import.meta; import(new URL('mended.js', url).href).then((mended) => mended.run(url)); return; } // js/mend.js
   window.__paneChat?.stop();
 
   const steam = window.opener ?? window; // Steam keeps its data in the window that opened this one

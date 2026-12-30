@@ -96,6 +96,8 @@ The front page has its own look instead of borrowing one from your last game. It
 
 **Starting a game:** Steam goes down to the taskbar while the game's artwork comes up over the screen, and it fades into the game when it's ready. Steam comes back when you finish playing.
 
+**From page to page:** the library, store, community and your profile slide over to each other. Web pages load out of sight and come in when they're ready.
+
 **Around Steam:** games glide from one to the next in your library, a game in the store opens out of its picture, and the back and forward arrows slide the page over. You can switch each of these off, or all animations at once.
 
 ### Sounds and music
@@ -137,7 +139,7 @@ A bar with the game's artwork, a clock and a way back to your game. Rounded wind
 
 **Performance** is automatic: if Steam is struggling to keep up, the blur and the moving artwork step back. You can also choose Light or Full yourself.
 
-**When Steam updates** and changes a part of itself that Pane is made for, that part goes back to Steam's own look until Pane catches up.
+**When Steam updates** and renames its own parts, Pane finds them again and repairs itself. If a part has really changed and can't be found, it goes back to Steam's own look until Pane is updated.
 
 ## Install
 

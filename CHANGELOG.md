@@ -1,5 +1,33 @@
 # Changelog
 
+## 2.13.0
+
+- Pane repairs itself after a Steam update. When Steam renames its own parts, Pane finds them again by how they look and where they are, and carries on. Steam's window may open once more, by itself, the first time
+- A part it can't find for certain goes back to Steam's own look, as before. A part Steam has redesigned, and the store and community websites, still need an update of Pane
+
+## 2.12.1
+
+- When the game list or friends list opens or closes, the page moves along with its edge and every cover glides to its new place, instead of jumping there first
+- Newer games show their logo in the store too, also ones you don't have
+
+## 2.12.0
+
+- The game list and friends list open and close like a drawer on a spring, and the page beside them moves along
+- The music button's effects carry on over store, community and profile pages instead of being cut off
+- A game's store page goes straight to its logo, without showing the plain name first, and the logo is in the middle
+
+## 2.11.1
+
+- From page to page: a longer, slower slide. The page you're leaving stays, a step back, until the next one is ready. No more placeholder shapes
+- Fixed: just after a start, page changes weren't noticed straight away. The slide could be missing, and Settings and Millennium showed their old look first
+- The store's first page after a start opens faster
+
+## 2.11.0
+
+- Library, Store, Community, your profile and Settings slide over to each other, whichever way you're going
+- Store and community pages load out of sight and come in when they're ready
+- The menu of Steam's icon beside the clock opens in the middle under the icon, clear of the taskbar, instead of flipping over to the left
+
 ## 2.10.0
 
 - Starting a game: Steam goes down to the taskbar while the game's artwork comes up over the screen, and it fades into the game when it's ready. Steam comes back when you finish playing. Each part can be switched off under Motion, and a button there shows it to you

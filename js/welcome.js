@@ -1,6 +1,7 @@
 // Pane — the big window's part in the welcome (js/opening.js draws it): keeping covered until then, and sliding into place as the view opens out.
 // It can also play the welcome inside the window, for the button in the theme's settings, and where a clear window can't be made.
 (() => {
+  if (window.localStorage?.getItem('pane-mend') && import.meta.url.startsWith('http')) { const { url } = import.meta; import(new URL('mended.js', url).href).then((mended) => mended.run(url)); return; } // js/mend.js
   const steam = window.opener ?? window;
   const root = document.documentElement;
   const attempt = (fn, fallback = null) => { try { return fn() ?? fallback; } catch { return fallback; } };

@@ -143,6 +143,11 @@ html[data-pane-fold] :is(.JFSzUCtMXFw-, .GreenEnvelopeMenu, .AWM2T-sfNd0-._Dialo
 html[data-pane-fold] :is(.YdiQsZuXg2E-, .JFSzUCtMXFw- > .n2n5yuvfD-s-) { animation: pane-lift .15s cubic-bezier(.5, 0, .9, .6) forwards !important; }
 @keyframes pane-roll-up { from { clip-path: inset(0 0 0 0 round calc(14px * var(--pane-round, 1))); } to { clip-path: inset(0 0 100% 0 round calc(14px * var(--pane-round, 1))); opacity: .5; } }
 @keyframes pane-lift { to { translate: 0 -30%; } }
+/* the menu by the clock, when the taskbar's at the bottom: it rises from there */
+html[data-pane-up]:not([data-pane-shut], [data-pane-fold]) .JFSzUCtMXFw- { animation-name: pane-unroll-up, pane-in; }
+html[data-pane-up]:not([data-pane-shut], [data-pane-fold]) :is(.YdiQsZuXg2E-, .JFSzUCtMXFw- > .n2n5yuvfD-s-) { animation-name: pane-land-up; }
+@keyframes pane-unroll-up { from { clip-path: inset(100% 0 0 0 round calc(14px * var(--pane-round, 1))); } to { clip-path: inset(0 0 0 0 round calc(14px * var(--pane-round, 1))); } }
+@keyframes pane-land-up { from { translate: 0 45%; } }
 /* no room underneath: the list opens upwards */
 .DialogMenuPosition[style*="bottom:"] .AWM2T-sfNd0-._DialogInputContainer { animation-name: pane-unroll-up, pane-in; }
 @keyframes pane-unroll-up { from { clip-path: inset(100% 0 0 0 round calc(14px * var(--pane-round, 1))); } to { clip-path: inset(0 0 0 0 round calc(14px * var(--pane-round, 1))); } }
@@ -180,3 +185,5 @@ html[data-pane-evening]:not([data-pane-window="clear"], [data-pane-window="toast
 
 /* ---------- Performance: Light. No blur, and nothing that moves all the time ---------- */
 html[data-pane-light] *, html[data-pane-light] *::before, html[data-pane-light] *::after { backdrop-filter: none !important; }
+/* a line with nothing under it */
+._1PjdoSdI-Ds-:last-child { display: none; }

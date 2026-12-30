@@ -856,7 +856,6 @@ html[data-pane-games="slim"] .-RwMs73Mz64-[data-pane-pill]::before { content: no
 .syOmqQrP1-0-:hover { scale: 1.12; }
 
 /* friends and chats */
-.pane-friends { transition: width .3s cubic-bezier(.3, .9, .3, 1); }
 .pane-people button { transition: background-color .18s ease; }
 .pane-people .pane-face { transition: scale .22s var(--pane-spring); }
 .pane-people button:hover .pane-face { scale: 1.09; }
@@ -1071,7 +1070,7 @@ html[data-pane-still] .pane-bars b { animation: none; scale: 1 .7; }
 .pane-friends-button svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.800; stroke-linecap: round; stroke-linejoin: round; }
 .pane-friends-button b { position: absolute; top: -6px; right: -4px; min-width: 16px; box-sizing: border-box; padding: 0 4px; border-radius: 999px; background: var(--pane-ink); color: #17161f; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
 /* rain, light or stars from under it (js/effects.js) */
-.pane-music-air { position: fixed; z-index: 40; pointer-events: none; opacity: 0; transition: opacity .8s ease; }
+.pane-music-air { position: fixed; z-index: 40; pointer-events: none; opacity: 0; transition: opacity .25s ease; }
 .pane-music-air.on { opacity: 1; }
 .pane-music-air.across { position: absolute; z-index: -1; -webkit-mask-image: linear-gradient(#000 48%, transparent); mask-image: linear-gradient(#000 48%, transparent); }
 
@@ -1114,3 +1113,11 @@ html[data-pane-faces="square"] :is(.pane-people button:not(.pane-group) .pane-fa
 html[data-pane-faces="square"] .pane-launch .friend .face { border-radius: calc(9px * var(--pane-round, 1)); }
 html[data-pane-faces="square"] :is(.pane-chat .pane-sender, .pane-chat .pane-suggest) :is(img, .pane-blank) { border-radius: calc(7px * var(--pane-round, 1)); }
 html[data-pane-rooms="circles"] .pane-people .pane-group :is(.pane-face, .pane-face img, .pane-face b, .pane-blank) { border-radius: 50%; }
+
+/* a drawer opening or closing in the library (js/pane.js): the page and its covers are pictures on their way to their new places */
+html[data-pane-drawer] { view-transition-name: none; }
+html[data-pane-drawer]::view-transition { pointer-events: none; }
+html[data-pane-drawer]::view-transition-group(*) { animation-duration: var(--drawer-time); animation-timing-function: var(--drawer-ease); }
+html[data-pane-drawer]::view-transition-old(*), html[data-pane-drawer]::view-transition-new(*) { animation-duration: var(--drawer-time); animation-timing-function: ease; }
+html[data-pane-drawer]::view-transition-group(pane-rest) { overflow: clip; }
+html[data-pane-drawer]::view-transition-old(pane-rest), html[data-pane-drawer]::view-transition-new(pane-rest) { width: auto; height: 100%; max-width: none; object-fit: none; object-position: 0 0; }

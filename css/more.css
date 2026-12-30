@@ -162,3 +162,21 @@ html[data-pane-still] :is(.pane-launch, .pane-peek, .pane-reel, .pane-setup, .pa
 html[data-pane-games="slim"] body > [popover="manual"]:has(.m4Uw1LHj1yE-, .BD8exzGPZ1A-) { display: none !important; } /* Steam's own */
 html[data-pane-still] .pane-drawer, html[data-pane-still] .pane-drawer > * { transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .pane-drawer, .pane-drawer > * { transition: none !important; } }
+
+
+/* ---------- From one part of Steam to another (js/passage.js) ----------
+   one page moves aside, the next comes in. Only the page itself: what's around it stays live */
+html[data-pane-pass] { view-transition-name: none; }
+html[data-pane-pass]::view-transition { pointer-events: none; }
+:is(html[data-pane-pass="on"], html[data-pane-pass="back"]) .pane-foot { view-transition-name: pane-foot; } /* not while waiting: it goes away then, and Chrome gives up on the whole thing */
+html[data-pane-pass]::view-transition-group(pane-foot) { animation: none; }
+html[data-pane-pass]::view-transition-group(pane-page) { animation: none; overflow: clip; }
+html[data-pane-pass]::view-transition-image-pair(pane-page) { isolation: auto; }
+html[data-pane-pass] { --pass: 14vw; } html[data-pane-pass="back"] { --pass: -14vw; }
+html[data-pane-pass]::view-transition-old(pane-page) { mix-blend-mode: normal; animation: pane-pass-out .3s cubic-bezier(.5, 0, .85, .5) both; }
+html[data-pane-pass]::view-transition-new(pane-page) { mix-blend-mode: normal; animation: pane-pass-in .68s cubic-bezier(.18, .82, .2, 1) .2s both; }
+html[data-pane-pass="wait"]::view-transition-old(pane-page) { animation: pane-pass-hold 9s linear both; } /* until the next page is ready */
+html[data-pane-pass="wait"]::view-transition-new(pane-page) { animation: none; opacity: 0; }
+@keyframes pane-pass-out { to { opacity: 0; transform: translate3d(calc(var(--pass) * -1), 0, 0) scale(.985); } }
+@keyframes pane-pass-in { from { opacity: 0; transform: translate3d(var(--pass), 0, 0); } 60% { opacity: 1; } }
+@keyframes pane-pass-hold { to { visibility: visible; } }

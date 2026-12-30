@@ -2,6 +2,7 @@
 // Four jobs: pick the backdrop art, put the last played game on Home, dock friends on the right, and minimise either column.
 // It reads what Steam already has in memory, and loads artwork from Steam. It sends nothing anywhere.
 (() => {
+  if (window.localStorage?.getItem('pane-mend') && import.meta.url.startsWith('http')) { const { url } = import.meta; import(new URL('mended.js', url).href).then((mended) => mended.run(url)); return; } // js/mend.js
   window.__pane?.stop();
 
   const steam = window.opener ?? window; // Steam keeps its data in the window that opened this one
@@ -208,13 +209,18 @@
   const fromSteam = (text) => attempt(() => { const url = new URL(text); return url.protocol === 'https:' && /(^|\.)steamstatic\.com$/.test(url.hostname); }, false);
   let browser = null, pageArt = null, logoWatch = null;
 
-  function sendLogo(id) { // games in your library have their logo here, even when the store keeps it hidden
-    const app = attempt(() => steam.appStore.GetAppOverviewByAppID(id));
-    if (!app) return;
+  // Steam knows every game's logo, also for games you don't have and ones the store doesn't mention. It may need a moment to look it up
+  const LOGOS = 'https://shared.fastly.steamstatic.com/store_item_assets/steam/apps/';
+  function sendLogo(id) {
     attempt(() => logoWatch?.unregister());
-    logoWatch = attempt(() => steam.appDetailsStore.RegisterForAppData(id, () => {
-      const url = attempt(() => steam.appDetailsStore.GetLogoImages(app).rgLogoImages.find(fromSteam));
-      if (url) attempt(() => browser.PostMessage('Pane.Logo', JSON.stringify({ appid: id, url })));
+    let said = null;
+    logoWatch = attempt(() => steam.SteamClient.Apps.RegisterForAppDetails(id, (details) => {
+      if (!details?.libraryAssets) return; // not looked up yet
+      const own = attempt(() => steam.appDetailsStore.GetLogoImages(steam.appStore.GetAppOverviewByAppID(id)).rgLogoImages.find(fromSteam), ''), file = String(details.libraryAssets.strLogoImage ?? '');
+      const url = own || (/^[\w/-]+\.png$/.test(file) ? `${LOGOS}${id}/${file}` : '');
+      if (url === said) return;
+      said = url;
+      attempt(() => browser.PostMessage('Pane.Logo', JSON.stringify({ appid: id, url })));
     }));
   }
 
@@ -234,15 +240,29 @@
   function hearPage(name, data) {
     if (name !== 'Pane.Page') return;
     const message = attempt(() => JSON.parse(data));
+    if (Array.isArray(message?.size)) attempt(() => steam.__paneEffects.greet(Number(message.air) || 0)); // the music button's effects go on over the page
     if (!message || !/^https:\/\/([\w-]+\.steampowered|steamcommunity)\.com\//.test(message.page)) return;
     if (message.launch === true) { window.dispatchEvent(new Event('pane-launch')); return; }
+    if (message.ready) return; // js/passage.js
     if (typeof message.sound === 'boolean') { attempt(() => steam.__paneMusic.duck('page', message.sound)); return; }
     if (fromSteam(message.art)) pageArt = { page: message.page, art: message.art };
     if (Number.isInteger(message.appid) && message.appid > 0) sendLogo(message.appid);
     if (Array.isArray(message.size)) { pageSize = message.size.map(Number); sendArt(); }
     safely(tick)();
   }
-  const unfollow = attempt(() => steam.MainWindowBrowserManager.m_history.listen(() => { setTimeout(safely(tick), 0); if (onDownloads(path())) setTimeout(safely(tick), 220); })); // straight away when you change page
+  // Steam makes its history a little after its window, so just after a start there's nothing to listen to yet
+  const travels = (fn) => {
+    let from = null, leave = null, timer = 0, tries = 0;
+    const look = () => {
+      const now = attempt(() => steam.MainWindowBrowserManager.m_history);
+      if (now?.listen && now !== from) { attempt(() => leave?.()); from = now; leave = now.listen(fn); }
+      timer = setTimeout(look, tries++ < 200 ? 150 : 3000);
+    };
+    look();
+    return () => { clearTimeout(timer); attempt(() => leave?.()); };
+  };
+  const setPlace = (where = path()) => { const place = /^\/(pane|millennium)\/settings/.test(where ?? '') ? 'settings' : ''; if ((root.dataset.panePlace ?? '') !== place) root.dataset.panePlace = place; return place; };
+  const unfollow = travels((to) => { setPlace((to?.location ?? to)?.pathname);  setTimeout(safely(tick), 0); if (onDownloads(path())) setTimeout(safely(tick), 220); }); // straight away when you change page
 
   function connect() {
     const now = attempt(() => steam.MainWindowBrowserManager.m_browser);
@@ -343,7 +363,146 @@
     return button;
   }
   const startsSlim = () => getComputedStyle(root).getPropertyValue('--pane-friends-start').trim() === 'slim'; // the theme's own setting
-  function minimise(which, on) {
+  // They open like a drawer on a spring: a little too far, and back. Closing, the names go first and the pictures bounce as it shuts.
+  // The page beside it moves with the drawer's edge. Steam lays the page out again at once, so what you see meanwhile are pictures of it:
+  // the page's own, uncovered or covered from its edge, and one of each cover, on its way from its old place to its new one
+  const BOUNCE = [0, .037, .131, .258, .4, .542, .675, .791, .888, .965, 1.021, 1.06, 1.083, 1.093, 1.094, 1.088, 1.078, 1.065, 1.051, 1.038, 1.026, 1.016, 1.007, 1.001, .996, .993, .992, .991, .991, .992, 1];
+  const EASED = Array.from({ length: 25 }, (_, i) => { const t = i / 24; return Number((t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2).toFixed(4)); });
+  const linear = (points) => `linear(${points.join(', ')})`;
+  const OPEN = 760, SHUT = 380, THIN = 60;
+  let drawer = null; // the one that's moving
+  const visible = (nodes) => [...nodes].filter((node) => { const box = node.getBoundingClientRect(); return box.width && box.bottom > 0 && box.top < innerHeight; }).slice(0, 44);
+  const onWeb = () => !!document.querySelector('.AG1LMhd36Ls-')?.offsetWidth;
+  const rest = (ms) => new Promise((done) => setTimeout(done, ms));
+
+  function gridCovers(page) { // the covers that change places. In a shelf that scrolls sideways they stay where they are
+    const { top, bottom, left, right } = page.getBoundingClientRect(), shelves = new Map(), seen = new Map(), found = [];
+    const inShelf = (node) => {
+      const passed = [];
+      let answer = false;
+      for (let up = node.parentElement; up && up !== page; up = up.parentElement) {
+        if (shelves.has(up)) { answer = shelves.get(up); break; }
+        passed.push(up);
+        if (up.scrollWidth > up.clientWidth + 4 && /auto|scroll/.test(getComputedStyle(up).overflowX) && up.scrollHeight <= up.clientHeight + 4) { answer = true; break; }
+      }
+      for (const one of passed) shelves.set(one, answer);
+      return answer;
+    };
+    for (const node of page.querySelectorAll('.gk1GWMw9Zas-')) {
+      const box = node.getBoundingClientRect();
+      if (!box.width || box.bottom < top || box.top > bottom || box.right < left || box.left > right || inShelf(node)) continue;
+      const picture = node.querySelector('img')?.src ?? node.textContent, times = seen.get(picture) ?? 0;
+      seen.set(picture, times + 1);
+      found.push([node, `${picture}#${times}`]);
+      if (found.length >= 90) break;
+    }
+    return found;
+  }
+
+  // change() puts everything in its new place. Afterwards go() starts the drawer, at the same moment the pictures start to move
+  async function together(change, go, time, points, ended) {
+    const page = pageBox('/library'), names = new Map();
+    if (!page || !document.startViewTransition || document.hidden || 'panePass' in root.dataset || 'paneSlide' in root.dataset) { change(); go(); return null; }
+    let marked = [], count = 0;
+    const mark = (at) => {
+      for (const node of marked) node.style.viewTransitionName = '';
+      marked = [];
+      const put = (node, name) => { node.style.viewTransitionName = name; marked.push(node); };
+      put(page, 'pane-rest');
+      if (!foot.hidden && foot.offsetWidth) put(foot, 'pane-foot');
+      for (const [node, key] of gridCovers(page)) {
+        const { top, height } = node.getBoundingClientRect(), known = names.get(key);
+        if (at === before) names.set(key, { name: `pane-cover-${count++}`, top });
+        // one that's new, or ends up in another row, fades in with the page rather than flying over the others. Steam may
+        // also make it again meanwhile, and Chrome would give up on everything
+        else if (!known || Math.abs(known.top - top) > height * .5) continue;
+        put(node, names.get(key).name);
+      }
+      at.box = page.getBoundingClientRect();
+    };
+    const before = {}, after = {}, runs = [];
+    root.dataset.paneDrawer = '';
+    root.style.setProperty('--drawer-time', `${time}ms`);
+    root.style.setProperty('--drawer-ease', linear(points));
+    mark(before);
+    let changed = false;
+    const pass = document.startViewTransition(async () => {
+      changed = true;
+      change();
+      for (let i = 0, last = ''; i < 8; i++) { // until Steam has put the covers in their new places
+        await rest(12);
+        const now = gridCovers(page).map(([node]) => { const box = node.getBoundingClientRect(); return `${Math.round(box.left)},${Math.round(box.top)}`; }).join(' ');
+        if (i > 1 && now === last) break;
+        last = now;
+      }
+      mark(after);
+    });
+    const done = () => { for (const node of marked) node.style.viewTransitionName = ''; for (const one of runs) one.cancel(); if (current === pass) { delete root.dataset.paneDrawer; root.style.removeProperty('--drawer-time'); root.style.removeProperty('--drawer-ease'); } ended?.(); };
+    current = pass;
+    pass.finished.catch(() => {}).then(done);
+    try {
+      await pass.ready;
+      const clip = ({ box }) => `inset(${Math.max(0, box.top)}px ${Math.max(0, innerWidth - box.right)}px ${Math.max(0, innerHeight - box.bottom)}px ${Math.max(0, box.left)}px)`;
+      runs.push(root.animate([{ clipPath: clip(before) }, { clipPath: clip(after) }], { duration: time, easing: linear(points), fill: 'both', pseudoElement: '::view-transition' }));
+    } catch { if (!changed) change(); }
+    go();
+    return pass;
+  }
+  let current = null;
+
+  async function minimise(which, on) {
+    drawer?.();
+    const games = which === 'games', panel = games ? document.querySelector('.uht8-6ZJUF0-') : dock, now = !!root.dataset[games ? 'paneGames' : 'paneFriends'];
+    if (still() || now === on || !panel?.offsetWidth || !panel.animate) { foldColumn(which, on); return; }
+    const runs = [], run = (node, frames, options) => { if (!node) return null; const one = node.animate(frames, options); runs.push(one); return one; };
+    const ROUND = `round ${getComputedStyle(panel).borderTopLeftRadius}`, web = onWeb(), page = () => attempt(() => window.__panePassage.glide);
+    const side = () => parseFloat(getComputedStyle(document.querySelector('.XE0-5ReyAJc-')).marginRight) || 0;
+    let stopped = false, pending = on, pass = null;
+    const loose = () => { panel.style.marginRight = ''; if (!games) root.style.removeProperty('--pane-side'); };
+    const finish = () => { if (stopped) return; stopped = true; for (const one of runs) one.cancel(); if (pending) { pending = false; loose(); foldColumn(which, true); } if (drawer === stop) drawer = null; };
+    const stop = () => { finish(); attempt(() => pass?.skipTransition()); attempt(() => page()?.(0)); };
+    drawer = stop;
+    if (games) panel.style.transformOrigin = '0 50%';
+
+    if (on) {
+      const wide = panel.offsetWidth, gap = wide - THIN, easing = linear(EASED);
+      const go = async () => {
+        if (stopped) return;
+        if (games) run(panel, [{ clipPath: `inset(0 0 0 0 ${ROUND})` }, { clipPath: `inset(0 ${gap}px 0 0 ${ROUND})` }], { duration: SHUT, easing, fill: 'forwards' });
+        else {
+          for (const name of visible(panel.querySelectorAll('.pane-who, h2, .pane-head > span'))) run(name, [{ opacity: 1 }, { opacity: 0 }], { duration: SHUT * .55, fill: 'forwards' });
+          run(panel, [{ width: `${wide}px` }, { width: `${THIN}px` }], { duration: SHUT, easing, fill: 'forwards' });
+        }
+        await rest(SHUT);
+        if (stopped) return;
+        pending = false;
+        foldColumn(which, true);
+        loose();
+        for (const one of runs.splice(0)) one.cancel();
+        const last = games ? run(panel, [{ transform: 'none' }, { transform: 'scaleX(.9)', offset: .22 }, { transform: 'scaleX(1.06)', offset: .52 }, { transform: 'scaleX(.985)', offset: .78 }, { transform: 'none' }], { duration: 520, easing: 'ease-in-out' })
+          : run(panel, [{ width: `${THIN}px` }, { width: `${THIN - 8}px`, offset: .22 }, { width: `${THIN + 5}px`, offset: .52 }, { width: `${THIN - 1}px`, offset: .78 }, { width: `${THIN}px` }], { duration: 520, easing: 'ease-in-out' });
+        visible(panel.querySelectorAll(games ? '.-RwMs73Mz64- .GGW11AtKLLk-' : '.pane-face')).forEach((face, i) => run(face, [{ scale: .72 }, { scale: 1.14, offset: .45 }, { scale: .97, offset: .75 }, { scale: 1 }], { duration: 460, delay: Math.min(260, i * 13), easing: 'ease-out', fill: 'backwards' }));
+        last.finished.catch(() => {}).then(finish);
+      };
+      // the page takes the room it's about to have, while the drawer still looks open
+      const make = () => { if (games) panel.style.marginRight = `${-gap}px`; else root.style.setProperty('--pane-side', `${side() - gap}px`); window.dispatchEvent(new Event('resize')); };
+      if (web) { if (!games) page()?.(gap, SHUT, EASED); make(); go(); } else pass = await together(make, go, SHUT, EASED);
+      return;
+    }
+    let wide = 0;
+    const go = () => {
+      if (stopped) return;
+      const gap = wide - THIN, timing = { duration: OPEN, easing: 'linear' };
+      const main = games
+        ? run(panel, BOUNCE.map((s) => ({ clipPath: `inset(0 ${Math.max(0, gap * (1 - s)).toFixed(1)}px 0 0 ${ROUND})`, transform: `scaleX(${Math.max(1, 1 + gap * (s - 1) / wide).toFixed(4)})` })), timing)
+        : run(panel, [{ width: `${THIN}px` }, { width: `${wide}px` }], { duration: OPEN, easing: linear(BOUNCE) });
+      visible(panel.querySelectorAll(games ? '.-RwMs73Mz64-' : '.pane-who, h2, .pane-head > span')).forEach((name, i) => run(name, [{ opacity: 0, translate: `${games ? -22 : 22}px 0` }, { opacity: 1, translate: '0 0' }], { duration: 430, delay: 90 + Math.min(300, i * 15), easing: 'cubic-bezier(.2, 1.5, .4, 1)', fill: 'backwards' }));
+      main.finished.catch(() => {}).then(finish);
+    };
+    const make = () => { foldColumn(which, false); wide = panel.offsetWidth; };
+    if (web) { page()?.hold(); make(); if (!games) page()?.(-(wide - THIN), OPEN, BOUNCE); go(); } else pass = await together(make, go, OPEN, BOUNCE);
+  }
+  function foldColumn(which, on) {
     slim[which] = on;
     slim.setting = startsSlim();
     attempt(() => store().setItem('pane-columns', JSON.stringify(slim)));
@@ -815,7 +974,7 @@
     pass.finished.catch(() => {}).then(() => { sliding = false; delete root.dataset.paneSlide; for (const one of [box, named]) one.style.viewTransitionName = ''; });
   }
   document.addEventListener('click', slide, true);
-  const unlisten = attempt(() => steam.MainWindowBrowserManager.m_history.listen((location) => moved(location?.location ?? location)));
+  const unlisten = travels((location) => moved(location?.location ?? location));
 
   // ---------- Settings, beside Store and Library ----------
 
@@ -865,8 +1024,7 @@
     drawColumns();
     drawTabs();
     const where = path();
-    const place = /^\/(pane|millennium)\/settings/.test(where) ? 'settings' : '';
-    if ((root.dataset.panePlace ?? '') !== place) root.dataset.panePlace = place;
+    const place = setPlace(where);
     const onHome = !place && !!document.querySelector('.td8i5i5b0Hw-') && !/^\/(browser|downloads|console)/.test(where);
     const id = Number(where.match(/^\/library\/app\/(\d+)/)?.[1]);
     const view = onHome ? 'home' : id ? 'game' : !place && onDownloads(where) ? 'downloads' : 'other';

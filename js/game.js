@@ -2,6 +2,7 @@
 // Three jobs: hide the parts you switched off in the theme's settings, add the Nexus Mods and PCGamingWiki buttons,
 // and show how much space the game takes on your disk. It sends nothing anywhere: a button only opens its page when you press it.
 (() => {
+  if (window.localStorage?.getItem('pane-mend') && import.meta.url.startsWith('http')) { const { url } = import.meta; import(new URL('mended.js', url).href).then((mended) => mended.run(url)); return; } // js/mend.js
   window.__paneGame?.stop();
   const steam = window.opener ?? window; // Steam keeps its data in the window that opened this one
   const root = document.documentElement;

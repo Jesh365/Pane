@@ -1,6 +1,7 @@
 // Pane — names, when a column is folded away. Point at a game or a friend and a small drawer slides out from the column's edge.
 // It follows you from one to the next, and slides back in when you leave.
 (() => {
+  if (window.localStorage?.getItem('pane-mend') && import.meta.url.startsWith('http')) { const { url } = import.meta; import(new URL('mended.js', url).href).then((mended) => mended.run(url)); return; } // js/mend.js
   window.__paneDrawer?.stop();
   const steam = window.opener ?? window, root = document.documentElement;
   const attempt = (fn, fallback = null) => { try { return fn() ?? fallback; } catch { return fallback; } };

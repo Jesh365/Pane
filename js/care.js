@@ -1,8 +1,8 @@
 // Pane — looks after the theme itself. Runs in Steam's hidden page, once.
 //   Evening: the colours get a little warmer and dimmer at night.
 //   Performance: on a slower PC the blur and the moving artwork step back.
-//   Steam updates: if Steam has renamed the parts a style sheet is about, that sheet steps aside, so you get Steam's own look
-//   there and never half of ours.
+//   Steam updates: if Steam has renamed its parts, js/mend.js finds them again. If it can't, that style sheet steps aside, so you
+//   get Steam's own look there and never half of ours.
 (() => {
   window.__paneCare?.stop();
   const attempt = (fn, fallback = null) => { try { return fn() ?? fallback; } catch { return fallback; } };
@@ -71,14 +71,20 @@
   let looking = 0;
   function check(steamCss) { // js/everywhere.js has read Steam's own sheets. More of them can still be on their way
     clearTimeout(looking);
-    looking = setTimeout(() => attempt(() => compare(steamCss)), 8000);
+    const all = window.__paneParts?.main, has = all && new Set(steamCss.match(/\.-?[_a-zA-Z][\w-]*/g)); // everything renamed? Then there's nothing to wait for
+    looking = setTimeout(() => compare(steamCss).catch(() => {}), steamCss.length > 900000 && all?.filter((name) => !has.has(`.${name}`)).length > all?.length * .8 ? 1500 : 8000);
   }
-  function compare(steamCss) {
+  async function compare(steamCss) {
     const parts = window.__paneParts;
     if (!parts || steamCss.length < 900000) return;
-    const has = new Set(steamCss.match(/\.-?[_a-zA-Z][\w-]*/g)), before = gone.size;
+    const has = new Set(steamCss.match(/\.-?[_a-zA-Z][\w-]*/g)), before = gone.size, mend = window.__paneMend, is = (name) => has.has(`.${name}`) || has.has(`.${mend?.name(name)}`);
+    const lostNow = Object.values(parts).flat().filter((name) => !is(name));
+    const badly = parts.main.filter((name) => !is(name)).length > parts.main.length * .35;
+    if ((lostNow.length || Object.keys(mend?.names ?? {}).length) && await mend?.repair(steamCss, lostNow)) {
+      if (badly && mend.again()) return; // Steam's window opens again, with everything in its place
+    }
     for (const [sheet, names] of Object.entries(parts)) {
-      const lost = names.filter((name) => !has.has(`.${name}`)).length / names.length;
+      const lost = names.filter((name) => !is(name)).length / names.length;
       if (lost > .35) gone.add(sheet); else gone.delete(sheet); // a part of Steam you haven't opened yet comes back when you do
     }
     if (gone.size || before) stepAside();

@@ -1,5 +1,6 @@
 // Pane — the first time you use the theme: four quick choices, each one shown behind the card as you make it.
 (() => {
+  if (window.localStorage?.getItem('pane-mend') && import.meta.url.startsWith('http')) { const { url } = import.meta; import(new URL('mended.js', url).href).then((mended) => mended.run(url)); return; } // js/mend.js
   window.__paneSetup?.stop();
   const steam = window.opener ?? window, KEY = 'pane-setup';
   const attempt = (fn, fallback = null) => { try { return fn() ?? fallback; } catch { return fallback; } };

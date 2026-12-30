@@ -9,7 +9,7 @@
   const own = (name) => getComputedStyle(root).getPropertyValue(name).trim();
   const show = () => root.classList.add('pane-on');
   const inCommunity = location.hostname === 'steamcommunity.com';
-  if (!glass || own(inCommunity ? '--pane-community' : '--pane-shop') === 'off') { show(); return; } // "Steam's own" is chosen in the theme's settings
+  if (!glass || own(inCommunity ? '--pane-community' : '--pane-shop') === 'off') { show(); try { window.SteamClient.BrowserView.PostMessageToParent('Pane.Page', JSON.stringify({ page: location.origin + location.pathname, ready: true })); } catch { /* not inside Steam */ } return; } // "Steam's own" is chosen in the theme's settings
   const framed = window !== top;
 
   // ---------- Style sheets ----------
@@ -248,10 +248,63 @@
     sheet.classList.add('out');
   }
 
+  // ---------- Coming and going (js/passage.js) ----------
+  // From another part of Steam, the page waits out of sight until it's dressed and its first pictures are in, then comes in whole
+
+  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+  let away = 0, entering = false, dressed = 0;
+  const missing = () => (/^\/app\/\d+/.test(location.pathname) && !own('--pane-art') && root.classList.contains('pane-app')) || [...document.images].some((image) => { if (image.complete || !image.src || image.offsetWidth < 120) return false; const box = image.getBoundingClientRect(); return box.top < innerHeight * .8 && box.bottom > 0 && box.left < innerWidth && box.right > 0; });
+  const frames = (n) => new Promise((done) => { const next = () => (n-- > 0 ? requestAnimationFrame(next) : done()); next(); setTimeout(done, 200); });
+  async function enter(dir = 1) {
+    if (entering || !root.classList.contains('pane-wait')) return;
+    entering = true;
+    while (performance.now() - dressed < 320 && missing()) await wait(16); // the last pictures, while the other page is leaving
+    await frames(3); // it's painted by then, so nothing has to be drawn while it moves
+    const body = document.body, still = calm() || !body, run = [];
+    if (!still) {
+      run.push(body.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }));
+      if (scrollY < 4) run.push(body.animate([{ translate: `${dir < 0 ? -14 : 14}vw 0` }, { translate: '0 0' }], { duration: 680, easing: 'cubic-bezier(.18, .82, .2, 1)' }));
+    }
+    root.classList.add('pane-came'); root.classList.remove('pane-wait');
+  }
+  const calm = () => own('--pane-slide') === 'off' || matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let leaving = [], alone = 0;
+  function back() { clearTimeout(away); for (const one of leaving) one.cancel(); leaving = []; }
+  function move(message) {
+    if (message.do === 'enter') { enter(message.dir); return; }
+    if (message.do === 'stay') { back(); return; }
+    if (message.do === 'soon') { clearTimeout(alone); return; }
+    if (message.do !== 'leave' || calm() || !document.body) return;
+    back();
+    const { body } = document;
+    leaving = [body.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, easing: 'ease-in', fill: 'forwards' })];
+    if (scrollY < 4) leaving.push(body.animate([{ translate: '0 0' }, { translate: `${message.dir < 0 ? 14 : -14}vw 0` }], { duration: 300, easing: 'cubic-bezier(.5, 0, .85, .5)', fill: 'forwards' }));
+    away = setTimeout(back, 6000); // it never went
+  }
+  function arriving() { // not for a link in the page before: js/open.js looks after those
+    const { from, navigationType } = window.navigation?.activation ?? {};
+    let same = false;
+    try { same = !!from && new URL(from.url).origin === location.origin; } catch { /* another site's */ }
+    if (!view()?.PostMessageToParent) return;
+    const hidden = !calm() && !(same && navigationType !== 'traverse') && document.readyState !== 'complete';
+    if (hidden) root.classList.add('pane-wait'); // the others only say when they're ready: Steam sometimes loads the same page twice
+    const over = () => enter();
+    setTimeout(over, 5000); // whatever happens
+    (async () => {
+      const began = performance.now();
+      while (performance.now() - began < 2200 && !(root.classList.contains('pane-on') && document.readyState !== 'loading')) await wait(16);
+      dressed = performance.now();
+      view().PostMessageToParent('Pane.Page', JSON.stringify({ page: location.origin + location.pathname, ready: true }));
+      alone = setTimeout(over, 260); // a window of its own, where nobody answers
+    })().catch(over);
+  }
+
   function askForArt() {
     paint(remember.get()); // what it was last time, until the window answers
     const hear = (name, data) => {
       if (name === 'Pane.Drawer') { try { drawer(JSON.parse(data)); } catch { /* not ours */ } return; }
+      if (name === 'Pane.Air') { try { window.__paneEffects?.mirror(JSON.parse(data)); } catch { /* not ours */ } return; }
+      if (name === 'Pane.Move') { try { move(JSON.parse(data)); } catch { /* not ours */ } return; }
       if (name !== 'Pane.Art') return;
       try { const art = JSON.parse(data); remember.set(art); paint(art); } catch { /* not ours */ }
     };
@@ -263,11 +316,11 @@
           const all = (window.g_BrowserViewMessageListeners = new Set([hear]));
           view().RegisterForMessageFromParent((...message) => { for (const one of all) { try { one(...message); } catch (error) { console.error(error); } } });
         }
-        const hello = () => view().PostMessageToParent?.('Pane.Page', JSON.stringify({ page: location.origin + location.pathname, size: [innerWidth, innerHeight].map((n) => Math.round(n * devicePixelRatio)) }));
+        const hello = () => view().PostMessageToParent?.('Pane.Page', JSON.stringify({ page: location.origin + location.pathname, size: [innerWidth, innerHeight].map((n) => Math.round(n * devicePixelRatio)), air: window.__paneEffects?.began ?? 0 }));
         hello();
         // the window may not be listening yet, and a page you go back to still has the colours it had
         for (const wait of [350, 1200, 3500]) setTimeout(hello, wait);
-        addEventListener('pageshow', (event) => { if (event.persisted) hello(); });
+        addEventListener('pageshow', (event) => { if (event.persisted) { back(); enter(); hello(); } });
         let waiting = 0;
         addEventListener('resize', () => { centre(); clearTimeout(waiting); waiting = setTimeout(hello, 120); });
       }
@@ -295,7 +348,7 @@
   root.classList.add('pane-glass');
   root.classList.toggle('pane-framed', framed);
   if (!framed) {
-    askForArt(); addCurves();
+    askForArt(); try { arriving(); } catch (error) { root.classList.remove('pane-wait'); console.warn('[Pane]', error); } addCurves();
     const settle = () => { try { folding(); shimmer(); } catch (error) { console.warn('[Pane]', error); } };
     document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', settle, { once: true }) : settle();
     const tell = (on) => { try { view()?.PostMessageToParent?.('Pane.Page', JSON.stringify({ page: location.origin + location.pathname, sound: on })); } catch { /* not inside Steam */ } };

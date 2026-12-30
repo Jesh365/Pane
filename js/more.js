@@ -4,6 +4,7 @@
 //   What should I play: your covers spin past and stop at one.
 //   Collections are stacks of covers that fan out.
 (() => {
+  if (window.localStorage?.getItem('pane-mend') && import.meta.url.startsWith('http')) { const { url } = import.meta; import(new URL('mended.js', url).href).then((mended) => mended.run(url)); return; } // js/mend.js
   window.__paneMore?.stop();
   const steam = window.opener ?? window, root = document.documentElement;
   const attempt = (fn, fallback = null) => { try { return fn() ?? fallback; } catch { return fallback; } };
@@ -251,7 +252,18 @@
   document.addEventListener('keydown', keys, true);
   document.addEventListener('mouseleave', leaveSoon);
   window.addEventListener('blur', leaveSoon);
-  const unlisten = attempt(() => steam.MainWindowBrowserManager.m_history.listen((location) => { attempt(() => land(location?.location ?? location)); put(); setTimeout(() => attempt(look), 120); setTimeout(() => attempt(look), 600); }));
+  // Steam makes its history a little after its window, so just after a start there's nothing to listen to yet
+  const travels = (fn) => {
+    let from = null, leave = null, timer = 0, tries = 0;
+    const look = () => {
+      const now = attempt(() => steam.MainWindowBrowserManager.m_history);
+      if (now?.listen && now !== from) { attempt(() => leave?.()); from = now; leave = now.listen(fn); }
+      timer = setTimeout(look, tries++ < 200 ? 150 : 3000);
+    };
+    look();
+    return () => { clearTimeout(timer); attempt(() => leave?.()); };
+  };
+  const unlisten = travels((location) => { attempt(() => land(location?.location ?? location)); put(); setTimeout(() => attempt(look), 120); setTimeout(() => attempt(look), 600); });
   const timerLook = setInterval(() => attempt(look), 1200);
   attempt(look);
 

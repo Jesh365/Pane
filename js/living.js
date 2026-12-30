@@ -2,6 +2,7 @@
 // its lights glow, and embers, dust, snow or rain float past in its own colours. It's all drawn by the graphics card from the
 // picture Steam already has. It rests when Steam isn't in front, when you scroll past the artwork, and while a game runs.
 (() => {
+  if (window.localStorage?.getItem('pane-mend') && import.meta.url.startsWith('http')) { const { url } = import.meta; import(new URL('mended.js', url).href).then((mended) => mended.run(url)); return; } // js/mend.js
   window.__paneLiving?.stop();
   const steam = window.opener ?? window, root = document.documentElement;
   const attempt = (fn, fallback = null) => { try { return fn() ?? fallback; } catch { return fallback; } };

@@ -27,9 +27,9 @@ html.pane-app .page_content { width: auto; max-width: 1200px; box-sizing: border
 /* these rows keep room at the sides for their arrows */
 html.pane-app .related_items_ctn .page_content { margin-left: 65px; margin-right: 65px; }
 @media (min-width: 1252px) { html.pane-app .related_items_ctn .page_content { width: 1122px; margin-left: auto; margin-right: auto; } }
-html.pane-app .pane-hero { order: -4; height: clamp(250px, 23vw, 620px); display: flex; align-items: flex-end; padding: 0 14px 26px; }
-html.pane-app .pane-logo { display: block; max-width: min(400px, 45%); max-height: 78%; object-fit: contain; object-position: left bottom; }
-html.pane-app .pane-title { max-width: 60%; font-size: clamp(30px, 3.4vw, 52px); font-weight: 700; line-height: 1.08; letter-spacing: -.01em; color: #fff; text-wrap: balance; }
+html.pane-app .pane-hero { order: -4; height: clamp(250px, 23vw, 620px); display: flex; align-items: flex-end; justify-content: center; padding: 0 14px 34px; }
+html.pane-app .pane-logo { display: block; max-width: min(460px, 52%); max-height: 72%; object-fit: contain; object-position: center bottom; }
+html.pane-app .pane-title { max-width: 76%; text-align: center; font-size: clamp(30px, 3.4vw, 52px); font-weight: 700; line-height: 1.08; letter-spacing: -.01em; color: #fff; text-wrap: balance; }
 /* Steam's title row floats over the bottom right of the artwork; the name itself stays for screen readers */
 html.pane-app .page_title_area { order: -3; position: relative; height: 0; min-height: 0; padding: 0; z-index: 2; }
 html.pane-app .page_title_area :is(.breadcrumbs, .apphub_AppIcon) { display: none !important; }

@@ -20,6 +20,8 @@
   async function prepare(id) { // the artwork is on its way before you click, and js/web.js finds its address here
     if (!id || asked.has(id)) return;
     asked.add(id);
+    Object.assign(new Image(), { crossOrigin: 'anonymous' }).src = `${STORE}steam/apps/${id}/logo.png?look`; // the same address js/web.js uses
+    attempt(() => window.SteamClient.BrowserView.PostMessageToParent('Pane.Page', JSON.stringify({ page: location.origin + location.pathname, appid: id }))); // Steam's window looks up its logo, and js/web.js fetches it
     const query = { ids: [{ appid: id }], context: { language: 'english', country_code: 'US' }, data_request: { include_assets: true } };
     const answer = await fetch(`https://api.steampowered.com/IStoreBrowseService/GetItems/v1/?input_json=${encodeURIComponent(JSON.stringify(query))}`, { credentials: 'omit' }).then((r) => r.json()).catch(() => null);
     const assets = answer?.response?.store_items?.[0]?.assets;

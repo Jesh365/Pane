@@ -230,3 +230,15 @@ html.pane-light .pane-buy { background: rgba(24, 24, 31, .92) !important; }
 .pane-drawer > * { overflow: hidden; text-overflow: ellipsis; translate: -22px 0; transition: translate .14s ease; } .pane-drawer.right > * { translate: 22px 0; } .pane-drawer.out > * { translate: 0 0; transition: translate .32s cubic-bezier(.2, 1.2, .4, 1); }
 .pane-drawer b { font-size: 14px; line-height: 18px; font-weight: 500; } .pane-drawer small { font-size: 12px; line-height: 16px; color: #d3d4dd; } .pane-drawer small[hidden] { display: none; }
 @media (prefers-reduced-motion: reduce) { .pane-drawer, .pane-drawer > * { transition: none !important; } }
+
+/* ---------- Waiting to come in (js/passage.js) ---------- */
+html.pane-wait > body { opacity: .002 !important; animation: none !important; will-change: opacity, translate; } /* not quite nothing, so it's already painted when it comes in */
+html.pane-came > body { animation: none !important; }
+
+/* ---------- The music button's effects, where they reach over the page (js/effects.js) ---------- */
+.pane-music-air { position: fixed; z-index: 2147481000; pointer-events: none; opacity: 0; transition: opacity .25s ease; }
+.pane-music-air.on { opacity: 1; }
+.pane-music-air.across { z-index: 401; -webkit-mask-image: linear-gradient(#000 48%, transparent); mask-image: linear-gradient(#000 48%, transparent); }
+
+/* a game's name, when it has no logo (js/web.js) */
+.pane-title { transition: opacity .3s ease; } .pane-title.pane-wait-logo { opacity: 0; }

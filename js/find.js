@@ -1,6 +1,7 @@
 // Pane — finding people: by friend code, profile link or custom name, or by the name they use. js/pane.js draws it.
 // Codes and links are looked up straight away. A name is only sent to Steam when you ask for it.
 (() => {
+  if (window.localStorage?.getItem('pane-mend') && import.meta.url.startsWith('http')) { const { url } = import.meta; import(new URL('mended.js', url).href).then((mended) => mended.run(url)); return; } // js/mend.js
   window.__paneFind?.stop();
   const steam = window.opener ?? window;
   const attempt = (fn, fallback = null) => { try { return fn() ?? fallback; } catch { return fallback; } };

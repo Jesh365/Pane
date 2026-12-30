@@ -2,7 +2,7 @@
   "name": "Pane",
   "description": "Frosted glass for Steam, coloured by the game you're playing. Its artwork is the backdrop, friends stay docked on the right, and everything else gets out of the way.",
   "author": "Jesh365",
-  "version": "2.10.0",
+  "version": "2.13.0",
   "github": {
     "owner": "Jesh365",
     "repo_name": "Pane"
@@ -36,6 +36,7 @@
       "TargetCss": "css/more.css",
       "TargetJs": [
         "js/more.js",
+        "js/passage.js",
         "js/launch.js",
         "js/drawer.js",
         "js/setup.js"
@@ -50,6 +51,7 @@
       "TargetCss": "css/pages.css",
       "TargetJs": [
         "js/open.js",
+        "js/effects.js",
         "js/glass.js",
         "js/pages.js",
         "js/search.js"
@@ -454,7 +456,7 @@
     "Slide between pages": {
       "tab": "Motion",
       "section": "Moving around",
-      "description": "The back and forward arrows slide the page over.",
+      "description": "The library, store, community and your profile slide over to each other, and wait until they're ready instead of loading in front of you.",
       "default": "yes",
       "values": {
         "yes": {},

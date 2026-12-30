@@ -1,7 +1,8 @@
 // Pane — a little of what you're hearing comes out of the music button (js/tabs.js): rain, warm light, headlights or stars.
 // One small canvas under the button. It only draws while music plays and Steam's window is showing.
 (() => {
-  const TAU = Math.PI * 2, rand = (a, b) => a + Math.random() * (b - a), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  let dice = Math.random; // each effect has dice of its own, so two windows can throw the same (see below)
+  const TAU = Math.PI * 2, rand = (a, b) => a + dice() * (b - a), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 
   // each gets the canvas, the button's box in it (b), and is asked to draw every frame: t and dt in seconds, loud from 0 to 1
   const SCENES = {
@@ -11,7 +12,7 @@
       let next = 0;
       return (t, dt, loud) => {
         if (t > next) { next = t + rand(.12, .42) / (.6 + loud); if (drops.length < 11) drops.push({ x: rand(b.x + 7, b.x + b.w - 7), y: b.y + b.h - 1, r: rand(1.3, 2.6), size: 0, wait: rand(.45, 1.3), v: 0, end: rand(48, 118) }); }
-        if (lines.length < 9 && Math.random() < dt * 7) lines.push({ x: rand(b.x + 2, b.x + b.w - 2), y: b.y + b.h + rand(0, 6), v: rand(190, 280), len: rand(6, 13), end: rand(60, 120) });
+        if (lines.length < 9 && dice() < dt * 7) lines.push({ x: rand(b.x + 2, b.x + b.w - 2), y: b.y + b.h + rand(0, 6), v: rand(190, 280), len: rand(6, 13), end: rand(60, 120) });
         g.lineCap = 'round';
         for (let i = lines.length - 1; i >= 0; i--) {
           const l = lines[i];
@@ -57,7 +58,7 @@
         const glow = g.createRadialGradient(cx, cy + 6, 4, cx, cy + 6, 74);
         glow.addColorStop(0, `rgba(255, 190, 110, ${.34 * flicker})`); glow.addColorStop(.45, `rgba(255, 150, 80, ${.12 * flicker})`); glow.addColorStop(1, 'rgba(255, 130, 60, 0)');
         g.fillStyle = glow; g.fillRect(cx - 80, cy - 74, 160, 160);
-        if (sparks.length < 24 && Math.random() < dt * (7 + loud * 9)) sparks.push({ x: rand(b.x + 4, b.x + b.w - 4), y: b.y + b.h - 2, vx: rand(-9, 9), vy: rand(9, 26), r: rand(.6, 1.6), life: 1, slow: rand(.28, .5), s: rand(0, 9) });
+        if (sparks.length < 24 && dice() < dt * (7 + loud * 9)) sparks.push({ x: rand(b.x + 4, b.x + b.w - 4), y: b.y + b.h - 2, vx: rand(-9, 9), vy: rand(9, 26), r: rand(.6, 1.6), life: 1, slow: rand(.28, .5), s: rand(0, 9) });
         for (let i = sparks.length - 1; i >= 0; i--) {
           const p = sparks[i];
           p.life -= dt * p.slow; p.x += (p.vx + Math.sin(t * 2.2 + p.s) * 9) * dt; p.y += p.vy * dt;
@@ -66,7 +67,7 @@
           g.fillStyle = `rgba(255, 176, 96, ${a * .22})`; g.beginPath(); g.arc(p.x, p.y, p.r * 3.2, 0, TAU); g.fill();
           g.fillStyle = `rgba(255, 226, 178, ${a * .95})`; g.beginPath(); g.arc(p.x, p.y, p.r, 0, TAU); g.fill();
         }
-        if (t > nextNote) { nextNote = t + rand(1.7, 3.5); notes.push({ x: rand(b.x + 6, b.x + b.w - 10), y: b.y + b.h + 4, life: 1, s: rand(0, 9), two: Math.random() < .35, side: Math.random() < .5 ? -1 : 1 }); }
+        if (t > nextNote) { nextNote = t + rand(1.7, 3.5); notes.push({ x: rand(b.x + 6, b.x + b.w - 10), y: b.y + b.h + 4, life: 1, s: rand(0, 9), two: dice() < .35, side: dice() < .5 ? -1 : 1 }); }
         for (let i = notes.length - 1; i >= 0; i--) {
           const n = notes[i];
           n.life -= dt * .34; n.y += 21 * dt; n.x += (n.side * 7 + Math.sin(t * 2 + n.s) * 10) * dt;
@@ -94,7 +95,7 @@
           g.lineWidth = 1.4; g.strokeStyle = `hsla(${258 + r.age * 70}, 95%, 74%, ${a})`;
           g.beginPath(); g.roundRect(b.x - grow, b.y - grow, b.w + grow * 2, b.h + grow * 2, b.h / 2 + grow); g.stroke();
         }
-        if (t > nextCar && cars.length < 8) { nextCar = t + rand(.22, .75) / (.65 + loud * .7); const way = Math.random() < .5 ? -1 : 1; cars.push({ way, d: 0, y: b.y + b.h + (way > 0 ? rand(5, 15) : rand(17, 30)), v: rand(75, 135), len: rand(24, 52), far: rand(80, 125) }); }
+        if (t > nextCar && cars.length < 8) { nextCar = t + rand(.22, .75) / (.65 + loud * .7); const way = dice() < .5 ? -1 : 1; cars.push({ way, d: 0, y: b.y + b.h + (way > 0 ? rand(5, 15) : rand(17, 30)), v: rand(75, 135), len: rand(24, 52), far: rand(80, 125) }); }
         for (let i = cars.length - 1; i >= 0; i--) {
           const c = cars[i];
           c.d += c.v * dt;
@@ -112,7 +113,7 @@
     // stars come out around it, three small moons go round, and one falls every so often
     'deep-space'({ g, b }) {
       const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
-      const stars = Array.from({ length: 34 }, () => { const a = rand(.04, Math.PI - .04), d = rand(24, 112); return { x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d * .92, r: rand(.4, 1.25), s: rand(0, 9), v: rand(.5, 1.5), far: d / 112, hue: Math.random() < .25 ? '196, 178, 255' : '222, 232, 255' }; });
+      const stars = Array.from({ length: 34 }, () => { const a = rand(.04, Math.PI - .04), d = rand(24, 112); return { x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d * .92, r: rand(.4, 1.25), s: rand(0, 9), v: rand(.5, 1.5), far: d / 112, hue: dice() < .25 ? '196, 178, 255' : '222, 232, 255' }; });
       const moons = [0, 1, 2].map((i) => ({ a: i * 2.1, v: .55 - i * .13, rx: b.w / 2 + 8 + i * 8, ry: b.h / 2 + 4 + i * 5, r: 1.9 - i * .3, hue: ['190, 170, 255', '150, 205, 255', '255, 206, 170'][i] }));
       let fall = null, next = 2.5;
       return (t, dt, loud) => {
@@ -128,7 +129,7 @@
           m.a += m.v * dt;
           for (let k = 9; k >= 0; k--) { const a = m.a - k * .09; g.fillStyle = `rgba(${m.hue}, ${k ? .2 * (1 - k / 10) : .95})`; g.beginPath(); g.arc(cx + Math.cos(a) * m.rx, cy + Math.sin(a) * m.ry, m.r * (k ? .8 - k * .05 : 1), 0, TAU); g.fill(); }
         }
-        if (!fall && t > next) fall = { x: rand(b.x, b.x + b.w), y: b.y + b.h, vx: rand(-95, -45) * (Math.random() < .5 ? 1 : -1), vy: rand(85, 120), life: 1 };
+        if (!fall && t > next) fall = { x: rand(b.x, b.x + b.w), y: b.y + b.h, vx: rand(-95, -45) * (dice() < .5 ? 1 : -1), vy: rand(85, 120), life: 1 };
         if (fall) {
           fall.life -= dt * 1.15; fall.x += fall.vx * dt; fall.y += fall.vy * dt;
           if (fall.life <= 0) { fall = null; next = t + rand(3, 7); } else {
@@ -172,7 +173,7 @@
           glow.addColorStop(0, `rgba(255, 170, 90, ${a * flicker})`); glow.addColorStop(1, 'rgba(255, 130, 60, 0)');
           g.save(); g.translate(x, 0); g.scale(1, h / far); g.fillStyle = glow; g.fillRect(-far, 0, far * 2, far); g.restore();
         }
-        if (sparks.length < w / 34 && Math.random() < dt * 60) sparks.push({ x: rand(0, w), y: rand(bar * .5, h), vx: rand(-14, 14), vy: rand(-20, -6), r: rand(.6, 1.7), life: 1, slow: rand(.16, .34), s: rand(0, 9) });
+        if (sparks.length < w / 34 && dice() < dt * 60) sparks.push({ x: rand(0, w), y: rand(bar * .5, h), vx: rand(-14, 14), vy: rand(-20, -6), r: rand(.6, 1.7), life: 1, slow: rand(.16, .34), s: rand(0, 9) });
         for (let i = sparks.length - 1; i >= 0; i--) {
           const p = sparks[i];
           p.life -= dt * p.slow; p.x += (p.vx + Math.sin(t * 1.6 + p.s) * 10) * dt; p.y += p.vy * dt;
@@ -192,7 +193,7 @@
         const line = g.createLinearGradient(0, 0, w, 0), hue = 250 + Math.sin(t * .2) * 50;
         line.addColorStop(0, `hsla(${hue}, 90%, 70%, 0)`); line.addColorStop(.5, `hsla(${hue + 40}, 95%, 74%, ${.12 + pulse * .4 * (.5 + loud)})`); line.addColorStop(1, `hsla(${hue}, 90%, 70%, 0)`);
         g.fillStyle = line; g.fillRect(0, bar - 1, w, 1.4);
-        if (t > next && cars.length < 22) { next = t + rand(.1, .42) / (.6 + loud * .7); const way = Math.random() < .5 ? -1 : 1; cars.push({ way, d: -60, y: bar + (way > 0 ? rand(3, 10) : rand(-12, -5)), v: rand(260, 620), len: rand(70, 210) }); }
+        if (t > next && cars.length < 22) { next = t + rand(.1, .42) / (.6 + loud * .7); const way = dice() < .5 ? -1 : 1; cars.push({ way, d: -60, y: bar + (way > 0 ? rand(3, 10) : rand(-12, -5)), v: rand(260, 620), len: rand(70, 210) }); }
         g.lineCap = 'round';
         for (let i = cars.length - 1; i >= 0; i--) {
           const c = cars[i];
@@ -208,7 +209,7 @@
     },
     'deep-space'({ g, w, h, b }) {
       const cx = b.x + b.w / 2, cy = b.y + b.h / 2;
-      const stars = Array.from({ length: Math.round(w / 13) }, () => ({ x: rand(0, w), y: rand(2, h) ** 1.02, r: rand(.4, 1.3), s: rand(0, 9), v: rand(.4, 1.4), hue: Math.random() < .25 ? '196, 178, 255' : '222, 232, 255' }));
+      const stars = Array.from({ length: Math.round(w / 13) }, () => ({ x: rand(0, w), y: rand(2, h) ** 1.02, r: rand(.4, 1.3), s: rand(0, 9), v: rand(.4, 1.4), hue: dice() < .25 ? '196, 178, 255' : '222, 232, 255' }));
       const falls = []; let next = 1.5;
       return (t, dt, loud) => {
         for (const [x, far, hue, a] of [[cx, 520, '122, 104, 224', .2], [w * .3 + Math.sin(t * .05) * 90, 700, '70, 90, 200', .13], [w * .62, 560, '140, 70, 180', .1]]) {
@@ -235,55 +236,135 @@
     },
   };
 
-  const WIDTH = 270, DOWN = 140, FRAME = 1000 / 61; // sixty a second is plenty for this, even on faster screens
+  const WIDTH = 270, DOWN = 140, TICK = 1000 / 60, LONG = 2400;
+  // One effect on one canvas. It goes in steps of a sixtieth of a second, counted from when it began, and with dice that always fall the same.
+  // So the window and a store page over it can each draw their own part of it, and the two fit together (see mirror)
+  function player(canvas, doc, { id, across, w, h, bar, b, ratio, seed, sound }) {
+    const make = (across ? BAR : SCENES)[id];
+    if (!make) return null;
+    const g = canvas.getContext('2d');
+    let state = seed >>> 0, tick = 0, loud = .4;
+    const mine = () => { state = (state + 0x6D2B79F5) >>> 0; let x = Math.imul(state ^ (state >>> 15), 1 | state); x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x; return ((x ^ (x >>> 14)) >>> 0) / 4294967296; };
+    const alike = (fn) => { const before = dice; dice = mine; try { return fn(); } finally { dice = before; } };
+    canvas.width = Math.round(w * ratio); canvas.height = Math.round(h * ratio);
+    const draw = alike(() => make({ g, w, h, bar, b }));
+    return {
+      get tick() { return tick; },
+      skip(to) { tick = to; },
+      to(goal) {
+        if (goal <= tick) return;
+        alike(() => {
+          while (tick < goal) {
+            tick++;
+            const t = tick / 60, want = sound ? clamp(sound()) : .5 + .24 * Math.sin(t * .83) + .16 * Math.sin(t * 2.31 + 1);
+            loud += (want - loud) * Math.min(1, 5 / 60);
+            g.setTransform(ratio, 0, 0, ratio, 0, 0);
+            g.clearRect(0, 0, w + 1, h + 1);
+            g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+            draw(t, 1 / 60, loud);
+          }
+        });
+      },
+    };
+  }
+
+  const browser = () => { try { return window.MainWindowBrowserManager.m_browser; } catch { return null; } };
+  const overPage = () => { try { return /^\/(browser|store)\b/.test(window.MainWindowBrowserManager.m_history.location.pathname); } catch { return false; } };
+  const tellPage = (message) => { try { browser().PostMessage('Pane.Air', JSON.stringify(message)); } catch { /* there's no page */ } };
+  let playing = null; // the one that's on
+
   // starts one under the button, and gives back how to stop it. It fades rather than vanishing
   function start(button, id, level, across = false) {
-    const doc = button.ownerDocument, view = doc.defaultView, make = (across ? BAR : SCENES)[id];
-    if (!make) return () => {};
-    const canvas = doc.createElement('canvas'), g = canvas.getContext('2d');
+    const doc = button.ownerDocument, view = doc.defaultView;
+    if (!(across ? BAR : SCENES)[id]) return () => {};
+    const canvas = doc.createElement('canvas');
     canvas.className = `pane-music-air${across ? ' across' : ''}`;
     canvas.setAttribute('aria-hidden', 'true');
-    let ratio = 0, box = null, draw = null, frame = 0, last = 0, clock = 0, loud = .4, measured = 0, leaving = 0;
-    function measure() {
-      const at = button.getBoundingClientRect(), top = across ? 0 : Math.max(0, at.top - 28), wide = across ? view.innerWidth : WIDTH;
-      if (box && box.wide === wide && Math.abs(at.left - box.left) < .5 && Math.abs(at.top - box.top) < .5 && box.ratio === view.devicePixelRatio) return;
-      ratio = view.devicePixelRatio || 1;
-      if (across) ratio = Math.min(1, ratio); // it's all soft light: no need for every pixel
-      const left = across ? 0 : at.left + at.width / 2 - WIDTH / 2, bar = 52, height = across ? bar + 46 : at.bottom - top + DOWN;
-      canvas.width = Math.round(wide * ratio); canvas.height = Math.round(height * ratio);
-      Object.assign(canvas.style, { left: `${left}px`, top: `${top}px`, width: `${wide}px`, height: `${height}px` });
-      box = { left: at.left, top: at.top, wide, ratio: view.devicePixelRatio };
-      draw = make({ g, w: wide, h: height, bar, b: { x: at.left - left, y: at.top - top, w: at.width, h: at.height } });
-      clock = 0;
+    let box = null, play = null, plan = null, frame = 0, began = 0, shared = false, measured = 0, leaving = 0, dip = 0;
+    function begin(share) { // from the start again. Shared with a page, it can't follow the sound: both have to come to the same
+      const at = button.getBoundingClientRect(), dpr = view.devicePixelRatio || 1, wide = across ? view.innerWidth : WIDTH;
+      const left = across ? 0 : at.left + at.width / 2 - WIDTH / 2, top = across ? 0 : Math.max(0, at.top - 28), bar = 52, h = across ? bar + 46 : at.bottom - top + DOWN;
+      box = { left: at.left, top: at.top, wide, ratio: dpr };
+      began = Date.now(); shared = share;
+      plan = { id, across, w: wide, h, bar, b: { x: at.left - left, y: at.top - top, w: at.width, h: at.height }, ratio: across ? Math.min(1, dpr) : dpr, seed: began % 4294967296 }; // along the bar it's all soft light: no need for every pixel
+      Object.assign(canvas.style, { left: `${left}px`, top: `${top}px`, width: `${wide}px`, height: `${h}px` });
+      play = player(canvas, doc, { ...plan, sound: share ? null : level });
+      if (share) tellPage({ ...plan, began, left, top, dpr });
+    }
+    const moved = () => { const at = button.getBoundingClientRect(); return !box || box.wide !== (across ? view.innerWidth : WIDTH) || Math.abs(at.left - box.left) > .5 || Math.abs(at.top - box.top) > .5 || box.ratio !== view.devicePixelRatio; };
+    function again() { // out, and in again with the page
+      if (dip || leaving) return;
+      canvas.classList.remove('on');
+      dip = setTimeout(() => { dip = 0; if (leaving) return; begin(overPage()); canvas.classList.add('on'); }, 260);
     }
     function step(now) {
       if (leaving > 1) return;
       frame = view.requestAnimationFrame(step);
-      if (last && now - last < FRAME - 3) return;
-      const dt = Math.min(.05, (now - (last || now)) / 1000);
-      last = now;
-      if (now - measured > 700) { measured = now; if (!button.isConnected) { stop(); return; } measure(); }
-      if (!box || doc.hidden) return;
-      clock += dt;
-      loud += (clamp(level()) - loud) * Math.min(1, dt * 5);
-      g.setTransform(ratio, 0, 0, ratio, 0, 0);
-      g.clearRect(0, 0, canvas.width, canvas.height);
-      g.globalCompositeOperation = 'source-over';
-      draw(clock, dt, loud);
+      if (now - measured > 700) { measured = now; if (!button.isConnected) { stop(); return; } if (moved()) again(); }
+      if (doc.hidden || !play) return;
+      const goal = Math.floor((Date.now() - began) / TICK);
+      if (goal - play.tick > (shared ? LONG : 6)) { if (shared) { again(); return; } play.skip(goal - 1); } // nobody was looking for a while
+      play.to(goal);
     }
     function stop() {
       if (leaving) return;
       leaving = 1;
+      clearTimeout(dip);
+      if (playing === me) playing = null;
+      tellPage({ off: true });
       canvas.classList.remove('on');
       setTimeout(() => { leaving = 2; try { view.cancelAnimationFrame(frame); } catch { /* the window has gone */ } canvas.remove(); }, 900);
     }
+    const me = {
+      greet(has) { // a page has just opened, or asks again
+        if (leaving || dip || !overPage()) return;
+        if (shared && has === began) return;
+        if (shared && Date.now() - began < 15000) { const { left, top } = canvas.style; tellPage({ ...plan, began, left: parseFloat(left), top: parseFloat(top), dpr: view.devicePixelRatio || 1 }); return; }
+        again();
+      },
+    };
+    playing = me;
     const behind = across && doc.querySelector('.sVA9AvgOey4-'); // along the bar it's behind the menus and buttons
     (behind || doc.body).append(canvas);
-    measure();
+    begin(overPage());
     measured = view.performance.now();
     frame = view.requestAnimationFrame(step);
     setTimeout(() => canvas.classList.add('on'), 30);
     return stop;
   }
-  window.__paneEffects = { start, scenes: Object.keys(SCENES) };
+
+  // ---------- In a web page (js/pages.js) ----------
+  // Steam draws those over its window, so they'd cover most of it. The page draws the same thing in the same place, and only its own part shows
+  let here = null;
+  function mirror(message) {
+    const old = here;
+    const fade = () => { if (!old) return; cancelAnimationFrame(old.frame); old.canvas.classList.remove('on'); setTimeout(() => old.canvas.remove(), 500); };
+    if (message.off) { here = null; fade(); return; }
+    if (old && old.began === message.began) return;
+    const { id, began, left, top, w, h, b, dpr } = message, numbers = [began, left, top, w, h, dpr, message.ratio, message.seed, message.bar, b?.x, b?.y, b?.w, b?.h];
+    if (!numbers.every(Number.isFinite) || w > 9000 || h > 700 || Date.now() - began > 60000) return;
+    const own = (name) => parseFloat(document.documentElement.style.getPropertyValue(name)) || 0, size = dpr / devicePixelRatio;
+    const canvas = document.createElement('canvas');
+    canvas.className = `pane-music-air${message.across ? ' across' : ''}`;
+    canvas.setAttribute('aria-hidden', 'true');
+    const play = player(canvas, document, { ...message, id: String(id), sound: null });
+    if (!play) return;
+    const place = () => Object.assign(canvas.style, { left: `${left * size - own('--pane-x')}px`, top: `${top * size - own('--pane-y')}px`, width: `${w * size}px`, height: `${h * size}px` });
+    place();
+    document.documentElement.append(canvas);
+    fade();
+    const me = here = { began, canvas, frame: 0 };
+    let looks = 0;
+    const step = () => {
+      if (here !== me) return;
+      me.frame = requestAnimationFrame(step);
+      if (looks++ % 30 === 0) place(); // the window may say where the page is a moment later
+      const goal = Math.floor((Date.now() - began) / TICK);
+      if (goal - play.tick <= LONG) play.to(goal);
+    };
+    step();
+    setTimeout(() => canvas.classList.add('on'), 30);
+  }
+
+  window.__paneEffects = { start, mirror, greet: (has) => playing?.greet(has), get began() { return here?.began ?? 0; }, scenes: Object.keys(SCENES) };
 })();

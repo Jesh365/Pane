@@ -33,24 +33,27 @@
     image.onerror = () => resolve(null);
     image.src = url;
   });
-  // some games have a plain grey picture, or an empty one, where their logo should be: then their name is better
-  const isLogo = (url) => new Promise((resolve) => {
+  // some games have a plain grey picture, or an empty one, where their logo should be: then their name is better.
+  // This gives back the picture itself, ready to go on the page, so it's only fetched once
+  const copy = (url) => `${url}${url.includes('?') ? '&' : '?'}look`; // an address of its own: one that's kept may come without leave to look at it
+  const fetched = (url, open) => new Promise((resolve) => {
     const image = new Image();
-    image.crossOrigin = 'anonymous';
-    image.onerror = () => resolve(true); // can't look at it: trust it
-    image.onload = () => {
-      try {
-        const canvas = Object.assign(document.createElement('canvas'), { width: 48, height: 48 }), brush = canvas.getContext('2d', { willReadFrequently: true });
-        brush.drawImage(image, 0, 0, 48, 48);
-        const { data } = brush.getImageData(0, 0, 48, 48);
-        const low = [255, 255, 255, 255], high = [0, 0, 0, 0];
-        for (let i = 0; i < data.length; i++) { const k = i % 4; if (data[i] < low[k]) low[k] = data[i]; if (data[i] > high[k]) high[k] = data[i]; }
-        const seen = high[3] > 30, varies = [0, 1, 2, 3].some((k) => high[k] - low[k] > 24);
-        resolve(seen && varies);
-      } catch { resolve(true); }
-    };
-    image.src = `${url}${url.includes('?') ? '&' : '?'}look`; // its own copy: the one on show may be kept without leave to read it
+    if (open) image.crossOrigin = 'anonymous';
+    image.onload = () => resolve(image); image.onerror = () => resolve(null);
+    image.src = open ? copy(url) : url;
   });
+  async function logoFrom(url) {
+    const image = await fetched(url, true);
+    if (!image) return fetched(url, false); // can't look at it: trust it, if it's there
+    try {
+      const canvas = Object.assign(document.createElement('canvas'), { width: 48, height: 48 }), brush = canvas.getContext('2d', { willReadFrequently: true });
+      brush.drawImage(image, 0, 0, 48, 48);
+      const { data } = brush.getImageData(0, 0, 48, 48);
+      const low = [255, 255, 255, 255], high = [0, 0, 0, 0];
+      for (let i = 0; i < data.length; i++) { const k = i % 4; if (data[i] < low[k]) low[k] = data[i]; if (data[i] > high[k]) high[k] = data[i]; }
+      return high[3] > 30 && [0, 1, 2, 3].some((k) => high[k] - low[k] > 24) ? image : null;
+    } catch { return image; }
+  }
   function stat(name, value) {
     if (!name || !value || !value.textContent.trim()) return null;
     const box = el('div', 'pane-stat');
@@ -92,19 +95,30 @@
     const title = el('div', 'pane-title', name);
     title.setAttribute('aria-hidden', 'true'); // Steam's own heading is still there for screen readers
     hero.append(title);
+    // The name waits until it's clear there's no logo coming, so it doesn't show for a moment and then change
+    title.classList.add('pane-wait-logo');
+    const showName = () => title.classList.remove('pane-wait-logo');
+    let done = false;
     showLogo = async (url) => {
-      if (!url || !title.isConnected || !(await isLogo(url)) || !title.isConnected) return;
-      const image = el('img', 'pane-logo');
-      image.alt = '';
-      image.src = url;
+      if (!url || done) return false;
+      const image = await logoFrom(url);
+      if (!image || done || !title.isConnected && !hero.contains(title)) return false;
+      done = true;
+      image.className = 'pane-logo'; image.alt = '';
+      await image.decode().catch(() => {});
       title.replaceWith(image);
+      image.animate?.([{ opacity: 0, scale: .97 }, { opacity: 1, scale: 1 }], { duration: 320, easing: 'cubic-bezier(.2, .8, .3, 1)' });
+      return true;
     };
-    load(`${STORE}steam/apps/${appid}/logo.png`).then((url) => showLogo(url));
+    const asked = [showLogo(`${STORE}steam/apps/${appid}/logo.png`), new Promise((answer) => { noLogo = answer; setTimeout(answer, 2600); })]; // the second is for Steam's window to answer
     tell({ appid }); // Steam's window answers with the logo, if the game is in your library
     (async () => {
       const known = (() => { try { return JSON.parse(sessionStorage.getItem(`pane-hero-${appid}`)); } catch { return null; } })(); // js/open.js looked it up while you pointed at the game
+      const catalogued = catalogue([appid]);
+      Promise.all([...asked, catalogued.then((at) => showLogo(at(appid, 'logo') ?? at(appid, 'library_logo')))]).catch(() => {}).then(showName);
+      setTimeout(showName, 4000);
       if (known?.every(fromSteam) && await load(known[0])) { useArt(known[0], known[1]); return; }
-      const picture = await catalogue([appid]);
+      const picture = await catalogued;
       const small = picture(appid, 'library_hero');
       const art = await firstThatLoads([picture(appid, 'library_hero_2x'), small, usualHero(appid), picture(appid, 'raw_page_background'), picture(appid, 'header')]);
       if (art) useArt(art, small || art);
@@ -114,7 +128,7 @@
 
   // ---------- Talking to Steam's window (js/pane.js) ----------
 
-  let showLogo = () => {};
+  let showLogo = () => {}, noLogo = () => {};
   const view = () => window.SteamClient?.BrowserView;
   function tell(message) { try { view()?.PostMessageToParent?.('Pane.Page', JSON.stringify({ page: location.origin + path, ...message })); } catch { /* not inside Steam */ } }
   function listen() {
@@ -123,7 +137,8 @@
       if (name !== 'Pane.Logo') return;
       try {
         const message = JSON.parse(data);
-        if (message.appid === appid && fromSteam(message.url)) load(message.url).then((url) => showLogo(url));
+        if (message.appid !== appid) { if (fromSteam(message.url)) logoFrom(message.url); return; } // for a game you're pointing at (js/open.js): it's here by the time you click
+        if (fromSteam(message.url)) Promise.resolve(showLogo(message.url)).then(() => noLogo()); else noLogo();
       } catch { /* not ours */ }
     };
     try {

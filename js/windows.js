@@ -2,6 +2,7 @@
 // Those windows can't see through to the main one, so each gets its own copy to blur.
 // It reads what Steam already has in memory, and loads artwork from Steam. It sends nothing anywhere.
 (() => {
+  if (window.localStorage?.getItem('pane-mend') && import.meta.url.startsWith('http')) { const { url } = import.meta; import(new URL('mended.js', url).href).then((mended) => mended.run(url)); return; } // js/mend.js
   window.__paneWindow?.stop();
 
   const steam = window.opener ?? window; // Steam keeps its data in the window that opened this one

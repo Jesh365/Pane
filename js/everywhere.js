@@ -215,9 +215,37 @@
     };
   }
 
+  // The menu of Steam's icon beside the clock. Steam opens it from the icon's edge, so near the end of the screen it flips over to the left.
+  // Here it's in the middle under the icon, clear of the taskbar, and moves over only as far as it must
+  let asked = null, usable = null;
+  const trayWatch = attempt(() => window.SteamClient.Messaging.RegisterForMessages('JumpList', (name, what, data) => { if (what === 'Open') { asked = { ...JSON.parse(data), at: Date.now() }; window.SteamClient.Window.GetDefaultMonitorDimensions?.().then((d) => { usable = d; }).catch(() => {}); } }));
+  attempt(() => window.SteamClient.Window.GetDefaultMonitorDimensions().then((d) => { usable = d; }).catch(() => {}));
+  function underIcon(doc) {
+    const windows = doc.defaultView.SteamClient?.Window, move = windows?.MoveTo, size = windows?.ResizeTo;
+    if (typeof move !== 'function' || typeof size !== 'function' || windows.__paneTray) return;
+    windows.__paneTray = true;
+    let last = null;
+    windows.MoveTo = function (...rest) { last = rest; return move.apply(this, rest); };
+    windows.ResizeTo = function (w, h, ...rest) { // only this menu is put somewhere on the screen, and Steam always gives its place, then its size
+      const done = size.call(this, w, h, ...rest);
+      if (last && asked && w > 0) attempt(() => {
+        const { position: { x, y }, monitorLeft: left, monitorRight: right, monitorTop: top } = asked, GAP = 8;
+        const across = Math.max(left + GAP, Math.min(right - w - GAP, x - w / 2));
+        let [, down] = last;
+        if (usable && left === usable.nFullLeft && top === usable.nFullTop) {
+          const each = (right - left) / usable.nFullWidth, start = top + (usable.nUsableTop - usable.nFullTop) * each, end = start + usable.nUsableHeight * each;
+          if (y < start) down = start + GAP; else if (y > end) down = end - h - GAP;
+        }
+        doc.documentElement.toggleAttribute('data-pane-up', down < y - h / 2);
+        move.call(this, Math.round(across), Math.round(down), ...last.slice(2));
+      });
+      return done;
+    };
+  }
+
   function dress(popup) {
     const doc = sort(popup);
-    if (/^contextmenu_/i.test(popup.m_strName)) attempt(() => unrolls(doc));
+    if (/^contextmenu_/i.test(popup.m_strName)) { attempt(() => unrolls(doc)); attempt(() => underIcon(doc)); }
     replaceIn(doc);
     share(doc);
     if (doc.documentElement.dataset.paneWindow !== 'toast') attempt(() => glide(doc));
@@ -317,6 +345,7 @@
       replaceEverywhere();
     },
     stop() { // and put Steam's own sheets back
+      attempt(() => (trayWatch.unregister ?? trayWatch.Unregister).call(trayWatch));
       watch.disconnect(); clearInterval(timer); window.removeEventListener('pane-settings', soonFollow); attempt(() => (created.Unregister ?? created.unregister).call(created));
       const from = new Map([...made].map(([theirs, ours]) => [ours, theirs]));
       for (const doc of [document, ...docs()]) for (const link of sheets(doc)) if (from.has(link.href)) link.href = from.get(link.href);

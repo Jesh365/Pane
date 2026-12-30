@@ -1,6 +1,7 @@
 // Pane — the quick launcher. Ctrl+K or Ctrl+Space anywhere in Steam: type a game, a friend, a setting or a page.
 // Enter opens it, and Ctrl+Enter plays the game. It only searches what Steam already has in memory.
 (() => {
+  if (window.localStorage?.getItem('pane-mend') && import.meta.url.startsWith('http')) { const { url } = import.meta; import(new URL('mended.js', url).href).then((mended) => mended.run(url)); return; } // js/mend.js
   window.__paneLaunch?.stop();
   const steam = window.opener ?? window, root = document.documentElement;
   const attempt = (fn, fallback = null) => { try { return fn() ?? fallback; } catch { return fallback; } };

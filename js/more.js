@@ -65,9 +65,9 @@
     const mine = ++asked, box = cover.getBoundingClientRect(), old = card;
     const next = el('section', 'pane-peek');
     next.setAttribute('aria-label', app.display_name);
-    const art = el('div', 'pane-peek-art'), hero = heroOf(app), logo = attempt(() => steam.appDetailsStore.GetLogoImages(app).rgLogoImages[0]);
+    const art = el('div', 'pane-peek-art'), hero = heroOf(app);
     art.style.backgroundImage = `url("${hero || coverOf(app)}")`;
-    const name = el('h4', '', app.display_name), facts = el('div', 'pane-peek-facts');
+    const name = el('h4'), facts = el('div', 'pane-peek-facts');
     const fact = (label, value) => { const line = el('p'); line.append(el('b', '', value), el('span', '', label)); facts.append(line); return line; };
     if (app.minutes_playtime_forever) fact('played', hours(app.minutes_playtime_forever));
     if (app.minutes_playtime_last_two_weeks) fact('in two weeks', hours(app.minutes_playtime_last_two_weeks));
@@ -76,6 +76,7 @@
     const body = el('div', 'pane-peek-body'), people = el('div', 'pane-peek-people');
     body.append(name, el('p', 'pane-peek-when', lastTime(app)), facts, people, row);
     next.append(art, body);
+    if (!attempt(() => { window.__pane.nameInto(name, app, () => name.isConnected || mine === asked); return true; })) name.textContent = app.display_name;
     const got = attempt(() => steam.appAchievementProgressCache.GetAchievementProgress(app.appid), 0);
     if (got > 0) { const bar = el('div', 'pane-peek-bar'), line = el('i'); line.style.width = `${Math.min(100, got)}%`; bar.append(line); facts.after(el('p', 'pane-peek-got', got >= 100 ? 'Every achievement' : `${Math.round(got)}% of achievements`), bar); }
     // beside the cover, on whichever side has room

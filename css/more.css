@@ -65,6 +65,8 @@ html[data-pane-peek] body > [popover="manual"]:not(.pane-peek) { display: none !
 .pane-peek-art { height: 128px; background: #15141a 50% 25% / cover no-repeat; -webkit-mask-image: linear-gradient(#000 55%, transparent); mask-image: linear-gradient(#000 55%, transparent); }
 .pane-peek-body { position: relative; margin-top: -30px; padding: 0 18px 18px; }
 .pane-peek h4 { margin: 0; font-size: 19px; line-height: 24px; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; text-shadow: 0 1px 12px rgba(0, 0, 0, .6); }
+.pane-peek h4:is(.waiting, .logo) { height: 58px; margin-top: -34px; display: flex; align-items: flex-end; }
+.pane-peek h4 img { display: block; max-width: 190px; max-height: 58px; object-fit: contain; object-position: 0 100%; filter: drop-shadow(0 2px 8px rgba(0, 0, 0, .6)); animation: pane-logo-in .3s ease both; }
 .pane-peek p { margin: 0; }
 .pane-peek-when { margin-top: 3px !important; color: var(--pane-soft); font-size: 13px; line-height: 18px; }
 .pane-peek-facts { display: flex; gap: 26px; }

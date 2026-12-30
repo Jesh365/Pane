@@ -2,7 +2,7 @@
 
 Frosted glass for the Steam desktop client, coloured by the game you're playing. Made for [Millennium](https://steambrew.app).
 
-![Pane](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/cover.jpg)
+![Pane](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/cover.jpg?v=2.13.1)
 
 <sub>Names, faces and play times in these pictures are made up.</sub>
 
@@ -21,25 +21,25 @@ Frosted glass for the Steam desktop client, coloured by the game you're playing.
 
 ## Your library
 
-![Home in the library](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/home.jpg)
+![Home in the library](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/home.jpg?v=2.13.1)
 
-**Home** starts with the last game you played. Your collections are small stacks of covers that fan out when you point at them.
+**Home** starts with the last game you played, with its own logo and artwork. Your collections are small stacks of covers that fan out when you point at them.
 
 **The list of games** has a light green ring round everything that's installed. Icons can be rounded squares or circles, or one shape for installed games and the other for the rest.
 
 ### Columns that fold away
 
-![The game list and friends list opening and closing](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/columns.webp)
+![The game list and friends list opening and closing](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/columns.webp?v=2.13.1)
 
 The game list and the friends list each fold down to their pictures. They open on a spring, and the page and every cover move along with them.
 
-![Both columns folded away, with a game's name and a friend's name slid out](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/folded.jpg)
+![Both columns folded away, with a game's name and a friend's name slid out](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/folded.jpg?v=2.13.1)
 
 With a column folded away, point at a picture and the name slides out, with your hours or what your friend is up to.
 
 ### Game pages
 
-![A game's page](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/game.jpg)
+![A game's page](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/game.jpg?v=2.13.1)
 
 Tall artwork, with your play time, achievements, players online, size on disk and How Long to Beat on one bar. Below it are links to the store, guides, discussions, Nexus Mods, PCGamingWiki and more.
 
@@ -47,31 +47,31 @@ Every stat, link and section has its own switch, and you can drag the sections i
 
 ### Rest on a cover
 
-![The card you get when you rest on a cover](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/hover.jpg)
+![The card you get when you rest on a cover](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/hover.jpg?v=2.13.1)
 
 You get your hours, your achievements, which friends play it, and a Play button. Click the cover and it grows into the artwork on the game's page.
 
 ### What should I play?
 
-![What should I play?](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/picker.jpg)
+![What should I play?](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/picker.jpg?v=2.13.1)
 
 It spins through your covers and stops at one: a game you've never played, one that's installed, or anything at all.
 
 ### Find anything
 
-![The quick launcher](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/launcher.jpg)
+![The quick launcher](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/launcher.jpg?v=2.13.1)
 
 Press **Ctrl+K** or **Ctrl+Space** anywhere in Steam, or the magnifying glass at the top. Enter opens what you picked and Ctrl+Enter plays the game. Initials work too, so "rdr2" finds Red Dead Redemption 2.
 
 ### Downloads
 
-![The downloads page](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/downloads.jpg)
+![The downloads page](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/downloads.jpg?v=2.13.1)
 
 The artwork of whatever is downloading runs across the window, with its speed drawn over it. Progress, time left and pause sit on one bar, and the games waiting underneath get bigger artwork.
 
 ## Friends and chats
 
-![A group chat beside the friends list, and searching for people](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/friends.jpg)
+![A group chat beside the friends list, and searching for people](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/friends.jpg?v=2.13.1)
 
 **Chats** open beside your friends instead of in another window. Group chats do too: see who's writing, switch channels, see who's in the chat, and type @ to mention someone.
 
@@ -83,11 +83,11 @@ The artwork of whatever is downloading runs across the window, with its speed dr
 
 ## The store
 
-![The store](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/store.jpg)
+![The store](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/store.jpg?v=2.13.1)
 
 Sale banners, games and the menu all line up under the tabs at the top. The store's menus open when you point at them.
 
-![A game in the store](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/store-game.jpg)
+![A game in the store](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/store-game.jpg?v=2.13.1)
 
 **A game's page** is laid out like the one in your library: its artwork and logo first, then the price, reviews and release date on one bar. When it's on sale, that bar and your wishlist say when the offer ends.
 
@@ -97,13 +97,13 @@ Sale banners, games and the menu all line up under the tabs at the top. The stor
 
 ### Your calendar
 
-![The calendar of games coming out](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/calendar.jpg)
+![The calendar of games coming out](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/calendar.jpg?v=2.13.1)
 
 The games coming out for you, week by week. Jump to a month from the bar at the top, or type in it to find a game.
 
 ### The basket
 
-![The basket](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/basket.jpg)
+![The basket](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/basket.jpg?v=2.13.1)
 
 It takes the artwork of the first game in it.
 
@@ -111,7 +111,7 @@ News, charts, the points shop, the workshop, the market and Steam Replay have th
 
 ## Community
 
-![The community front page](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/community.jpg)
+![The community front page](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/community.jpg?v=2.13.1)
 
 The front page takes its artwork from the game people are posting about most, and puts the hubs of your own games at the top. Your profile, activity, friends, groups, badges and inventory match too.
 
@@ -119,13 +119,13 @@ The front page takes its artwork from the game people are posting about most, an
 
 ### Living artwork
 
-![Living artwork](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/living.webp)
+![Living artwork](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/living.webp?v=2.13.1)
 
 Skies and smoke flow, lights glow, embers, dust, snow or rain drift past in the game's colours, and it all shifts a little as you move the mouse. It rests while you play and when Steam isn't in front.
 
 ### Starting and closing Steam
 
-![Steam starting and closing](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/startup.webp)
+![Steam starting and closing](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/startup.webp?v=2.13.1)
 
 **Starting:** Steam's logo turns into your picture with a greeting, the small box grows into Steam's window, and the view opens out onto your library. The greeting changes with the time of day, so you might get "Coffee first, then games" in the morning or "One more game?" long after midnight. A click skips it.
 
@@ -158,7 +158,7 @@ You can switch each of these off, or all animations at once.
 
 Turn on **Auto change** in the same menu and it moves to a different track every few minutes. Leave it off and it keeps playing the one you picked.
 
-<img src="https://raw.githubusercontent.com/Jesh365/Pane/main/preview/music.jpg" alt="The music menu, with its tracks, Auto change and volume" width="600">
+<img src="https://raw.githubusercontent.com/Jesh365/Pane/main/preview/music.jpg?v=2.13.1" alt="The music menu, with its tracks, Auto change and volume" width="600">
 
 The effects can stay around the button, run along the whole bar at the top, or be turned off. They carry on over the store and community pages too. The music fades down while a trailer plays with sound, stops when you start a game, and comes back afterwards.
 
@@ -168,13 +168,13 @@ All of it was made for this theme.
 
 A badge drops in, opens into a card with the game's artwork, and folds away again. Rarer achievements get their own colour. You choose the position, size, time and background. The sound is Steam's own for common ones. Rarer ones build on it with bells, then a warm chord, then a rising shimmer. There's also a soft chime, or no sound at all.
 
-![Achievement pop-ups in four rarities](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/achievements.jpg)
+![Achievement pop-ups in four rarities](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/achievements.jpg?v=2.13.1)
 
 ## In-game overlay
 
 A bar with the game's artwork, a clock and a way back to your game. Rounded windows lit in the game's colour, and a dock of coloured icons that grow towards the mouse.
 
-![The in-game overlay](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/overlay.jpg)
+![The in-game overlay](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/overlay.jpg?v=2.13.1)
 
 ## Looking after itself
 
@@ -198,7 +198,7 @@ Pane needs **Allow JavaScript insertions** switched on in Millennium's settings.
 
 In Millennium, open **Themes** and press **Settings** beside Pane. The first time you use it, four quick choices get you started. A small Steam on the right shows what each setting does as you change it, with one of your own games in it. Every setting has a reset, and the search box finds any of them. If you use a picture of your own as the backdrop, keep a copy, as updates replace the theme's folder.
 
-![The settings window](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/settings.jpg)
+![The settings window](https://raw.githubusercontent.com/Jesh365/Pane/main/preview/settings.jpg?v=2.13.1)
 
 ## Scripts and privacy
 

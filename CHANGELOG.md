@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.13.1
+
+- The last game you played shows its logo on Home instead of plain text, and so does the card you get when you rest on a cover. A game without a logo still shows its name
+
 ## 2.13.0
 
 - Pane repairs itself after a Steam update. When Steam renames its own parts, Pane finds them again by how they look and where they are, and carries on. Steam's window may open once more, by itself, the first time

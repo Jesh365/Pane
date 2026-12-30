@@ -309,6 +309,52 @@
     if (homeApp) steamDo(`steam://rungameid/${homeApp.GetGameID()}`);
   });
 
+  // the game's logo in place of its name. Until it's here there's only its space, and a game without one gets its name after all
+  const pictured = (image) => { // some games have an empty picture, or a plain box
+    if (image.naturalWidth < 24) return false;
+    return attempt(() => {
+      const paper = Object.assign(document.createElement('canvas'), { width: 48, height: 24 }), ink = paper.getContext('2d', { willReadFrequently: true });
+      ink.drawImage(image, 0, 0, 48, 24);
+      const dots = ink.getImageData(0, 0, 48, 24).data, seen = new Set();
+      for (let i = 0; i < dots.length; i += 4) seen.add(dots[i + 3] < 24 ? 'clear' : `${dots[i] >> 4} ${dots[i + 1] >> 4} ${dots[i + 2] >> 4} ${dots[i + 3] >> 5}`);
+      return seen.size > 2;
+    }, true);
+  };
+  function logosOf(app) { // just after a start Steam may still have to look it up
+    const known = () => attempt(() => [...steam.appDetailsStore.GetLogoImages(app).rgLogoImages], []);
+    if (known().length) return known();
+    return new Promise((done) => {
+      let watch = null, over = false;
+      const end = (found) => { if (over) return; over = true; done(found); setTimeout(() => attempt(() => watch.unregister()), 0); };
+      watch = attempt(() => steam.SteamClient.Apps.RegisterForAppDetails(app.appid, (details) => {
+        if (!details?.libraryAssets) return;
+        const file = String(details.libraryAssets.strLogoImage ?? '');
+        end([...known(), ...(/^[\w/-]+\.png$/.test(file) ? [`${LOGOS}${app.appid}/${file}`] : [])]);
+      }));
+      setTimeout(() => end(known()), watch ? 4000 : 0);
+    });
+  }
+  async function logoFor(app) { // a picture that's ready to show, or nothing
+    for (const url of await logosOf(app)) {
+      const image = Object.assign(new Image(), { alt: '', draggable: false, src: url });
+      if (await image.decode().then(() => pictured(image), () => false)) return image;
+    }
+    return null;
+  }
+  // puts it where the name goes, in two and a half seconds at most
+  async function nameInto(node, app, still) {
+    node.textContent = '';
+    node.className = 'waiting';
+    node.setAttribute('aria-label', app.display_name);
+    const asText = () => { node.className = ''; node.textContent = app.display_name; };
+    const late = setTimeout(() => { if (still()) asText(); }, 2500), image = await logoFor(app).catch(() => null);
+    clearTimeout(late);
+    if (!still()) return;
+    if (!image) { asText(); return; }
+    node.className = 'logo';
+    node.replaceChildren(image);
+  }
+
   function ago(seconds) {
     const midnight = new Date().setHours(0, 0, 0, 0);
     const days = Math.ceil((midnight - seconds * 1000) / 86400000);
@@ -341,8 +387,9 @@
     if (!app) return;
     const text = ago(app.rt_last_time_played);
     if (homeApp !== app || when.textContent !== text) {
+      const other = homeApp !== app;
       homeApp = app;
-      title.textContent = app.display_name;
+      if (other) nameInto(title, app, () => homeApp === app);
       when.textContent = text;
     }
   }
@@ -1055,7 +1102,7 @@
   safely(tick)();
   safely(drawFriends)();
 
-  window.__pane = {
+  window.__pane = { nameInto,
     drawFriends: safely(drawFriends),
     now: () => showing,
     gameAt, heroOf, openChat, steamDo, path,
